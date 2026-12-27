@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Little Monsters</title>
+<meta name="description" content="A silly 3D party platformer in your browser. Host a party, share the code and race your friends for the crown.">
+<meta name="claude:search" content="A 3D physics obstacle course you play in the browser, a party platformer. You pick a jelly monster called a monster, then survive a show of three knockout races against computer-controlled rivals with spinning bars, seesaws, hammers, punching blocks, falling tiles, rolling logs, windmills and wind, then a last-one-standing final on falling tiles for the crown. Host a party and share its code to play the same show with friends, or play alone against bots. Bright candy colours over slime, with bouncy cartoon sounds and music. Keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a1238;--pink:#ff3d8b;--sun:#ffd43b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#6fd3f2;color:var(--ink);font:800 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+h1,h2,#time,#place,#count{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;margin:0;line-height:1.05}
+#place{position:fixed;top:14px;right:16px;background:var(--pink);color:#fff;border-radius:99px;padding:11px 18px;font-size:20px;box-shadow:0 4px 0 #3a123833;pointer-events:none}
+#place{white-space:pre-line;text-align:right;line-height:1.2;border-radius:24px}#place.safe{background:#0b7f72}
+#roster{display:grid;grid-template-columns:repeat(6,44px);justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
+#roster i{width:44px;height:42px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%;border:3px solid transparent;background-origin:border-box}#roster .me{border-color:var(--pink)}#roster .lost{filter:grayscale(1);opacity:.3}
+#count{position:fixed;inset:18% 0 auto;text-align:center;font-size:clamp(90px,20vw,150px);color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;pointer-events:none}
+#goal{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;background:#fff;border-radius:20px;padding:10px 20px;pointer-events:none;box-shadow:0 4px 0 #3a123833}
+#time{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:99px;padding:8px 20px;font-size:26px;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 #3a123833;pointer-events:none}
+#hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;width:max-content;max-width:calc(100% - 32px);background:#fff;border-radius:20px;padding:10px 20px;pointer-events:none;box-shadow:0 4px 0 #3a123833;transition:opacity .6s}
+#hint b{color:#c4115a}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:#ff3d8b;color:#fff;padding:24px}
+#load h1{font-size:clamp(40px,9vw,52px)}#load p{margin:0;max-width:44ch}
+#win{position:fixed;inset:72px 16px auto;display:grid;justify-items:center;gap:14px;text-align:center;pointer-events:none}
+#win>div{background:#fff;border-radius:28px;padding:26px 36px;box-shadow:0 6px 0 #3a123833;pointer-events:auto}
+#win h2{font-size:44px}#win p{margin:6px 0 16px;font-size:18px}
+button{font:400 20px "Lilita One",Nunito,sans-serif;min-height:48px;padding:8px 24px;border:0;border-radius:99px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d19a00;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #d19a00}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.soft{background:#fff;box-shadow:0 5px 0 #3a123833}#win .soft{background:#f3e6ee}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#open{position:fixed;top:14px;left:16px;font-size:18px}
+#menu{position:fixed;left:24px;top:50%;transform:translateY(-50%);width:min(420px,46vw);max-height:calc(100% - 32px);overflow:auto;background:#fff;border-radius:28px;padding:24px;box-shadow:0 8px 0 #3a123833}
+#menu h1{font-size:40px}#menu h2{font-size:20px;margin:16px 0 8px}
+#menu .tiles button{box-shadow:none;background:#f7edf3;font:800 15px/1.2 Nunito,system-ui,sans-serif;border-radius:16px;border:3px solid transparent}
+#menu .tiles button[aria-pressed=true]{border-color:var(--pink);background:#ffe3ee}
+#home,#joining,#lobby{display:grid;gap:10px;margin-top:14px}#home button,#joining button,#lobby button{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#play{font-size:28px;min-height:60px}
+#menu .soft{background:#f3e6ee}#menu p{margin:0}#note{margin-top:12px!important;background:#ffe3ee;border-radius:14px;padding:10px 14px}
+#menu input{font:800 18px Nunito,system-ui,sans-serif;color:var(--ink);width:100%;height:48px;border:3px solid #dcc3d2;border-radius:16px;padding:0 14px;background:#fff;user-select:text;-webkit-user-select:text}#menu input:focus{outline:0;border-color:var(--pink)}#code{text-transform:uppercase;letter-spacing:.12em}
+#codebox{background:var(--pink);color:#fff;border-radius:20px;padding:12px;text-align:center}#codebox b{display:block;font:400 54px/1 "Lilita One",Nunito,sans-serif;letter-spacing:.12em;margin-right:-.12em;user-select:text;-webkit-user-select:text}
+#menu #count2{margin:6px 0 0}#who{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#who li{display:flex;align-items:center;gap:8px;background:#f7edf3;border-radius:99px;padding:6px 14px 6px 8px}#who i{width:30px;height:29px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%}
+#practice{margin-top:14px}summary{font:400 20px "Lilita One",Nunito,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}summary::after{content:"+";margin-left:auto;font-size:26px}[open]>summary::after{content:"–"}
+#tags b{position:fixed;left:0;top:0;background:#fffffff0;border-radius:99px;padding:1px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
+#levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#levels button{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;font-size:15px}
+#levels i{flex:none;width:28px;height:36px;border-radius:10px;background:linear-gradient(var(--b) 60%,var(--a) 60%)}#levels small{display:block;font-size:13px;opacity:.8}
+#skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#skins button{display:grid;justify-items:center;gap:4px;padding:8px 0;font-size:13px}
+#skins i{width:38px;height:36px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%}
+#sound{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+@media(max-width:760px){#menu{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:none;max-height:64%;padding:16px}#menu h1{font-size:32px}#menu h2{font-size:17px;margin:8px 0 6px}#levels{grid-template-columns:repeat(2,minmax(0,1fr))}#levels button{flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;padding:8px}#levels small{font-size:13px}#levels i{width:100%;height:16px}}
+@media(max-width:480px){#place{font-size:15px;padding:8px 14px;border-radius:20px}#time{font-size:22px;padding:8px 14px}#win>div{padding:22px 16px}#roster{grid-template-columns:repeat(6,40px)}#roster i{width:40px;height:38px}}
+[hidden]{display:none!important}
+#touch button{position:fixed;width:84px;height:84px;padding:0;border-radius:50%;touch-action:none}
+#jump{right:20px;bottom:104px}#dive{right:112px;bottom:32px;background:#fff!important;box-shadow:0 5px 0 #3a123844!important}
+#touch #grab{right:116px;bottom:132px;width:72px;height:72px;font-size:18px;background:#fff;box-shadow:0 5px 0 #3a123844}
+#touch #emote{right:24px;bottom:206px;width:68px;height:68px;font-size:16px;background:#fff;box-shadow:0 5px 0 #3a123844}
+#stick{position:fixed;left:24px;bottom:32px;width:128px;height:128px;border-radius:50%;background:#ffffff66;touch-action:none}
+#stick i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #3a123833}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","rounded":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js","rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Game view"></canvas>
+<div id="time" hidden>0.0</div>
+<div id="place" hidden></div>
+<div id="count" hidden></div>
+<div id="tags"></div>
+<div id="goal" hidden>Tiles drop after you step on them, and the slime rises. Be the last one left.</div>
+<div id="hint" hidden></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Emote</button><button id="grab">Grab</button></div>
+<div id="win" hidden><div><h2 id="title">You made it!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next level</button><button id="again" class="soft">Run it again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
+<button id="open" class="soft" hidden>Menu</button>
+<div id="menu" hidden><h1>Little Monsters</h1><p id="note" role="status" hidden></p>
+<section id="home"><button id="play">Play</button><button id="fresh" class="soft" hidden>Start a new show</button><span class="two"><button id="host" class="soft">Host party</button><button id="join" class="soft">Join party</button></span></section>
+<form id="joining" hidden><label for="code">Party code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your name</label><input id="myname" autocomplete="nickname" maxlength="12"><button>Join</button><button type="button" id="back" class="soft">Back</button></form>
+<section id="lobby" hidden><p id="codebox">Party code<b id="shown"></b></p><button id="begin">Start the show</button><button id="resume">Back to the game</button><button id="copy" class="soft">Copy code</button><p id="how"></p><h2 id="count2"></h2><ul id="who"></ul><label for="hostname">Your name</label><input id="hostname" autocomplete="nickname" maxlength="12"><button id="leave" class="soft">Leave party</button></section>
+<div id="pick"><h2>Monster</h2><div id="skins" class="tiles"></div></div>
+<details id="practice"><summary>Practise one level</summary><div id="levels" class="tiles"></div></details><div id="sound" class="tiles"><button id="music"></button><button id="sfx"></button></div></div>
+<div id="load"><h1>Little Monsters</h1><p id="msg">Loading the physics engine, about 1 MB…</p></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const fail = e => { console.error(e); $('load').hidden = false; $('msg').textContent = 'The game could not start: ' + (e?.message || e) + '. Try reloading in a browser with WebGL turned on.'; };
+
+try {
+const THREE = await import('three');
+const { RoundedBoxGeometry } = await import('rounded');
+const { default: R } = await import('rapier');
+await R.init();
+const { Vector3: V3, Quaternion: Q } = THREE;
+
+/* ───────── Tuning: the feel of the game lives here ───────── */
+const T = {
+  gravity: -24, speed: 7, groundAccel: 36, airAccel: 15,
+  riseExtra: 3, fallExtra: 15, fallMax: 24,   // weight: extra pull on the way up and, mostly, on the way down
+  grabReach: 1.75, grabTime: 1.7, holdSlow: .7, heldSlow: .55, hangTime: 2.5,
+  jump: 10.2, coyote: .11, buffer: .13,
+  diveForward: 2, diveMax: 9.2, diveUp: 3.6, diveGrip: .55, diveLie: .3,
+  uprightSpring: 170, uprightDamp: 13,      // underdamped, so the body wobbles
+  knockAt: 7.8, knockUp: 4, knockExtra: 2.5, knockSpin: 7, knockMin: .8, knockMax: 2.6,
+};
+const STEP = 1 / 60, UP = new V3(0, 1, 0);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+let party = null; // see Parties below
+const dice = n => { // in a party the same n gives everyone the same number
+  if (!party?.k) return Math.random();
+  let t = (party.seed + level.i * 7919 + Math.round(n * 131)) | 0; t = Math.imul(t ^ t >>> 15, 0x2c1b3c6d); t = Math.imul(t ^ t >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296;
+};
+
+/* ───────── Scene ───────── */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog('#ffd9e6', 60, 190);
+const camera = new THREE.PerspectiveCamera(58, 1, .1, 500);
+const hemi = new THREE.HemisphereLight('#e6f7ff', '#ff9ac4', 1.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff3d6', 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+sun.shadow.normalBias = .04;
+scene.add(sun, sun.target);
+
+const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { lo: { value: new THREE.Color() }, hi: { value: new THREE.Color() } },
+  vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform vec3 lo,hi;varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(lo,hi,smoothstep(-.02,.42,h)),1.);\n#include <colorspace_fragment>\n}'
+}));
+scene.add(sky);
+
+// Solid colour, or a two-tone pattern written as GLSL over object position p
+const shaderTime = { value: 0 };
+function paint(a, b, pattern, extra = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: a, roughness: .55, ...extra });
+  if (b) {
+    const colB = m.userData.colB = { value: new THREE.Color(b) };
+    m.onBeforeCompile = s => {
+      s.uniforms.colB = colB; s.uniforms.uT = shaderTime;
+      s.vertexShader = 'varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;');
+      s.fragmentShader = 'varying vec3 vP;uniform vec3 colB;uniform float uT;\nfloat edge(float d){float w=fwidth(d)+1e-4;return smoothstep(-w,w,d);}\n' +
+        s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 p=vP;diffuseColor.rgb=mix(diffuseColor.rgb,colB,${pattern});}`);
+    };
+    m.customProgramCacheKey = () => pattern;
+  }
+  return m;
+}
+const DOTS = 'edge(.42-length(fract(p.xz/2.)-.5)*1.5)*.55';
+const CHEVRON = 'edge(.5-fract((p.z+abs(p.x)*.6)/3.2))*.6';
+const STRIPE_X = 'edge(.5-fract(p.x/1.6+.25))';
+const STRIPE_Y = 'edge(.5-fract(p.y/1.2))';
+const SWIRL = 'edge(sin(atan(p.z,p.x)*4.+length(p.xz)*1.4))*.8';
+
+const slime = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-Math.PI / 2),
+  paint('#ff5fa5', '#ff86bd', 'edge(sin(p.x*.32+sin(p.z*.21+uT*.5)*2.)+sin(p.z*.27+sin(p.x*.19-uT*.4)*2.)-.7)*.8', { roughness: .25 }));
+slime.position.set(0, -7, -100); slime.receiveShadow = true; scene.add(slime);
+
+/* ───────── Physics world and object helpers ───────── */
+const world = new R.World({ x: 0, y: T.gravity, z: 0 });
+world.timestep = STEP;
+const moving = [], movers = [];
+let simTime = 0;
+
+const box = (w, h, d, mat, o = {}) => ({ geo: new RoundedBoxGeometry(w, h, d, 3, Math.min(.22, w / 3, h / 3, d / 3)), mat, col: R.ColliderDesc.cuboid(w / 2, h / 2, d / 2), ...o });
+const ball = (r, mat, o = {}) => ({ geo: new THREE.SphereGeometry(r, 32, 20), mat, col: R.ColliderDesc.ball(r), ...o });
+const cyl = (r, h, mat, o = {}) => ({ geo: new THREE.CylinderGeometry(r, r, h, 48), mat, col: R.ColliderDesc.cylinder(h / 2, r), ...o });
+
+function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, density = 1, damp = 0 } = {}) {
+  const desc = { fixed: R.RigidBodyDesc.fixed, kin: R.RigidBodyDesc.kinematicPositionBased, dyn: R.RigidBodyDesc.dynamic }[kind]();
+  desc.setTranslation(...pos).setRotation(quat).setLinearDamping(damp).setAngularDamping(damp);
+  const body = world.createRigidBody(desc), group = new THREE.Group();
+  for (const { geo, mat, col, p = [0, 0, 0], q = new Q() } of parts) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(...p); m.quaternion.copy(q); m.castShadow = m.receiveShadow = true; group.add(m);
+    if (col) world.createCollider(col.setTranslation(...p).setRotation(q).setFriction(friction).setDensity(density)
+      .setRestitution(bounce).setRestitutionCombineRule(R.CoefficientCombineRule.Max), body);
+  }
+  group.position.set(...pos); group.quaternion.copy(quat); scene.add(group);
+  const o = { body, group, p0: group.position.clone(), p1: group.position.clone(), q0: quat.clone(), q1: quat.clone() };
+  if (kind !== 'fixed') moving.push(o);
+  level.objs.push(o);
+  return o;
+}
+// Kinematic obstacles follow a function of time, so they are the same every run
+const mover = (o, fn) => (movers.push({ o, fn, home: o.group.position.clone() }), o);
+const spinY = (o, speed, phase = 0) => mover(o, (t, q) => q.setFromAxisAngle(UP, t * speed + phase));
+function sync(o, snap) {
+  o.p0.copy(o.p1); o.q0.copy(o.q1); o.p1.copy(o.body.translation()); o.q1.copy(o.body.rotation());
+  if (snap) { o.p0.copy(o.p1); o.q0.copy(o.q1); }
+}
+
+/* ───────── Obstacle kit: every level is built from these ───────── */
+const M = {
+  blueF: paint('#36b5f0', '#8fdcfb', DOTS), bridge: paint('#ffcf33', '#fff0b0', CHEVRON), yellowF: paint('#ffcf33', '#ffe27d', DOTS),
+  coralF: paint('#ff6b5e', '#ff9d8c', DOTS), creamF: paint('#fff0d2', '#ffd08a', CHEVRON), nightF: paint('#2f7de0', '#6db4ff', DOTS), nightB: paint('#ff4f9a', '#ff9cc9', CHEVRON),
+  mint: paint('#24c9b0', '#7be8d6', CHEVRON), hazard: paint('#ff3d8b', '#ffffff', STRIPE_X), pole: paint('#ffffff', '#ff3d8b', STRIPE_Y),
+  white: paint('#fff7ef'), orange: paint('#ff8a1f'), blue: paint('#1f8fe0'), swirl: paint('#ffcf33', '#ff7a45', SWIRL),
+  door: paint('#ffd43b', '#ff8a1f', 'edge(.75-length(p.xy))'), board: paint('#ff8a1f', '#ffd43b', 'edge(.5-fract(abs(p.x)/3.))'),
+  ball: paint('#1f8fe0', '#ffffff', 'edge(.28-abs(p.y))'), gold: paint('#ffd43b', null, null, { roughness: .25, metalness: .25 }),
+  drum: paint('#ffcf33', '#ff7a45', 'edge(sin(atan(p.z,p.x)*8.))'), tile: paint('#fff0d2', '#36b5f0', 'edge(.75-length(p.xz))'), tileHot: paint('#ff3d8b', '#ffffff', 'edge(.75-length(p.xz))'),
+  punch: paint('#ff3d8b', '#ffd43b', 'edge(.6-length(p.yz))'), pad: paint('#24c9b0', '#ffffff', 'edge(.5-fract(length(p.xz)*1.5))'),
+};
+const lieX = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.PI / 2), Z = new V3(0, 0, 1);
+let level = null; // what the loaded level owns: { objs, steps, resets, checkpoints, finish }
+const onStep = f => level.steps.push(f), onReset = f => level.resets.push(f);
+const checkpoint = (z, y = 0) => level.checkpoints.push([z, y, z - 1.5]); // reached at z, floor height, respawn z
+
+// What rivals can stand on, front edge a to back edge b, and advice on how to get past things
+const walk = (a, b, half, y = 0, x = 0, moves = false) => level.pads.push({ a, b, half, y, x: typeof x === 'function' ? x : () => x, moves });
+const hint = f => level.hints.push(f);
+const floor = (z0, z1, w, mat, top = 0, x = 0) => (walk(z0, z1, w / 2, top, x), 0) || add('fixed', [x, top - .75, (z0 + z1) / 2], [box(w, 1.5, Math.abs(z1 - z0), mat)]);
+const bar = (len, r, y, mat, yaw = 0) => ({ geo: new THREE.CapsuleGeometry(r, len, 8, 20).rotateZ(Math.PI / 2), mat, p: [0, y, 0], q: new Q().setFromAxisAngle(UP, yaw), len, r });
+const barCol = b => ({ ...b, geo: new THREE.BufferGeometry(), col: R.ColliderDesc.capsule(b.len / 2, b.r), q: b.q.clone().multiply(lieX) });
+function gate(z, top, colour, w = 13) {
+  add('fixed', [0, top, z], [cyl(.45, 6, M.pole, { p: [-w / 2, 3, 0] }), cyl(.45, 6, M.pole, { p: [w / 2, 3, 0] }), box(w + 1.6, 1.3, 1, colour, { p: [0, 6.2, 0] })]);
+}
+function spinner(z, speed, arms = 1, { x = 0, y = 0, h = .55, len = 12.4, hub = true, carry = 0 } = {}) {
+  const parts = hub ? [cyl(.75, h + .95, M.white, { p: [0, (h + .95) / 2, 0] })] : [];
+  for (let i = 0; i < arms; i++) { const b = bar(len, .3, h, M.hazard, i * Math.PI / arms); parts.push(b, barCol(b)); }
+  spinY(add('kin', [x, y, z], parts, { bounce: .35 }), speed);
+  if (h > 1.5) return;
+  hint((B, p, I) => {
+    const dx = p.x - x, dz = p.z - z, r = Math.hypot(dx, dz); if (r > len / 2 + 1.2 || Math.abs(p.y - y) > 4) return;
+    if (hub && dz > -1 && dz < 5 && Math.abs(dx) < 1.8) I.x = x + B.ai.side * 2.4;
+    const gap = Math.PI / arms, now = Math.atan2(-dz, dx) - simTime * speed, sp = Math.abs(speed) + carry;
+    if (!B.ai.skip && mod(speed > 0 ? now : -now, gap) / sp < .75 / (Math.max(r, 1.5) * sp) + .14 + B.ai.err) I.jump = true;
+  });
+}
+// Real hinged board that tips under your weight
+function seesaw(z, x) {
+  walk(z + 3, z - 3, 1.7, 0, x);
+  const post = add('fixed', [x, -3.6, z], [cyl(.5, 6, M.pole)]);
+  const board = add('dyn', [x, -.2, z], [box(12, .4, 6, M.board)], { density: .75, damp: .4 });
+  const joint = world.createImpulseJoint(R.JointData.revolute({ x: 0, y: 3.4, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }), post.body, board.body, true);
+  joint.setContactsEnabled(false); joint.setLimits(-.42, .42); joint.configureMotorModel(R.MotorModel.ForceBased); joint.configureMotorPosition(0, 1000, 260);
+}
+function hammer(z, phase, speed = 1.55, y = 0) {
+  add('fixed', [0, y, z], [cyl(.35, 16, M.pole, { p: [-8.4, 1.5, 0] }), cyl(.35, 16, M.pole, { p: [8.4, 1.5, 0] }), box(18, .7, .7, M.orange, { p: [0, 9.4, 0] })]);
+  const h = add('kin', [0, y + 9.4, z], [cyl(.16, 7, M.white, { p: [0, -3.5, 0] }), ball(1.25, M.hazard, { p: [0, -7.9, 0] })], { bounce: .4 });
+  mover(h, (t, q) => q.setFromAxisAngle(Z, Math.sin(t * speed + phase) * .95));
+  hint((B, p, I) => { if (!B.ai.skip && p.z < z + 3.6 && p.z > z + 2 && [.25, .42, .6].some(d => Math.abs(7.9 * Math.sin(Math.sin((simTime + d) * speed + phase) * .95) - p.x) < 2.2)) I.go = 0; });
+}
+// A row of four: two fall over, two are solid, reshuffled each run
+function doorRow(z) {
+  for (let i = 0; i < 5; i++) add('fixed', [-7.6 + i * 3.8, 2.3, z], [box(.8, 4.6, .5, M.white)]);
+  add('fixed', [0, 4.6, z], [box(16, 1.2, .8, M.blue)]);
+  const row = [0, 1, 2, 3].map(i => { const pos = [-5.7 + i * 3.8, 1.92, z]; return { pos, o: add('dyn', pos, [box(2.86, 3.8, .4, M.door)], { density: .35, friction: .5 }) }; });
+  level.doors.push(...row);
+  const open = d => { const q = d.o.body.translation(); return q.y < 1.6 || Math.abs(q.z - z) > .7; };
+  hint((B, p, I) => {
+    if (p.z > z + 9 || p.z < z - .3) return;
+    const pick = () => { const o = row.filter(open); return o.length && Math.random() < .6 ? row.indexOf(o[Math.random() * o.length | 0]) : Math.random() * 4 | 0; };
+    B.ai.door[z] ??= pick(); if (B.ai.stuck > .7) { B.ai.door[z] = pick(); B.ai.stuck = 0; }
+    I.x = row[B.ai.door[z]].pos[0]; if (p.z < z + 1.6 && Math.abs(I.x - p.x) > 1.1) I.go = .15;
+  });
+  onReset(() => shuffle([...row], k => dice(z + k)).forEach((d, i) => {
+    const b = d.o.body, zero = { x: 0, y: 0, z: 0 };
+    b.setBodyType(i < 2 ? R.RigidBodyType.Fixed : R.RigidBodyType.Dynamic, true);
+    b.setTranslation({ x: d.pos[0], y: d.pos[1], z }, true); b.setRotation({ ...zero, w: 1 }, true);
+    b.setLinvel(zero, true); b.setAngvel(zero, true); b.sleep(); sync(d.o, true);
+  }));
+}
+// Climbs 9 over 30, with bumpers and balls rolling down
+function ballRamp(z0, every, push) {
+  walk(z0, z0 - 30, 6);
+  hint((B, p, I) => { if (p.z < z0 + 1 && p.z > z0 - 29) I.x = B.ai.side * 1.65; });
+  const len = Math.hypot(30, 9), q = new Q().setFromAxisAngle(new V3(1, 0, 0), Math.atan2(9, 30));
+  const at = (x, along, up) => new V3(x, up, along).applyQuaternion(q).add(new V3(0, 4.5, z0 - 15)).toArray();
+  add('fixed', at(0, 0, -.75), [box(13, 1.5, len + .6, M.mint), box(.7, 1.4, len, M.white, { p: [-6.5, 1.2, 0] }), box(.7, 1.4, len, M.white, { p: [6.5, 1.2, 0] })], { quat: q });
+  for (const [x, a] of [[-3.2, 6], [3.2, 6], [0, -2], [-3.6, -9], [3.6, -9]])
+    add('fixed', at(x, a, .7), [cyl(.8, 1.6, M.hazard), cyl(.95, .3, M.gold, { p: [0, .85, 0] })], { quat: q, bounce: .6 });
+  const balls = Array.from({ length: 9 }, (_, i) => add('dyn', [0, -40 - i * 4, z0 - 15], [ball(1.15, M.ball)], { density: .45, bounce: .35, damp: .5 }));
+  const hide = b => { b.body.setEnabled(false); b.group.visible = false; };
+  balls.forEach(hide);
+  let timer = 0, next = 0;
+  onStep(() => {
+    for (const b of balls) if (b.body.isEnabled()) { const p = b.body.translation(); if (p.z > z0 + 3 || p.y < -9) hide(b); }
+    if ((timer -= STEP) > 0) return;
+    timer = every;
+    const b = balls[next++ % balls.length]; if (b.body.isEnabled()) return;
+    b.body.setEnabled(true); b.group.visible = true;
+    b.body.setTranslation({ x: dice(z0 + next) * 9.2 - 4.6, y: 13.5, z: z0 - 28 }, true);
+    b.body.setLinvel({ x: dice(z0 - next - .5) * 2 - 1, y: 0, z: push }, true); b.body.setAngvel({ x: 4, y: 0, z: 0 }, true); sync(b, true);
+  });
+}
+const turntable = (x, z, speed, y = 0, hub = M.white) => (walk(z + 3.7, z - 3.5, 1.8, y, x), hint((B, p, I) => { if (p.z < z + 5.6 && p.z > z - 1.4) I.x = x + B.ai.side * 2.1; }), 0) || spinY(add('kin', [x, y - .4, z], [cyl(4.2, .8, M.swirl), ...(hub ? [cyl(.7, 1.8, hub, { p: [0, 1.1, 0] })] : [])]), speed);
+// Tiles that shake, then drop out from under you, and grow back
+function dropTiles(z0, rows, cols, y = 0) {
+  const grid = [], w = 3, pitch = 3.2, geo = new RoundedBoxGeometry(w, .6, w, 3, .18);
+  walk(z0, z0 - rows * pitch, cols * pitch / 2, y);
+  hint((B, p, I) => {
+    if (p.z > z0 + 3 || p.z < z0 - rows * pitch) return;
+    const r = Math.floor((z0 - p.z) / pitch), next = grid[Math.max(0, r + 1)]; if (!next || r + 1 < 0 && p.z > z0 + 1.6) return;
+    const X = c => (c - (cols - 1) / 2) * pitch, good = next.map((ok, c) => ok() ? c : -1).filter(c => c >= 0).sort((a, b) => Math.abs(X(a) - p.x - B.ai.lane) - Math.abs(X(b) - p.x - B.ai.lane));
+    if (!good.length) { if (r < 0) I.go = 0; else if (mod(z0 - p.z, pitch) > 2.3) I.jump = true; return; }
+    I.x = X(good[0]) + B.ai.lane * .7; if (Math.abs(I.x - p.x) > 1.4 && mod(z0 - p.z, pitch) > 2.3) r < 0 ? I.go = 0 : I.jump = true;
+  });
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const home = [(c - (cols - 1) / 2) * pitch, y - .3, z0 - w / 2 - .1 - r * pitch];
+    const o = add('kin', home, [{ geo, mat: M.tile, col: R.ColliderDesc.cuboid(w / 2, .3, w / 2) }]), face = o.group.children[0];
+    (grid[r] ??= [])[c] = () => t < 0;
+    let t = -1; const reset = () => { t = -1; face.material = M.tile; o.group.scale.setScalar(1); o.body.setEnabled(true); o.group.visible = true; o.body.setTranslation({ x: home[0], y: home[1], z: home[2] }, true); sync(o, true); };
+    onReset(reset);
+    onStep(() => {
+      if (t < 0) { if (beans.some(({ P }) => P.ground && P.groundBody === o.body.handle)) { t = 0; face.material = M.tileHot; } return; }
+      t += STEP;
+      const fall = Math.max(0, t - .6);
+      if (t < .6) face.position.set(Math.sin(t * 70) * .04, 0, Math.cos(t * 61) * .04);
+      else if (fall < .8) { face.position.set(0, 0, 0); o.body.setNextKinematicTranslation({ x: home[0], y: home[1] - 14 * fall * fall, z: home[2] }); }
+      else if (t < 2.4) { if (o.body.isEnabled()) { o.body.setEnabled(false); o.group.visible = false; } }
+      else if (t < 2.4 + STEP * 1.5) { const keep = t; reset(); t = keep; }
+      else { o.group.scale.setScalar(Math.min(1, (t - 2.4) / .2)); if (t > 2.6) t = -1; }
+    });
+  }
+}
+// Block that lunges across the path from one side
+function puncher(z, side, delay, period = 2.5) {
+  add('fixed', [side * 5.9, .5, z], [box(3.6, 3.4, 2.7, M.white)]);
+  const o = add('kin', [side * 5.2, 1.15, z], [box(3, 1.9, 1.8, M.punch)]);
+  mover(o, (t, q, p) => {
+    const k = (t + delay) % period;
+    const out = k < .45 ? -.05 * Math.sin(k * 55) : k < .75 ? (k - .45) / .3 : k < 1.15 ? 1 : k < 1.9 ? 1 - (k - 1.15) / .75 : 0;
+    p.x = side * (5.2 - 4.5 * out);
+  });
+  hint((B, p, I) => {
+    if (p.z > z + 4 || p.z < z - 1.1) return;
+    I.x = -side * (2 + B.ai.lane * .35);
+    if (!B.ai.skip && p.z > z + 1.4 && p.z < z + 2.7 && (simTime + delay) % period < 1.55) I.go = 0;
+  });
+}
+const slider = (z, reach, speed, phase, mat) => (walk(z + 2.5, z - 2.5, 1.8, 0, t => Math.sin(t * speed + phase) * reach, true), 0) || mover(add('kin', [0, -.4, z], [box(5, .8, 5, mat)]), (t, q, p) => { p.x = Math.sin(t * speed + phase) * reach; });
+function bouncePad(x, z, y, launch) {
+  const o = add('fixed', [x, y + .08, z], [cyl(1.5, .3, M.pad)]);
+  hint((B, p, I) => { if (B.ai.n % 3 === (x < 0 ? 0 : x > 0 ? 2 : 1) && p.z < z + 7 && p.z > z - 2 && p.y < y + 3) { I.x = x; if (p.z < z + 4.5) I.jump = false; if (p.z < z + 2 && Math.abs(p.x - x) > 1.2) I.go = 0; } });
+  onStep(() => {
+    o.group.scale.y += (1 - o.group.scale.y) * .15;
+    for (const B of beans) {
+      const { P, pBody } = B;
+      if (!P.ground || P.groundBody !== o.body.handle || P.state === 'knock') continue;
+      const v = pBody.linvel(); pBody.setLinvel({ x: v.x, y: launch, z: v.z }, true);
+      P.ground = P.jumped = false; P.air = 1; P.jumpBuf = 0; P.squashV += 9; o.group.scale.y = 3; sfx('pad', B);
+      burst(new V3(x, y + .4, z), 14, ['#24c9b0', '#ffffff'], { spread: 4, up: 4, life: .6 });
+    }
+  });
+}
+// Rolling log to run along; ridges sweep across the top
+function drum(z0, z1, speed, ridges = 0) {
+  walk(z0, z1, 1.6);
+  const len = Math.abs(z1 - z0), r = 3, lie = new Q().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2), parts = [cyl(r, len, M.drum)];
+  for (let i = 0; i < ridges; i++) { const a = i * 2 * Math.PI / ridges; parts.push(box(.5, len * .42, .5, M.hazard, { p: [Math.cos(a) * r, (i % 2 ? 1 : -1) * len * .25, Math.sin(a) * r], q: new Q().setFromAxisAngle(UP, -a) })); }
+  const o = add('kin', [0, -r, (z0 + z1) / 2], parts, { quat: lie });
+  mover(o, (t, q) => q.setFromAxisAngle(Z, t * speed).multiply(lie));
+}
+function windmill(z, speed, r = 4.3) {
+  const parts = [cyl(.7, .9, M.gold, { q: new Q().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2) })];
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; parts.push(box(.9, r - .5, .5, M.pole, { p: [-Math.sin(a) * r / 2, Math.cos(a) * r / 2, 0], q: new Q().setFromAxisAngle(Z, a) })); }
+  add('fixed', [0, 0, z], [cyl(.4, 9.4, M.pole, { p: [-5.4, 3.5, 0] }), cyl(.4, 9.4, M.pole, { p: [5.4, 3.5, 0] }), box(11.6, .5, .5, M.orange, { p: [0, 4.5, -.75] })]);
+  mover(add('kin', [0, 4.5, z], parts, { bounce: .3 }), (t, q) => q.setFromAxisAngle(Z, t * speed));
+  hint((B, p, I) => {
+    if (B.ai.skip || p.z > z + 2.6 || p.z < z + 1.3) return;
+    const at = Math.atan2(-p.x, -3.7); if ([.15, .3, .45].some(d => { const a = mod((simTime + d) * speed - at, Math.PI / 2); return Math.min(a, Math.PI / 2 - a) < .32; })) I.go = 0;
+  });
+}
+// Gusts across the path, swapping sides
+function wind(z0, z1, strength) {
+  const n = 3;
+  for (let i = 0; i < n * 2; i++) {
+    const side = i % 2 ? 1 : -1, z = z0 + (z1 - z0) * ((i >> 1) + .5) / n;
+    const lie = new Q().setFromAxisAngle(Z, Math.PI / 2), blades = [0, 1, 2].map(k => ({ geo: new RoundedBoxGeometry(.2, 4.4, .7, 2, .08), mat: M.orange, q: new Q().setFromAxisAngle(new V3(1, 0, 0), k * Math.PI / 3) }));
+    add('fixed', [side * 10, -2.5, z], [{ geo: new THREE.CylinderGeometry(.3, .3, 9, 16), mat: M.pole }, { geo: new THREE.TorusGeometry(2.5, .3, 12, 36).rotateY(Math.PI / 2), mat: M.white, p: [0, 5, 0] }]);
+    mover(add('kin', [side * 10, 2.5, z], [{ geo: new THREE.SphereGeometry(.5, 16, 12), mat: M.gold }, ...blades]), (t, q) => q.setFromAxisAngle(new V3(1, 0, 0), t * 9));
+  }
+  onStep(() => {
+    const s = Math.sin(simTime * .9), gust = Math.sign(s) * Math.min(1, Math.abs(s) * 1.6) * strength, p = pBody.translation();
+    for (const { P, pBody } of beans) { const q = pBody.translation(); if (q.z < z0 && q.z > z1) P.wind.x = gust; }
+    if (Math.abs(p.z - (z0 + z1) / 2) < 30 && Math.random() < .35) { burst(new V3(-Math.sign(gust) * rand(3, 9), rand(.3, 3), rand(z1, z0)), 1, ['#ffffff'], { spread: .1, up: .1, size: .07, life: 1 }); parts[(pi + N - 1) % N].v.x = gust * 3; }
+  });
+}
+const starShape = new THREE.Shape();
+for (let i = 0; i < 10; i++) { const r = i % 2 ? .75 : 1.6, a = i * Math.PI / 5; starShape[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
+const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth: .5, bevelSize: .15, bevelThickness: .15 }).center(), M.gold);
+star.castShadow = true; scene.add(star);
+function finish(z, y, mat) { floor(z, z - 17.4, 16, mat, y); gate(z - 3.4, y, M.gold); star.position.set(0, y + 3, z - 11.4); level.finish = { z: z - 3.4, y }; }
+
+/* ───────── Survival arena: floors of tiles that drop for good, over slime that rises ───────── */
+const ARENA = { floors: [18, 12, 6, 0], colours: ['#ff6fae', '#ffcf33', '#24c9b0', '#36b5f0'], size: 1.25, radius: 16.5, crumble: .85, slimeAfter: 25, slimeSpeed: .3 };
+function arena() {
+  const { floors, colours, size } = ARENA, radius = show ? 9.5 : ARENA.radius; let crumble = ARENA.crumble; const gap = size + .004, hot = new THREE.Color('#ffffff'), tiles = new Map(), layers = [];
+  const hex = new THREE.Shape(), corner = i => [Math.sin(i * Math.PI / 3) * (size - .06), Math.cos(i * Math.PI / 3) * (size - .06)];
+  for (let i = 0; i < 6; i++) hex[i ? 'lineTo' : 'moveTo'](...corner(i));
+  const hull = new Float32Array([0, 1, 2, 3, 4, 5].flatMap(i => { const x = Math.sin(i * Math.PI / 3) * size, z = Math.cos(i * Math.PI / 3) * size; return [x, 0, z, x, -.5, z]; }));
+  for (const [n, y] of floors.entries()) {
+    const o = add('fixed', [0, y, 0], []), list = [];
+    for (let r = -9; r <= 9; r++) for (let q = -13; q <= 13; q++) {
+      const x = gap * Math.sqrt(3) * (q + r / 2), z = gap * 1.5 * r; if (Math.hypot(x, z) > radius) continue;
+      const col = world.createCollider(R.ColliderDesc.convexHull(hull).setTranslation(x, 0, z).setFriction(.7), o.body), t = { x, y, z, col, t: -1, n: list.length, ly: n };
+      tiles.set(col.handle, t); list.push(t);
+    }
+    const geo = new THREE.ExtrudeGeometry(hex, { depth: .38, bevelSize: .06, bevelThickness: .06, bevelSegments: 3 }).rotateX(-Math.PI / 2).translate(0, -.44, 0);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .5 }), list.length); im.receiveShadow = true; im.frustumCulled = false; o.group.add(im);
+    layers.push({ y, list, im, base: new THREE.Color(colours[n]) });
+  }
+  const m4 = new THREE.Matrix4(), draw = (L, t, dy = 0, s = 1, jx = 0) => { L.im.setMatrixAt(t.n, m4.makeScale(s, s, s).setPosition(t.x + jx, dy, t.z)); L.im.instanceMatrix.needsUpdate = true; };
+  const colour = (L, t, c) => { L.im.setColorAt(t.n, c); L.im.instanceColor.needsUpdate = true; };
+  let clock = 0;
+  onReset(() => {
+    clock = 0; crumble = ARENA.crumble; slime.position.y = -7;
+    for (const L of layers) for (const t of L.list) { t.t = -1; t.col.setEnabled(true); draw(L, t); colour(L, t, tmpC.copy(L.base).offsetHSL(0, 0, (t.n * 7 % 5 - 2) * .012)); }
+  });
+  onStep(() => {
+    if (!race.on) return;
+    if (!race.over) {
+      clock += STEP; crumble = Math.max(.4, ARENA.crumble - Math.max(0, clock - 40) * .02); // the pressure builds
+      if (clock > ARENA.slimeAfter) slime.position.y = Math.min(floors.at(-1) - .9, slime.position.y + ARENA.slimeSpeed * STEP);
+      for (const { P } of beans) { const t = !P.out && (P.ground ? tiles.get(P.groundCol) : P.hang && tiles.get(P.hang.col)); if (t && t.t < 0) { t.t = 0; colour(layers[t.ly], t, hot); } }
+    }
+    for (const L of layers) for (const t of L.list) {
+      if (t.t < 0 || t.t > 2) continue;
+      t.t += STEP; const f = t.t - crumble;
+      if (f < 0) draw(L, t, 0, 1, Math.sin(t.t * 75) * .035);
+      else { if (t.col.isEnabled()) t.col.setEnabled(false); draw(L, t, -14 * f * f, Math.max(0, 1 - f * 1.4)); }
+    }
+  });
+  // Rivals hop from tile to tile, saving floor where they can, and look for roomy patches
+  level.brain = (B, p, inp) => {
+    const { P, ai } = B; if (P.done) { if (Math.random() < .03) P.jumpBuf = T.buffer; return; }
+    const feet = p.y - .8, L = layers.find(l => l.y <= feet + .5); if (!L) return;
+    const far = t => Math.hypot(t.x - p.x, t.z - p.z), under = P.ground ? tiles.get(P.groundCol) : null;
+    const intact = L.list.filter(t => t.t < 0);
+    if (ai.layer !== L) { ai.layer = L; ai.goal = null; }
+    const landed = ai.goal && under === ai.goal, lost = !ai.goal || (ai.goal.t >= 0 && !landed);
+    if (landed) ai.linger = (ai.linger ?? rand(.1, .3 + .3 * ai.skill)) - STEP;
+    if (lost || (landed && ai.linger <= 0)) {
+      let best = null, top = -1e9;
+      for (const t of intact) {
+        const d = far(t); if (t === under || d > 6) continue;
+        let room = 0; for (const u of intact) if (Math.abs(u.x - t.x) < 3.4 && Math.abs(u.z - t.z) < 3.4) room++;
+        let crowd = 0; for (const o of beans) if (o !== B && !o.P.out && Math.abs(o.pObj.p1.y - p.y) < 3 && Math.hypot(o.pObj.p1.x - t.x, o.pObj.p1.z - t.z) < 2) crowd++;
+        const s = room * (.25 + .35 * ai.skill) - d * 1.5 - Math.max(0, d - 3.4) * 2 - crowd * 2 + rand(0, 5) * (1.3 - ai.skill); if (s > top) { top = s; best = t; }
+      }
+      ai.goal = best; ai.linger = undefined; ai.slip = Math.random() < .035 * (1.4 - ai.skill);
+    }
+    const g = ai.goal; if (!g) return;
+    const dx = g.x - p.x, dz = g.z - p.z, d = Math.hypot(dx, dz), k = Math.min(1, d * 1.3); if (d > .15) inp.wish.set(dx / d * k, 0, dz / d * k);
+    // Is there floor a stride ahead? If not, jump, unless this is one of those moments
+    const ax = p.x + dx / (d || 1) * 1.1, az = p.z + dz / (d || 1) * 1.1, solid = L.list.some(t => t.t < crumble * .7 && Math.hypot(t.x - ax, t.z - az) < size);
+    if (P.ground && !ai.slip && d > 1.3 && !solid) P.jumpBuf = T.buffer;
+  };
+}
+
+/* ───────── The levels, each running along -Z ───────── */
+const LEVELS = [
+  { name: 'Candy sprint', note: 'Warm-up', sky: ['#ffd9e6', '#5cc7f2'], slime: ['#ff5fa5', '#ff86bd'], cloud: '#ffffff', light: [1.9, 2.6], build() {
+    floor(8, -46, 14, M.blueF); gate(-8, 0, M.blue);
+    spinner(-19, 1.35); spinner(-32, -1.15, 2);
+    gate(-42, 0, M.orange); checkpoint(-43);
+    seesaw(-50.4, 0); seesaw(-58.6, 1.2); seesaw(-66.8, -1.2);
+    floor(-71.2, -79, 14, M.yellowF); gate(-75, 0, M.blue); checkpoint(-74);
+    floor(-79, -107, 4.6, M.bridge); [-84, -90, -96, -102].forEach((z, i) => hammer(z, i * 1.25));
+    floor(-107, -135, 16, M.blueF); gate(-110, 0, M.orange, 14); checkpoint(-110);
+    doorRow(-118); doorRow(-127);
+    ballRamp(-135, 1.5, 5);
+    floor(-165, -174, 14, M.yellowF, 9); gate(-170, 9, M.blue); checkpoint(-168, 9);
+    turntable(0, -179.6, .8, 9); turntable(2.2, -189.2, -1, 9, M.hazard); turntable(-1, -198.8, 1.25, 9);
+    finish(-204.6, 9, M.blueF);
+  } },
+  { name: 'Punch alley', note: 'Hard', sky: ['#ffe3b8', '#ff9d7a'], slime: ['#12a7a0', '#3cc9bd'], cloud: '#fff3e2', light: [1.9, 2.6], build() {
+    floor(8, -12, 14, M.coralF); gate(-8, 0, M.blue);
+    dropTiles(-12, 7, 4);
+    floor(-34.9, -42, 14, M.coralF); gate(-38, 0, M.orange); checkpoint(-37);
+    floor(-42, -70, 6, M.creamF);
+    for (let i = 0; i < 5; i++) puncher(-46 - i * 5.2, i % 2 ? 1 : -1, i * .8);
+    floor(-70, -76, 14, M.coralF); gate(-73, 0, M.blue); checkpoint(-72);
+    slider(-80.2, 4.5, 1.1, 0, M.board); slider(-87.4, 4.5, 1.3, 2, M.board); slider(-94.6, 4.5, 1.5, 4, M.board);
+    floor(-99, -124, 14, M.coralF); gate(-102, 0, M.orange); checkpoint(-101.5);
+    spinner(-113, 1.75, 2); spinner(-113, -1.1, 1, { h: 2.5, hub: false });
+    for (const x of [-4.4, 0, 4.4]) bouncePad(x, -122, 0, 19);
+    floor(-126.8, -136, 14, M.coralF, 6); gate(-132, 6, M.blue); checkpoint(-131, 6);
+    floor(-136, -152, 4.2, M.creamF, 6); hammer(-140, 0, 1.9, 6); hammer(-144, 1.6, 1.9, 6); hammer(-148, 3.2, 1.9, 6);
+    finish(-152, 6, M.coralF);
+  } },
+  { name: 'Midnight mayhem', note: 'Brutal', sky: ['#1d5c7a', '#071c33'], slime: ['#7ed321', '#a9ec4f'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
+    floor(8, -10, 14, M.nightF); gate(-7, 0, M.orange);
+    drum(-10.3, -26, 1.05); drum(-26.4, -42, -1.2, 2);
+    floor(-42.4, -50, 14, M.nightF); gate(-46, 0, M.blue); checkpoint(-45);
+    floor(-50, -76, 9.6, M.nightB); windmill(-56, 1.1); windmill(-63, -1.3); windmill(-70, 1.5);
+    floor(-76, -83, 14, M.nightF); gate(-79, 0, M.orange); checkpoint(-78);
+    floor(-83, -107, 3.2, M.nightB); wind(-83, -107, 5.4);
+    floor(-107, -114, 14, M.nightF); gate(-110, 0, M.blue); checkpoint(-109);
+    [[-119, .7], [-128.2, -.9], [-137.4, 1.1]].forEach(([z, s]) => { turntable(0, z, s, 0, null); spinner(z, -s * 1.7, 1, { len: 7.4, carry: Math.abs(s) }); });
+    floor(-142.6, -152, 14, M.nightF); gate(-148, 0, M.orange); checkpoint(-147);
+    ballRamp(-152, .95, 7);
+    floor(-182, -190, 14, M.nightF, 9); gate(-186, 9, M.blue); checkpoint(-184, 9);
+    dropTiles(-190, 6, 2, 9);
+    finish(-209.6, 9, M.nightF);
+  } },
+  { name: 'Last one standing', note: 'Survival', survival: true, sky: ['#fff0c9', '#4fc3e8'], slime: ['#ff7a2e', '#ffa45c'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
+  { name: 'Podium', stage: true, sky: ['#ffd9e6', '#5cc7f2'], slime: ['#ff5fa5', '#ff86bd'], cloud: '#ffffff', light: [1.9, 2.6], build() {
+    add('fixed', [0, -.75, -2], [cyl(12, 1.5, M.blueF)]);
+    PODIUM.forEach(([x, h], i) => add('fixed', [x, h / 2, -4], [box(3, h, 3, [M.gold, M.hazard, M.orange][i])]));
+    level.brain = B => { if (Math.random() < (B === show.order[0] ? .04 : .015)) B.P.jumpBuf = T.buffer; };
+    onStep(() => { if (Math.random() < .3) burst(new V3(rand(-8, 8), 9, rand(-7, 1)), 6, ['#ffd43b', '#36b5f0', '#ff3d8b', '#24c9b0'], { spread: 2, up: 1, size: .13, life: 2.6, g: -5 }); });
+  } },
+];
+const GOAL = 'Tiles drop after you step on them, and the slime rises. Be the last one left.';
+const PODIUM = [[0, 2.4], [-3.2, 1.5], [3.2, .9]], STAGE = 4;
+
+const stars = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 350 }, () => { const v = new V3().randomDirection(); v.y = Math.abs(v.y) * .9 + .12; return v.normalize().multiplyScalar(280); })), new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, fog: false }));
+scene.add(stars);
+
+function loadLevel(i) {
+  if (level) for (const o of level.objs) {
+    scene.remove(o.group); o.group.traverse(m => m.geometry?.dispose()); world.removeRigidBody(o.body);
+  }
+  moving.length = movers.length = 0; moving.push(...beans.map(B => B.pObj)); simTime = 0;
+  level = { i, objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], finish: null };
+  slime.position.y = -7; star.visible = !LEVELS[i].survival && !LEVELS[i].stage; cam.yaw = 0; cam.pitch = LEVELS[i].survival ? .62 : .36;
+  const L = LEVELS[i]; L.build(); level.pads.sort((a, b) => b.a - a.a);
+  scene.fog.color.set(L.sky[0]); sky.material.uniforms.lo.value.set(L.sky[0]); sky.material.uniforms.hi.value.set(L.sky[1]);
+  slime.material.color.set(L.slime[0]); slime.material.userData.colB.value.set(L.slime[1]);
+  hemi.color.set(L.sky[1]).lerp(tmpC.set('#ffffff'), .75); hemi.groundColor.set(L.slime[0]).lerp(tmpC.set('#ffffff'), .35);
+  hemi.intensity = L.light[0]; sun.intensity = L.light[1]; cloudMat.color.set(L.cloud); stars.visible = !!L.stars;
+  quiet = true; restart(); for (let n = 0; n < 70; n++) step(); // settle on the start grid
+  race.count = 3; quiet = false;
+  if (L.stage) Object.assign(race, { on: true, time: 10 }); // no countdown on the podium
+}
+
+// Scenery: clouds and candy balloons, shared by every level
+const cloudMat = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 });
+{
+  const cloud = cloudMat, puff = new THREE.SphereGeometry(1, 20, 14);
+  for (let i = 0; i < 26; i++) {
+    const g = new THREE.Group(), s = i % 2 ? 1 : -1;
+    for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(puff, cloud); m.scale.set(rand(3, 5), rand(2, 3), rand(2.5, 4)); m.position.set(j * 3.4 - 5, rand(-.6, .8), rand(-1, 1)); g.add(m); }
+    g.position.set(s * rand(30, 75), rand(-3, 24), 10 - i * 10); scene.add(g);
+  }
+  for (let i = 0; i < 12; i++) {
+    const g = new THREE.Group(), s = i % 2 ? 1 : -1, mat = [M.hazard, M.gold, M.blue, M.orange][i % 4];
+    const m = new THREE.Mesh(new THREE.SphereGeometry(3, 28, 20), mat); m.scale.y = 1.15;
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 26), M.white); rope.position.y = -16;
+    g.add(m, rope); g.position.set(s * rand(17, 24), rand(7, 14), 2 - i * 19); scene.add(g);
+  }
+}
+
+/* ───────── Beans: you and the rivals share one body and one set of rules ───────── */
+const HALF = .35, RAD = .45, MASS = 5;
+const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+// Smooth, softly shiny skin
+const soft = (a, b, pat, roughness = .38) => paint(a, b, pat, { roughness });
+const keep = m => { m.userData.keep = true; return m; }; // shared by everyone, so never thrown away on a change of character
+const eyeWhite = keep(soft('#ffffff', null, null, .2)), pupilMat = keep(soft('#23102b', null, null, .12)), shine = keep(new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+const mouthMat = keep(soft('#5a1030', null, null, .7)), tongueMat = keep(soft('#ff6f8f')), toothMat = keep(soft('#fffdf2', null, null, .25));
+
+// A squat gumdrop: wide at the bottom, narrow at the top
+const PROFILE = [[0, -.66], [.34, -.645], [.53, -.5], [.6, -.26], [.575, .02], [.48, .28], [.355, .48], [.19, .62], [0, .67]];
+const bodyGeo = new THREE.LatheGeometry(new THREE.SplineCurve(PROFILE.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(44).map(p => p.setX(Math.max(0, p.x))), 44);
+const widthAt = y => { for (let i = 1; i < PROFILE.length; i++) { const [r0, y0] = PROFILE[i - 1], [r1, y1] = PROFILE[i]; if (y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0; };
+const front = (x, y) => -Math.sqrt(Math.max(.001, widthAt(y) ** 2 - x * x));
+const ballGeo = new THREE.SphereGeometry(1, 24, 18), lidGeo = new THREE.SphereGeometry(1.07, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+const smile = new THREE.Shape(); smile.absarc(0, 0, 1, Math.PI, Math.PI * 2);
+const mouthGeo = new THREE.ExtrudeGeometry(smile, { depth: .16, bevelEnabled: false, curveSegments: 20 });
+for (const g of [bodyGeo, ballGeo, lidGeo, mouthGeo]) g.userData.keep = true;
+const legGeo = new THREE.LatheGeometry(new THREE.SplineCurve([[.125, -.36], [.13, -.26], [.16, -.13], [.2, 0], [.2, .12], [.13, .22], [0, .25]].map(p => new THREE.Vector2(...p))).getPoints(20).map(p => p.setX(Math.max(0, p.x))), 24);
+const fingerGeo = new THREE.CapsuleGeometry(.055, .2, 6, 12).translate(0, -.12, 0); // only comes out for the emote
+// Noodle arms and chunky legs: side x, height, length, thickness, pose, spring strength
+const LIMBS = [[-.5, .2, .46, .07, 'arm', 260], [.5, .2, .46, .07, 'arm', 260], [-.23, -.32, .34, 0, 'leg', 700], [.23, -.32, .34, 0, 'leg', 700]]
+  .map(([x, y, len, r, pose, k]) => ({ x, y, len, pose, k, rodGeo: pose === 'leg' ? legGeo : new THREE.CapsuleGeometry(r, len, 6, 12).translate(0, -len / 2, 0) }));
+
+const beans = [];
+function makeBean() {
+  const pBody = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(0, 3, 1).setCcdEnabled(true).setCanSleep(false));
+  const pCol = world.createCollider(R.ColliderDesc.capsule(HALF, RAD).setMass(MASS).setFriction(0).setFrictionCombineRule(R.CoefficientCombineRule.Min), pBody);
+  const root = new THREE.Group(), bean = new THREE.Group(), torso = new THREE.Group(), shape = new THREE.Group(), face = new THREE.Group(), extras = new THREE.Group();
+  scene.add(root); root.add(bean); bean.add(torso); torso.add(shape); shape.add(face, extras); torso.position.y = -.5; shape.position.y = .72;
+  const limbMat = soft('#ffffff'), footMat = limbMat.clone();
+  const bodyMesh = mesh(bodyGeo, limbMat.clone(), shape);
+  // Arms and legs: weighted tips on springs, dragged about by the body's motion
+  const limbs = LIMBS.map(({ x, y, len, pose, k, rodGeo }) => {
+    const g = new THREE.Group(), side = Math.sign(x); root.add(g);
+    mesh(rodGeo, limbMat, g);
+    let finger;
+    if (pose === 'leg') mesh(ballGeo, footMat, g, 0, -len, -.07).scale.set(.185, .12, .27);
+    else {
+      mesh(ballGeo, limbMat, g, 0, -len, 0).scale.setScalar(.155); mesh(ballGeo, limbMat, g, -side * .13, -len + .05, -.06).scale.setScalar(.07);
+      if (side > 0) { finger = mesh(fingerGeo, limbMat, g, 0, -len - .08, 0); finger.scale.setScalar(.01); finger.visible = false; }
+    }
+    return { g, finger, root: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
+  });
+  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
+  const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, eyes: [], mouth: null, mood: .4, limbs, slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
+  beans.push(B); return B;
+}
+const me = makeBean(), { P, pBody, bean } = me;
+const RIVALS = matchMedia('(pointer:coarse)').matches ? 7 : 11; // fewer on phones
+for (let i = 0; i < RIVALS; i++) makeBean();
+const rivals = beans.slice(1);
+const vel = B => new V3().copy(B.pBody.linvel()), pos = B => new V3().copy(B.pBody.translation());
+const marker = new THREE.Mesh(new THREE.ConeGeometry(.2, .34, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: '#ff3d8b' })); scene.add(marker);
+
+function setState({ P, pBody, pCol }, s) {
+  P.state = s; P.t = 0; P.tackled = false; P.grab = P.hang = null; P.mantle = 0;
+  pCol.setFriction(s === 'knock' ? .55 : s === 'dive' ? T.diveGrip : 0);
+  pBody.setAngularDamping(s === 'knock' ? 1.2 : 0);
+  if (s === 'getup') P.stand = 0;
+}
+function respawn(B = me) {
+  const { P, pBody, pObj, limbs } = B, [, y, z] = level.checkpoints[P.cp], mine = B === me, w = mine ? 1.5 : 4.5;
+  pBody.setTranslation(P.cp ? { x: rand(-w, w), y: y + 4, z: z + rand(-.4, .4) } : { x: B.slot[0], y: y + 4 + (B.slot[2] || 0), z: B.slot[1] }, true); pBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  pBody.setLinvel({ x: 0, y: 0, z: 0 }, true); pBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  P.yaw = B.slot[3] || 0; if (mine) cam.yaw = 0; P.hit.set(0, 0, 0); P.jumpBuf = 0; setState(B, 'run'); P.stand = 1; sync(pObj, true);
+  for (const l of limbs) { l.tip.copy(pObj.p1).add(l.root); l.vel.set(0, 0, 0); }
+  Object.assign(B.ai, { best: 1e9, stuck: 0, padErr: {}, side: Math.random() < .5 ? -1 : 1, lane: rand(-1, 1), n: Math.random() * 60 | 0 }); // try it differently next time
+}
+
+/* ───────── The race ───────── */
+const race = { count: 3, on: false, time: 0, finished: 0, over: false };
+const survival = () => !!LEVELS[level.i].survival, alive = () => beans.filter(B => !B.P.out), ended = () => P.done || P.out || P.lost, stage = () => !!LEVELS[level.i].stage;
+const shuffle = (a, roll = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = roll(i) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const GRID = [[0, 2.2], [-4.4, 2.2], [4.4, 2.2], ...[-5.1, -1.7, 1.7, 5.1].map(x => [x, -.4]), ...[-5, -2.5, 0, 2.5, 5].map(x => [x, -3])];
+function restart() {
+  counted = ''; Object.assign(race, { count: 3, on: false, time: 0, finished: 0, over: false }); $('win').hidden = true;
+  for (const f of level.resets) f();
+  const cheer = stage(), here = show && !cheer ? show.field : beans; watching = null;
+  const slots = shuffle(GRID.slice(1, here.length + 1));
+  beans.forEach((B, i) => {
+    const inIt = here.includes(B);
+    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: 0 }); B.pBody.setEnabled(inIt);
+    if (!i) B.slot = GRID[0]; else if (inIt) B.slot = slots.pop();
+    if (party?.k && inIt && !cheer) B.slot = shuffle(GRID.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
+    B.net = null;
+    if (cheer) { const k = show.order.indexOf(B), a = (k - 7) * .27; B.slot = k < 3 ? [PODIUM[k][0], -4, PODIUM[k][1], Math.PI] : [Math.sin(a) * 9, -1 - Math.cos(a) * 7.5, 0, Math.PI - a * .6]; B.P.done = i > 0 && !B.peer; }
+    if (i) { const skill = show ? show.skill[i] : Math.random(); B.P.speed = .9 + .1 * skill; B.ai = { skill, lane: rand(-1, 1), side: Math.random() < .5 ? -1 : 1, n: Math.random() * 60 | 0, delay: rand(.05, .45), roll: 0, door: {}, padErr: {}, home: [rand(-6, 6), rand(4, 12)] }; }
+    respawn(B);
+  });
+  if (!show) dressRivals();
+}
+// Nobody shares your skin. Repeats get a random colour shift, so the crowd is different every race.
+function dressRivals() {
+  if (party?.k) {
+    const taken = beans.filter(B => B === me || B.peer).map(B => B.skin), pool = shuffle(SKINS.map((_, i) => i).filter(i => !taken.includes(i)));
+    return rivals.filter(B => !B.peer).forEach((B, i) => pool.length > i ? setSkin(B, pool[i]) : setSkin(B, Math.random() * SKINS.length | 0, rand(.2, .8)));
+  }
+  const pool = shuffle(SKINS.map((_, i) => i).filter(i => i !== save.skin));
+  rivals.forEach((B, i) => setSkin(B, pool[i % pool.length], i < pool.length ? 0 : rand(.2, .8)));
+}
+const place = B => stage() ? 1 + show.order.indexOf(B) : B.P.rank || 1 + race.finished + alive().filter(o => o !== B && !o.P.rank && o.pObj.p1.z < B.pObj.p1.z).length;
+
+/* ───────── The show: three knockout races, a survival final, one crown ───────── */
+const cuts = () => beans.length > 8 ? [9, 6, 4] : [6, 4, 3], ROUND_LIMIT = 120;
+let show = null, watching = null;
+const called = B => B.name || SKINS[B.skin].name, cut = () => cuts()[show.round], stillIn = () => show.field.includes(me) && !P.out;
+function startShow() {
+  show = { round: 0, field: [...beans], order: [], skill: beans.map(() => Math.random()), phase: 'play', clock: 0, t: 0, auto: false, finalists: cuts()[2] };
+  crown.removeFromParent(); $('win').hidden = true; dressRivals(); loadLevel(0);
+}
+function nextRound() { show.round++; show.phase = 'play'; show.clock = 0; loadLevel(show.round); canvas.focus(); }
+function tickShow() {
+  if (!show || party?.k && !party.host) return; // guests follow the host
+  if (show.phase === 'play') {
+    if (race.on) show.clock += STEP;
+    if (!survival() && show.clock > ROUND_LIMIT) race.over = true; // whoever is furthest along goes through
+    if (race.over) endRound();
+  } else if (show.phase === 'after') { if ((show.t -= STEP) <= 0) survival() ? podium() : scoreboard(); }
+  else if (show.phase === 'board' && show.auto) { if ((show.t -= STEP) <= 0) nextRound(); else { const s = `Next round (${Math.ceil(show.t)})`; if ($('next').textContent !== s) $('next').textContent = s; } }
+}
+// show.order fills from the back: last place first knocked out, the winner in front
+function endRound() {
+  show.phase = 'after'; show.t = 2.8; show.finalists = cuts()[2]; show.wasIn = show.field.includes(me);
+  const ranked = [...show.field].sort((a, b) => (a.P.rank || 99) - (b.P.rank || 99) || a.pObj.p1.z - b.pObj.p1.z), n = survival() ? 1 : cut(), gone = ranked.slice(n);
+  show.field = ranked.slice(0, n); show.order.unshift(...gone); if (survival()) show.order.unshift(ranked[0]);
+  if (survival()) return;
+  for (const B of show.field) if (!B.P.done) { B.P.done = true; B.P.rank = 1 + ranked.indexOf(B); }
+  for (const B of gone) { B.P.lost = true; if (own(B) && B.P.state !== 'knock') knock(B, new V3(rand(-1, 1), 0, rand(-1, 1))); } // everyone who missed the cut flops over
+}
+const ordinal = B => nth(1 + (show.order.includes(B) ? beans.length - show.order.length + show.order.indexOf(B) : show.field.indexOf(B)));
+function scoreboard() {
+  show.phase = 'board'; const next = LEVELS[show.round + 1], through = show.field.includes(me), out = show.wasIn && !through;
+  show.auto = !out || !!party; show.t = 8;
+  const coming = next.survival ? `Next is the final: ${next.name}.` : `Next: ${next.name}. The first ${cuts()[show.round + 1]} go through.`;
+  panel(through ? 'You’re through!' : out ? 'Knocked out!' : `Round ${show.round + 1} is over`,
+    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You came ${ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next round (8)' : '' : out ? 'Keep watching' : 'Next round (8)', !party && (out || !through) ? 'New show' : '');
+}
+function podium() {
+  const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); }
+  show.phase = 'end'; loadLevel(STAGE); champ.shape.add(crown);
+  sfx(won ? 'win' : 'finish');
+  panel(won ? 'You won the crown!' : `${called(champ)} wins the crown!`, won ? save.crowns === 1 ? 'Your very first one.' : `You have ${save.crowns} now.` : `You finished ${ordinal(me)} of ${beans.length}.`, '', party && !party.host ? '' : 'New show');
+  if (party && !party.host) $('result').textContent += ' Waiting for the host to start another show.';
+}
+function panel(title, text, next, again) {
+  $('title').textContent = title; $('result').textContent = text;
+  $('next').hidden = !next; $('next').textContent = next; $('again').hidden = !again; $('again').textContent = again; $('again').className = next ? 'soft' : '';
+  $('roster').innerHTML = show && show.phase === 'board' ? [...show.field, ...show.order].map(B => `<i class="${B === me ? 'me ' : ''}${show.field.includes(B) ? '' : 'lost'}" style="background:${faceIcon(B.skin, B.hue)}"></i>`).join('') : '';
+  if ($('roster').innerHTML) $('roster').ariaLabel = `${show.field.length} of ${beans.length} still in the show`;
+  $('win').hidden = false; document.exitPointerLock?.(); (next && again !== 'New show' ? $('next') : again ? $('again') : next ? $('next') : canvas).focus();
+}
+const crown = new THREE.Group();
+{
+  const gold = new THREE.MeshStandardMaterial({ color: '#ffc91f', roughness: .22, metalness: .35, side: THREE.DoubleSide }), gem = new THREE.MeshStandardMaterial({ color: '#ff3d8b', roughness: .2 });
+  mesh(new THREE.CylinderGeometry(.34, .3, .2, 28, 1, true), gold, crown);
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, x = Math.sin(a), z = Math.cos(a); mesh(new THREE.ConeGeometry(.13, .3, 14), gold, crown, x * .3, .2, z * .3); mesh(ballGeo, i % 2 ? gold : gem, crown, x * .3, .37, z * .3).scale.setScalar(.055); mesh(ballGeo, gem, crown, x * .33, 0, z * .33).scale.setScalar(.045); }
+  crown.position.y = .78; crown.rotation.z = -.12;
+}
+
+/* ───────── Parties: friends in the same show ─────────
+   Everyone runs the whole level. You control your own monster, so it never lags; the host also runs the bots
+   and decides places and rounds. All of it travels as "presence" in a live room named after the party code.
+   On claude.ai the room is the page's own; anywhere else browsers connect straight to the host with PeerJS. */
+const MOST = 10; // players in one party, the host included
+const STATES = ['run', 'dive', 'knock', 'getup'], PHASES = ['play', 'after', 'board', 'end'], CODE = 'BCDFGHJKMNPQRTVWXY346789';
+const cent = x => Math.round(x * 100) / 100, wait = ms => new Promise(ok => setTimeout(ok, ms)), nick = n => String(n ?? '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 12);
+const seated = list => (Array.isArray(list) ? list : []).map(i => party.seats[i]).filter(Boolean);
+function pack(B) {
+  const { P, pBody } = B, p = pBody.translation(), v = pBody.linvel(), q = pBody.rotation();
+  const flags = (P.done ? 1 : 0) | (P.out ? 2 : 0) | (P.emote > 0 ? 4 : 0) | (B.in.grab ? 8 : 0) | (P.hang ? 16 : 0) | (P.jumpBuf > 0 ? 32 : 0);
+  return [p.x, p.y, p.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, P.yaw % (Math.PI * 2), STATES.indexOf(P.state), flags, P.grab ? party.seats.indexOf(P.grab) : -1].map(cent);
+}
+// News about somebody another player controls
+function hear(B, a, t) {
+  if (!B || own(B) || !Array.isArray(a) || a.length !== 14 || !a.every(Number.isFinite) || !Number.isFinite(t)) return;
+  const { P } = B, state = STATES[a[11]] || 'run', f = a[12];
+  if (P.out && !stage()) return;
+  B.net = { p: new V3(a[0], a[1], a[2]), v: new V3(a[3], a[4], a[5]).clampLength(0, 30), q: new Q(a[6], a[7], a[8], a[9]).normalize(), t };
+  if (P.state !== state) {
+    if (state === 'knock') { sfx('bonk', B); burst(pos(B), 14, ['#ffd43b', '#ffffff', '#ff3d8b'], { spread: 5, up: 5, size: .14, life: .55, g: -9 }); } else if (state === 'dive') sfx('dive', B);
+    setState(B, state);
+  } else if (P.ground && a[4] > 7 && !P.jumped) { P.jumped = true; P.squashV += 7; sfx('jump', B); }
+  P.yaw = a[10]; B.in.grab = !!(f & 8); if (f & 4) P.emote = Math.max(P.emote, .3); P.jumpBuf = f & 32 ? STEP * 2 : 0; P.hang = f & 16 ? {} : null;
+  const held = party.seats[a[13]]; P.grab = held && held !== B && !held.P.out ? held : null;
+  if (stage() || show.phase !== 'play') return;
+  if (f & 1 && !P.done && !survival() && !race.over) crossed(B);
+  if (f & 2 && !P.out && survival() && !race.over) { sfx('splash', B); burst(new V3(a[0], slime.position.y + .2, a[2]), 24, LEVELS[level.i].slime, { spread: 5, up: 9, size: .25, life: .9, g: -18 }); eliminate(B); }
+}
+// Follow the news: head for where they are by now, softly enough to be bumped
+function steer(B) {
+  const { P, pBody, net } = B, p = pBody.translation(), d = net.p.clone().addScaledVector(net.v, clamp(simTime - net.t, 0, .25)).sub(p);
+  P.t += STEP; P.jumpBuf -= STEP; P.stand = Math.min(1, P.stand + STEP / .4);
+  if (d.length() > 3) { pBody.setTranslation(net.p, true); d.set(0, 0, 0); }
+  pBody.setLinvel(d.multiplyScalar(9).add(net.v).clampLength(0, 30), true); pBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  pBody.setRotation(qa.copy(pBody.rotation()).slerp(net.q, .35), true);
+  B.in.wish.set(net.v.x, 0, net.v.z).divideScalar(T.speed);
+}
+const others = () => party.room.peers().filter(p => !p.sameTab && p.kind === 'viewer' && p.presence.j);
+function news() { // what we tell the room
+  const me1 = { j: 1, n: nick(save.name) || SKINS[save.skin].name, s: save.skin };
+  if (party.k) me1.p = { k: party.k, r: party.r, t: cent(simTime), a: pack(me) };
+  if (party.host) me1.h = !party.k ? { k: 0 } : {
+    k: party.k, r: party.r = show.phase === 'end' ? STAGE : show.round, f: PHASES.indexOf(show.phase), t: cent(simTime), s: party.seed,
+    q: party.seats.map(B => [B === me ? party.id : B.peer || 0, B.skin, cent(B.hue)]), l: show.field.map(B => party.seats.indexOf(B)), o: show.order.map(B => party.seats.indexOf(B)),
+    z: show.phase === 'play' ? show.field.filter(B => B.P.rank).map(B => [party.seats.indexOf(B), B.P.rank]) : [],
+    b: party.seats.flatMap((B, i) => B !== me && !B.peer && (stage() || !B.P.out || show.field.includes(B)) ? [[i, ...pack(B)]] : []) };
+  if (me1.p) me1.p.r = party.r;
+  party.room.presence(me1).catch(() => {});
+}
+function net(dt) {
+  const now = performance.now(), P1 = party;
+  if ((P1.send = (P1.send || 0) - dt) <= 0) { P1.send = P1.k ? .06 : .4; news(); }
+  if (P1.room.connected()) P1.cut = now; else if (now - P1.cut > 10000) return leaveParty('The connection dropped, so you left the party.');
+  const list = others();
+  if (!P1.host) {
+    const boss = list.find(p => p.peer === P1.boss);
+    if (boss) P1.seen = now; else if (now - P1.seen > 5000) return leaveParty('The host left, so the party is over.');
+    if (P1.k && boss && Date.now() - boss.updatedAt > 15000) return leaveParty('The host stopped responding, so the party is over.');
+    const h = boss?.presence.h; if (h && h !== P1.last) { P1.last = h; try { follow(h, now); } catch (e) { console.warn('Skipped a message from the host:', e.message); } if (party !== P1) return; }
+  }
+  if (P1.k) for (const B of rivals) if (B.peer) {
+    const p = list.find(p => p.peer === B.peer), a = p?.presence.p;
+    if (p) { B.seen = now; B.name = nick(p.presence.n) || null; }
+    if (a && a !== B.last && a.k === P1.k && a.r === P1.r) { B.last = a; B.heard = now; hear(B, a.a, a.t); }
+    if (P1.host && (now - B.seen > 4000 || now - B.heard > 12000)) { B.peer = B.name = B.net = null; } // a bot takes over from whoever left
+  }
+  if (paused) drawParty(list);
+}
+// Guests: do what the host says
+function follow(h, now) {
+  if (!h.k) { P0(); return; }
+  if (h.k === party.missed) return;
+  const seat = h.q.findIndex(q => q[0] === party.id);
+  if (seat < 0) { party.missed = h.k; if (party.k) { P0(); openMenu(); } return; } // joined too late, or was away too long
+  if (h.k !== party.k) {
+    grow(); const rest = [...rivals]; party.k = h.k; party.r = -1; party.seed = h.s | 0;
+    party.seats = h.q.slice(0, 12).map(([peer, skin, hue], i) => { if (i === seat) return me; const B = rest.shift(); B.peer = peer || null; B.name = null; B.seen = B.heard = now; setSkin(B, clamp(skin | 0, 0, SKINS.length - 1), +hue || 0); return B; });
+  } else h.q.forEach(([peer], i) => { const B = party.seats[i]; if (B && B !== me && !peer && B.peer) B.peer = B.name = B.net = null; });
+  if (h.r !== party.r) {
+    party.r = h.r; party.off = null; $('win').hidden = true;
+    show = { round: Math.min(h.r, 3), field: seated(h.l), order: seated(h.o), skill: beans.map(() => .5), phase: 'play', clock: 0, t: 0, auto: false, finalists: cuts()[2] };
+    if (h.r === STAGE) podium(); else { crown.removeFromParent(); loadLevel(h.r); }
+    if (paused) closeMenu();
+  }
+  const at = h.t - now / 1000; party.off = party.off === null || Math.abs(at - party.off) > 1 ? at : party.off + (at - party.off) * .1; party.fresh = now;
+  if (show.phase === 'play') {
+    if (h.f === 0) { for (const [i, rank] of h.z) { const B = party.seats[i]; if (B) { B.P.rank = rank; if (!survival()) B.P.done = true; } } if (!survival()) race.finished = h.z.length; }
+    else if (h.r !== STAGE) { // the round is over
+      show.wasIn = show.field.includes(me); const was = show.field; show.field = seated(h.l); show.order = seated(h.o); show.phase = 'after'; race.over = true;
+      if (survival()) { const [w] = show.field; w.P.done = true; w.P.rank = 1; if (w === me) sfx('win'); }
+      else for (const B of was) if (show.field.includes(B)) { B.P.done = true; B.P.rank ||= 1 + show.field.indexOf(B); } else { B.P.done = false; B.P.lost = true; if (B === me && P.state !== 'knock') knock(me, new V3(rand(-1, 1), 0, rand(-1, 1))); }
+    }
+  }
+  if (show.phase === 'after' && h.f === 2) scoreboard();
+  for (const [i, ...a] of h.b) hear(party.seats[i], a, h.t);
+}
+function P0() { party.k = 0; } // back in the lobby
+// Guests keep their clock on the host's, so obstacles line up on every screen
+function pace(dt) {
+  if (!party?.k || party.host || party.off === null) return dt;
+  const now = performance.now(); if (now - party.fresh > 1500) return 0;
+  const behind = now / 1000 + party.off + .05 - simTime;
+  return behind > .4 ? dt + Math.min(behind, .13) : behind < -.4 ? 0 : dt * (1 + clamp(behind, -.15, .15));
+}
+function grow() { while (beans.length < 12) { const B = makeBean(); B.pBody.setEnabled(false); B.P.out = true; rivals.push(B); setSkin(B, 0); } }
+function startParty() {
+  grow(); const now = performance.now(), friends = others().slice(0, MOST - 1);
+  party.k++; party.r = 0; party.seed = Math.random() * 1e9 | 0; party.seats = [...beans];
+  rivals.forEach((B, i) => { const p = friends[i]; B.peer = p ? p.peer : null; B.name = p ? nick(p.presence.n) : null; B.seen = B.heard = now; B.last = null; if (p) setSkin(B, clamp(p.presence.s | 0, 0, SKINS.length - 1)); });
+  startShow(); if (paused) closeMenu();
+}
+const tell = t => { $('note').textContent = t; $('note').hidden = !t; };
+const onClaude = !!window.claude?.use;
+let library = null;
+const loadPeer = () => library ||= new Promise((ok, no) => {
+  const el = document.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'; el.crossOrigin = 'anonymous'; el.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
+  el.onload = () => ok(window.Peer); el.onerror = () => { library = null; el.remove(); no({ code: 'network' }); }; document.head.append(el);
+});
+// A room without claude.ai: guests connect to the host, who passes everybody's news around
+async function peerRoom(code, hosting) {
+  const Peer = await loadPeer(), address = 'little-monsters-party-' + code.toLowerCase(), peer = hosting ? new Peer(address) : new Peer();
+  const known = new Map(), lines = new Map(); // id -> { n, at, view } and id -> connection
+  let mine = {}, id = hosting ? 'host' : null, line = null, count = 0, n = 0, open = false;
+  const view = (who, presence, at) => ({ peer: who, sameTab: who === id, kind: 'viewer', presence, updatedAt: at });
+  const learn = (who, num, presence) => { const old = known.get(who), at = Date.now(); if (who === id || !presence || typeof presence !== 'object' || !(num > (old?.n ?? -1))) return; known.set(who, { n: num, at, view: view(who, presence, at) }); };
+  const push = (to, data) => { if (to.open && !(to.dataChannel?.bufferedAmount > 65536)) to.send(data); }; // skip a beat rather than pile up on a slow line
+  const close = () => { open = false; removeEventListener('pagehide', close); peer.destroy(); };
+  addEventListener('pagehide', close);
+  const room = {
+    connected: () => open,
+    peers: () => { const now = Date.now(), all = id ? [view(id, mine, now)] : []; for (const [who, k] of known) if (now - k.at < 8000) all.push(k.view); return all; },
+    async presence(patch) {
+      mine = { ...mine, ...patch }; n++;
+      if (!hosting) return push(line, { n, s: mine });
+      for (const [who, to] of lines) push(to, { you: who, all: [['host', n, mine], ...[...known].filter(([w]) => w !== who && lines.has(w)).map(([w, k]) => [w, k.n, k.view.presence])] });
+    },
+    async leave() { close(); },
+  };
+  try {
+    await new Promise((ok, no) => {
+      setTimeout(() => no({ code: 'timeout' }), 15000);
+      peer.on('error', e => { if (!open) no({ code: e.type }); else console.warn('Party connection:', e.type); });
+      peer.on('disconnected', () => setTimeout(() => { if (open && hosting && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000)); // so more friends can still join
+      if (hosting) peer.on('open', () => { open = true; ok(); });
+      else peer.on('open', () => {
+        line = peer.connect(address, { reliable: false, serialization: 'json' });
+        line.on('data', m => {
+          if (m?.full) return no({ code: 'full' });
+          if (!Array.isArray(m?.all) || typeof m.you !== 'string') return;
+          id = m.you; const here = new Set(m.all.map(e => e?.[0])); for (const who of known.keys()) if (!here.has(who)) known.delete(who);
+          for (const e of m.all) if (Array.isArray(e) && typeof e[0] === 'string') learn(e[0], e[1], e[2]);
+          open = true; ok();
+        });
+        line.on('open', () => push(line, { n: ++n, s: { j: 1 } })); line.on('close', () => { known.clear(); open = false; });
+      });
+      if (hosting) peer.on('connection', to => {
+        const who = 'g' + ++count;
+        to.on('open', () => {
+          if (lines.size >= MOST - 1) { to.send({ full: 1 }); setTimeout(() => to.close(), 1000); return; }
+          lines.set(who, to); push(to, { you: who, all: [['host', n, mine]] });
+        });
+        to.on('data', m => { if (!lines.has(who) || !m || typeof m.s !== 'object' || JSON.stringify(m.s).length > 2000) return; const { h, ...rest } = m.s || {}; learn(who, m.n, rest); }); // only the host may speak as host
+        const gone = () => { lines.delete(who); known.delete(who); }; to.on('close', gone); to.on('error', gone);
+      });
+    });
+  } catch (e) { close(); throw e; }
+  return room;
+}
+const TROUBLE = { full: `That party is full. It holds ${MOST} players.`, timeout: 'Couldn’t reach the host. Some work or school networks block this, so try another network.', 'browser-incompatible': 'This browser can’t connect to other players. Try Chrome, Edge, Firefox or Safari.' };
+async function enterRoom(name, hosting = false) {
+  tell('Connecting…');
+  if (!onClaude) try { return await peerRoom(name, hosting); } catch (e) {
+    if (e?.code === 'unavailable-id') return 'taken';
+    tell(e?.code === 'peer-unavailable' ? `No party found with the code ${name}. Check it with the host.` : TROUBLE[e?.code] || 'That didn’t connect. Check your internet and try again.'); return null;
+  }
+  const lobby = await Promise.race([Promise.resolve(window.claude?.use?.('room')).catch(() => null), wait(9000)]);
+  if (!lobby) { tell('Parties need the game to be open on claude.ai while you’re signed in. You can still play against bots.'); return null; }
+  try { return await lobby.join('party-' + name.toLowerCase()); }
+  catch (e) { tell(e?.code === 'not_permitted' || e?.code === 'not_granted' ? 'Your account can’t join parties on this page. Ask the owner to share the game with you.' : 'That didn’t connect. Try again in a moment.'); return null; }
+}
+let busy1 = false;
+const once = f => async (...a) => { if (busy1) return; busy1 = true; try { await f(...a); } finally { busy1 = false; } };
+const idOf = async room => { for (let i = 0; i < 40; i++) { const m = room.peers().find(p => p.sameTab); if (m) return m.peer; await wait(100); } return null; };
+const hostParty = once(async () => {
+  startAudio();
+  for (let tries = 0; tries < 4; tries++) {
+    const code = Array.from({ length: 4 }, () => CODE[Math.random() * CODE.length | 0]).join(''), room = await enterRoom(code, true); if (!room) return; if (room === 'taken') continue;
+    const id = await idOf(room); if (!id) { room.leave(); return tell('That didn’t connect. Try again in a moment.'); }
+    await wait(700); if (room.peers().some(p => !p.sameTab)) { room.leave(); continue; } // somebody already uses this code
+    party = { room, code, id, host: true, k: 0, r: 0, seats: [], cut: performance.now() }; tell(''); news(); return drawMenu();
+  }
+  tell('Couldn’t find a free code. Try again.');
+});
+const joinParty = once(async () => {
+  const code = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 4) return tell('A party code has 4 letters or numbers.');
+  save.name = nick($('myname').value); store(); startAudio();
+  const room = await enterRoom(code); if (!room) return;
+  const id = await idOf(room); let boss;
+  for (let i = 0; id && i < 60 && !boss; i++) { boss = room.peers().find(p => !p.sameTab && p.presence.h); if (!boss) await wait(100); }
+  if (!boss) { room.leave(); return tell(`No party found with the code ${code}. Check it with the host.`); }
+  party = { room, code, id, host: false, boss: boss.peer, k: 0, r: -1, seats: [], off: null, cut: performance.now(), seen: performance.now() }; tell(''); news(); drawMenu();
+});
+function leaveParty(why = '') {
+  party?.room.leave().catch(() => {}); party = null; for (const B of beans) B.peer = B.name = B.net = null;
+  startShow(); openMenu(); tell(why);
+}
+function drawParty(list = others()) {
+  const all = [{ n: 'You', s: save.skin }, ...list.slice(0, MOST - 1).map(p => ({ n: nick(p.presence.n) || 'Someone', s: clamp(p.presence.s | 0, 0, SKINS.length - 1), boss: p.peer === party.boss }))], key = JSON.stringify([all, party.k, party.missed]);
+  if (key === party.drawn) return; party.drawn = key;
+  $('count2').textContent = all.length === 1 ? 'Just you so far' : `${all.length} players`;
+  $('who').replaceChildren(...all.map(({ n, s, boss }) => { const li = document.createElement('li'), i = document.createElement('i'); i.style.background = faceIcon(s); li.append(i, n + (boss ? ' (host)' : '')); return li; }));
+  $('how').textContent = party.k ? '' : party.host ? (onClaude ? 'Share this page with your friends, then give them the code. They press Join party and type it in.' : 'Send the link to your friends, or tell them the code.') + ' Bots fill the empty places.' : party.missed ? 'A show is already running. You’ll be in the next one.' : 'Waiting for the host to start the show.';
+  $('begin').hidden = !party.host || !!party.k; $('resume').hidden = !party.k; $('pick').hidden = !!party.k;
+}
+function drawTags() {
+  const show1 = party?.k && !paused, box = $('tags');
+  for (const B of rivals) {
+    const on = show1 && B.name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
+    if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== B.name) B.tag.textContent = B.name;
+    const p = a1.copy(B.bean.position); p.y += 1.75; const far = p.distanceTo(camera.position); p.project(camera);
+    B.tag.hidden = p.z > 1 || far > 45; B.tag.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px,${(1 - p.y) / 2 * innerHeight}px) translate(-50%,-100%)`;
+  }
+}
+
+/* ───────── Rival brains ─────────
+   Every obstacle registers a hint in level.hints that may change I: x to aim for, go (0 waits), jump. */
+const mod = (a, n) => ((a % n) + n) % n;
+function think(B) {
+  const { P, pBody, ai, in: inp } = B, p = pBody.translation(), z = p.z;
+  inp.wish.set(0, 0, 0); inp.dive = false; inp.hold = true;
+  if (!race.on || race.time < ai.delay) return;
+  if (P.lost) return;
+  if (P.done && !level.finish && !level.brain) { if (Math.random() < .03) P.jumpBuf = T.buffer; return; }
+  if (level.brain) return level.brain(B, p, inp);
+  if (P.done) { // off the line and celebrate
+    const dx = ai.home[0] - p.x, dz = level.finish.z - ai.home[1] - z;
+    if (Math.hypot(dx, dz) > 1) inp.wish.set(dx, 0, dz).normalize().multiplyScalar(.7); else if (Math.random() < .02) P.jumpBuf = T.buffer;
+    return;
+  }
+  if ((ai.roll -= STEP) < 0) { ai.roll = rand(1, 2); ai.err = rand(-.1, .1) * (1.4 - ai.skill); ai.skip = Math.random() < .12 * (1.3 - ai.skill); }
+  const k = level.pads.findIndex(q => q.b < z), pad = level.pads[k], next = level.pads[k + 1];
+  if (!pad) return;
+  const aim = (q, t) => q.x(t) + clamp(ai.lane, -1, 1) * Math.max(0, q.half - 1.3), left = z - pad.b, inside = z <= pad.a;
+  const I = { x: aim(pad, simTime + .2), go: 1, jump: false };
+  if (next && inside && left < 2.4 && pad.b - next.a > .25 && next.y - pad.y < 2) {
+    I.x = aim(next, simTime + .5);
+    const edge = ai.padErr[k] ??= Math.random() < .05 * (1.3 - ai.skill) ? -1 : rand(.3, .65);
+    if (next.moves && left < 1.7 && Math.abs(next.x(simTime + .55) - p.x) > 2.6) { I.go = 0; I.ride = true; }
+    else if (left < edge) I.jump = true;
+  }
+  if (next && inside && left < 6 && next.half < pad.half - 1 && pad.b - next.a <= .5) { // line up before a narrow bit
+    I.x = aim(next, simTime); if (left < 1.2 && Math.abs(I.x - p.x) > .8) I.go = 0;
+  }
+  for (const h of level.hints) h(B, p, I);
+  // Limited patience, so two rivals never wait for each other forever
+  if (I.go) ai.wait = Math.max(0, (ai.wait || 0) - STEP * 3); else if ((ai.wait = (ai.wait || 0) + STEP) > 2.5) { I.go = 1; if ((ai.wait += STEP) > 3.5) ai.wait = 0; }
+  if (I.go && z > ai.best - .3) ai.stuck += STEP; else { ai.stuck = 0; ai.best = Math.min(ai.best, z); }
+  if (ai.stuck > 1.3) { I.jump = true; I.x += Math.sin(simTime * 3 + ai.n) * 2; }
+  // Lean against the wind and whatever is carrying us sideways
+  const dx = I.x - p.x, drift = (P.wind.x * (.8 + .2 * ai.skill) + (P.ground ? P.groundV.x : 0)) / T.speed;
+  inp.wish.set(I.ride ? 0 : clamp((Math.abs(dx) < .2 ? 0 : clamp(dx * 1.1, -1, 1)) - drift, -1, 1), 0, -I.go);
+  if (inp.wish.lengthSq() > 1) inp.wish.normalize();
+  if (I.jump && P.ground) P.jumpBuf = T.buffer;
+  // The odd reckless dive on open floor, and a lunge for the line
+  const line = z - level.finish.z;
+  if (P.ground && I.go && inside && pad.half > 5 && left > 7 && Math.random() < STEP * (line > 0 && line < 5 ? 1.5 : .05)) inp.dive = true;
+}
+function playerInput() {
+  let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
+  let iz = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) + stick.y;
+  const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
+  if (ended() || !race.on) { ix = iz = 0; wantDive = false; P.jumpBuf = 0; }
+  P.ix = ix;
+  const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+  me.in.wish.set(ix * c + iz * s, 0, -ix * s + iz * c); me.in.hold = jumpHeld(); me.in.dive = wantDive; me.in.grab = !ended() && ['KeyE', 'mouse2', 'touchgrab'].some(k => keys.has(k)); wantDive = false;
+}
+
+// Remembered on this device only
+const save = { skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true };
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < 8) save.skin = d.skin | 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
+
+/* ───────── Input ───────── */
+const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist: 8.5, idle: 9, at: new V3(0, 2, 1) };
+let wantDive = false;
+const jumpHeld = () => keys.has('Space') || keys.has('touchjump');
+const pressJump = () => { if (P.out) { const l = alive(); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = () => { P.emote = 1.8; };
+const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'SUMMARY' && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (e.repeat) return e.preventDefault();
+  if (e.code === 'KeyM' || e.code === 'Escape') return !paused ? openMenu() : party && !party.k ? undefined : $('joining').hidden ? $(party ? 'resume' : 'play').click() : $('back').click();
+  if (paused) return;
+  if (GAME.includes(e.code)) e.preventDefault();
+  keys.add(e.code);
+  if (e.code === 'Space') pressJump();
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressDive();
+  if (e.code === 'KeyF') pressEmote();
+  if (e.code === 'KeyR') ended() ? show || restart() : survival() || respawn();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; });
+const look = (dx, dy, s = .0028) => { cam.yaw -= dx * s; cam.pitch = clamp(cam.pitch + dy * s, -.1, 1.2); cam.idle = 0; };
+let drag = null;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => { if (e.button === 2 && !paused) keys.add('mouse2'); });
+addEventListener('mouseup', e => { if (e.button === 2) keys.delete('mouse2'); });
+canvas.addEventListener('pointerdown', e => {
+  if (paused || e.button === 2) return;
+  canvas.focus();
+  if (e.pointerType === 'mouse') {
+    if (document.pointerLockElement === canvas) return pressDive();
+    try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
+  }
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (document.pointerLockElement === canvas) look(e.movementX, e.movementY);
+  else if (drag?.id === e.pointerId) { look(e.clientX - drag.x, e.clientY - drag.y, .006); drag.x = e.clientX; drag.y = e.clientY; }
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag?.id === e.pointerId) drag = null; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = clamp(cam.dist + e.deltaY * .006, 5, 14); }, { passive: false });
+$('again').onclick = () => { party ? startParty() : show ? startShow() : restart(); canvas.focus(); };
+
+const touch = matchMedia('(pointer:coarse)').matches;
+{
+  const s = $('stick'), knob = s.firstElementChild; let id = null;
+  const move = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left) / 64 - 1, y = (e.clientY - r.top) / 64 - 1; const l = Math.max(1, Math.hypot(x, y)); stick.x = x / l; stick.y = y / l; knob.style.transform = `translate(${stick.x * 36}px,${stick.y * 36}px)`; };
+  s.onpointerdown = e => { id = e.pointerId; s.setPointerCapture(id); move(e); };
+  s.onpointermove = e => { if (e.pointerId === id) move(e); };
+  s.onpointerup = s.onpointercancel = () => { id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
+  $('jump').onpointerdown = () => { keys.add('touchjump'); pressJump(); };
+  $('jump').onpointerup = $('jump').onpointercancel = () => keys.delete('touchjump');
+  $('dive').onpointerdown = pressDive; $('emote').onpointerdown = pressEmote;
+  $('grab').onpointerdown = () => keys.add('touchgrab'); $('grab').onpointerup = $('grab').onpointercancel = () => keys.delete('touchgrab');
+}
+$('hint').innerHTML = (touch ? [['Left stick', 'run'], ['Drag', 'look']] : [['WASD', 'run'], ['Space', 'jump'], ['Shift', 'dive'], ['Hold E', 'grab'], ['Mouse', 'look (click first)'], ['R', 'respawn'], ['M', 'menu'], ['F', 'be rude']]).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('');
+if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
+
+/* ───────── The monsters ─────────
+   a, b, pat: body colours and pattern. shape: width, height. eyes: x, y, size, lid (lower is sleepier).
+   mouth: width, height, teeth. tops: springy bits that flop about, built pointing up along +Y. */
+const BELLY = 'edge(.4-length(vec2(p.x,(p.y+.32)*.95)))*step(p.z,0.)';
+const AROUND = n => `atan(p.x,p.z)*${n}.`;
+let extras, hueNow = 0; // the monster being dressed
+const tint = c => hueNow ? '#' + new THREE.Color(c).offsetHSL(hueNow, 0, 0).getHexString() : c;
+const bit = (geo, c, x, y, z, to = extras) => mesh(geo, soft(tint(c)), to, x, y, z);
+const cone = (r, h, c, x, y, z, rx = 0, rz = 0, to) => { const m = bit(new THREE.ConeGeometry(r, h, 18), c, x, y, z, to); m.rotation.set(rx, 0, rz); return m; };
+const orb = (sx, sy, sz, c, x, y, z, to) => { const m = bit(new THREE.SphereGeometry(1, 20, 14), c, x, y, z, to); m.scale.set(sx, sy, sz); return m; };
+const SKINS = [
+  { name: 'Drip', idle: 'jiggle', a: '#ff9f3f', b: '#ff4f7d', pat: `edge(p.y-.2-.1*sin(${AROUND(6)}))`, limb: '#ff9f3f', shape: [1, 1], eyes: [.19, .13, .135, 1], mouth: [.15, .17, 'one'],
+    tops: [{ at: [0, .56, 0], dir: [0, 1, .25], len: .36, k: 90, make(g) { cone(.17, .42, '#ff4f7d', 0, .13, 0, 0, 0, g); orb(.085, .085, .085, '#ff4f7d', 0, .36, 0, g); } }] },
+  { name: 'Blink', idle: 'peer', a: '#19b8b0', b: '#9af2dc', pat: `edge(.13-length(vec2(fract(${AROUND(1)}*1.59155)-.5,fract(p.y*3.)-.5)*vec2(1.,.7)))*step(-.1,p.z)`, limb: '#19b8b0', shape: [.94, 1.06], eyes: [0, .16, .25, 1], mouth: [.13, .11, 'fangs'],
+    extra() { for (const s of [-1, 1]) cone(.09, .3, '#ffe28a', s * .3, .56, 0, 0, -s * .5); },
+    tops: [{ at: [0, -.35, .5], dir: [0, .35, 1], len: .42, k: 70, make(g) { cone(.1, .42, '#19b8b0', 0, .18, 0, 0, 0, g); orb(.1, .1, .1, '#9af2dc', 0, .42, 0, g); } }] },
+  { name: 'Flop', idle: 'hop', a: '#ff8fc4', b: '#ffe3ef', pat: BELLY, limb: '#ff8fc4', foot: '#ffe3ef', shape: [1.02, .94], eyes: [.2, .15, .13, 1], mouth: [.13, .16, 'buck'],
+    extra() { orb(.17, .17, .17, '#ffe3ef', 0, -.32, .62); },
+    tops: [-1, 1].map(s => ({ at: [s * .17, .52, 0], dir: [s * .55, 1, .1], len: .66, k: 48, make(g) { orb(.13, .4, .075, '#ff8fc4', 0, .34, 0, g); const m = mesh(ballGeo, soft(tint('#ffc9e0')), g, 0, .34, -.055); m.scale.set(.07, .29, .04); } })) },
+  { name: 'Sprout', idle: 'doze', a: '#c9e265', b: '#86b93a', pat: `edge(-.3-p.y+.07*sin(${AROUND(8)}))`, limb: '#86b93a', foot: '#9b6a3c', shape: [1.1, .86], eyes: [.2, .14, .13, .42], mouth: [.09, .08, ''],
+    tops: [{ at: [0, .55, 0], dir: [0, 1, 0], len: .44, k: 80, make(g) { bit(new THREE.CylinderGeometry(.035, .05, .44, 10), '#5f9a2e', 0, .2, 0, g); for (const s of [-1, 1]) orb(.24, .055, .13, '#5cc23f', s * .22, .48, 0, g).rotation.z = s * .4; } }] },
+  { name: 'Shroom', idle: 'dance', a: '#ffe9cf', b: '#f4c391', pat: 'edge(-.34-p.y)', limb: '#ffe9cf', foot: '#e23d3d', shape: [.86, 1], eyes: [.17, .06, .12, .75], mouth: [.1, .12, ''],
+    tops: [{ at: [0, .36, 0], dir: [0, 1, 0], len: .2, k: 260, make(g) {
+      const cap = bit(new THREE.SphereGeometry(.68, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), '#e23d3d', 0, -.06, 0, g); cap.scale.y = .78; bit(new THREE.CylinderGeometry(.68, .5, .1, 32), '#fff4e4', 0, -.1, 0, g);
+      [[.5, 0], [.62, 1.3], [.45, 2.5], [.65, 3.6], [.5, 4.9], [0, 0]].forEach(([r, a]) => { const h = Math.sqrt(1 - (r / .68) ** 2) * .53, m = mesh(ballGeo, soft('#fff4e4'), g, Math.sin(a) * r * .97, h - .055, Math.cos(a) * r * .97); m.scale.set(.12, .05, .12); m.quaternion.setFromUnitVectors(UP, new V3(Math.sin(a) * r, h * 1.4, Math.cos(a) * r).normalize()); });
+    } }] },
+  { name: 'Chomp', idle: 'roar', a: '#3d86f0', b: '#cfe8ff', pat: BELLY, limb: '#3d86f0', shape: [1.08, .92], eyes: [.17, .42, .13, .85], mouth: [.32, .2, 'zig'],
+    extra() { [[.5, .3, .5], [.22, .52, .9], [-.1, .6, 1.4]].forEach(([y, z, r]) => cone(.12, .3, '#ffb52e', 0, y, z, r)); },
+    tops: [{ at: [0, -.4, .5], dir: [0, .15, 1], len: .5, k: 60, make(g) { cone(.2, .62, '#3d86f0', 0, .2, 0, 0, 0, g); cone(.09, .2, '#ffb52e', 0, .5, 0, 0, 0, g); } }] },
+  { name: 'Peep', idle: 'scan', a: '#a45be0', b: '#ffd24a', pat: `edge(.17-length(vec2(fract(${AROUND(1)}*1.11408+floor(p.y*2.6)*.5)-.5,fract(p.y*2.6)-.5)))`, limb: '#a45be0', foot: '#ffd24a', shape: [1.12, .82], eyes: null, mouth: [.24, .16, 'one'],
+    tops: [-1, 1].map(s => ({ at: [s * .2, .5, -.05], dir: [s * .4, 1, -.05], len: .5, k: 75, eye: .19, make(g) { bit(new THREE.CylinderGeometry(.055, .07, .5, 12), '#a45be0', 0, .22, 0, g); } })) },
+  { name: 'Yeti', idle: 'flex', a: '#f2f8ff', b: '#8cc8f2', pat: `edge(-.12-p.y+.16*abs(fract(${AROUND(1)}*1.90986)-.5))`, limb: '#f2f8ff', foot: '#5b9bd0', shape: [1.12, 1.04], eyes: [.17, .1, .11, .8], mouth: [.2, .1, 'tusks'],
+    extra() { for (const s of [-1, 1]) { cone(.11, .3, '#c98b52', s * .42, .42, 0, 0, -s * 1.15); cone(.075, .24, '#ffe9c4', s * .56, .58, 0, 0, -s * .1); } const m = bit(new THREE.CapsuleGeometry(.05, .4, 6, 12), '#8cc8f2', 0, .27, front(0, .27) - .08); m.rotation.z = Math.PI / 2; },
+    tops: [-1, 0, 1].map(s => ({ at: [s * .08, .58, 0], dir: [s * .5, 1, 0], len: .26, k: 110, make(g) { cone(.09, .32, '#f2f8ff', 0, .1, 0, 0, 0, g); } })) },
+];
+// Googly eye: white ball, a pupil that looks around, and an eyelid
+function makeEye(B, to, x, y, z, r, open) {
+  const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); to.add(g);
+  mesh(ballGeo, eyeWhite, g); g.add(look);
+  const pupil = mesh(ballGeo, pupilMat, look, 0, 0, -.72); pupil.scale.set(.52, .6, .36); mesh(ballGeo, shine, look, .2, .24, -1.03).scale.set(.17, .2, .08);
+  const lid = mesh(lidGeo, B.bodyMesh.userData.lid, g); g.traverse(m => { m.castShadow = false; });
+  B.eyes.push({ g, look, lid, r, open });
+}
+const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
+function setSkin(B, i, hue = 0) {
+  const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i;
+  for (const l of B.limbs.splice(4)) drop(l.g);
+  for (const o of [...B.face.children, ...extras.children]) drop(o);
+  const old = B.bodyMesh.material; B.bodyMesh.material = soft(tint(s.a), tint(s.b), s.pat); old.dispose();
+  B.limbMat.color.set(tint(s.limb)); B.footMat.color.set(tint(s.foot || s.limb));
+  B.shape.scale.set(s.shape[0], s.shape[1], s.shape[0]);
+  B.eyes = []; B.bodyMesh.userData.lid = soft(new THREE.Color(tint(s.a)).multiplyScalar(.82).getStyle());
+  if (s.eyes) { const [x, y, r, open] = s.eyes; for (const k of x ? [-1, 1] : [0]) makeEye(B, B.face, k * x, y, front(x, y) + r * .25, r, open); }
+  // Mouth, tongue and teeth
+  const [w, h, teeth] = s.mouth, my = s.eyes && s.eyes[1] > .3 ? .06 : -.1, mz = front(0, my) - .05, m = new THREE.Group(); m.position.set(0, my, mz); B.face.add(m);
+  const hole = mesh(mouthGeo, mouthMat, m); hole.scale.set(w, h, 1); const tongue = mesh(mouthGeo, tongueMat, m, 0, -h * .52, -.006); tongue.scale.set(w * .55, h * .42, .3);
+  const bite = new THREE.Group(); B.face.add(bite); bite.position.set(0, my, mz - .02);
+  const tooth = (x, tw, th, up) => { const t = mesh(up === undefined ? new RoundedBoxGeometry(tw, th, .04, 2, .012) : new THREE.ConeGeometry(tw, th, 10), toothMat, bite, x, up ? th * .3 : -th * .45, 0); if (up === false) t.rotation.x = Math.PI; };
+  if (teeth === 'one') tooth(w * .35, .07, .075); if (teeth === 'buck') { tooth(-.037, .068, .1); tooth(.037, .068, .1); }
+  if (teeth === 'fangs') { tooth(-w * .55, .028, .08, false); tooth(w * .55, .028, .08, false); } if (teeth === 'tusks') { tooth(-w * .7, .035, .13, true); tooth(w * .7, .035, .13, true); }
+  if (teeth === 'zig') for (let k = -2; k <= 2; k++) tooth(k * w * .34, .05, .1, false);
+  B.mouth = { m: hole, tongue, bite, h };
+  for (const k of [-1, 1]) { const cx = Math.min(.36, w + .17), c = mesh(ballGeo, soft(tint('#ff7d9c')), B.face, k * cx, my + .02, front(cx, my) + .012); c.scale.set(.07, .042, .03); c.rotation.y = k * .7; c.castShadow = false; }
+  m.traverse(o => { o.castShadow = false; }); bite.traverse(o => { o.castShadow = false; });
+  s.extra?.();
+  for (const t of s.tops) {
+    const g = new THREE.Group(), dir = new V3(...t.dir).normalize(); B.root.add(g); t.make(g);
+    if (t.eye) makeEye(B, g, 0, t.len, 0, t.eye, 1);
+    const at = new V3(t.at[0] * s.shape[0], t.at[1] * s.shape[1] + .22, t.at[2] * s.shape[0]);
+    B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
+  }
+}
+
+/* ───────── Menu ───────── */
+let paused = true;
+const faceIcon = (i, hue = 0) => { const s = SKINS[i], c = x => hue ? '#' + new THREE.Color(x).offsetHSL(hue, 0, 0).getHexString() : x; return `${s.eyes && !s.eyes[0] ? 'radial-gradient(circle at 50% 42%,#23102b 3px,#fff 3.5px 7px,#0000 7.5px)' : 'radial-gradient(circle at 33% 45%,#23102b 2px,#fff 2.5px 4.5px,#0000 5px),radial-gradient(circle at 67% 45%,#23102b 2px,#fff 2.5px 4.5px,#0000 5px)'},linear-gradient(${c(s.a)} 66%,${c(s.b)} 66%)`; };
+const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3) : !ended();
+function drawMenu() {
+  const live = !party && inPlay(); $('home').hidden = !!party; $('joining').hidden = true; $('lobby').hidden = !party; $('practice').hidden = !!party; $('pick').hidden = !!party?.k;
+  if (party) { $('shown').textContent = party.code; $('hostname').value = save.name || SKINS[save.skin].name; party.drawn = ''; drawParty(); }
+  $('fresh').hidden = !live;
+  $('levels').innerHTML = LEVELS.slice(0, STAGE).map((l, i) => `<button data-i="${i}" aria-pressed="${!show && i === level.i}" style="--a:${l.slime[0]};--b:${l.sky[1]}"><i></i><span>${l.name}<small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>`).join('');
+  $('skins').innerHTML = SKINS.map((s, i) => `<button data-i="${i}" aria-pressed="${i === save.skin}"><i style="background:${faceIcon(i)}"></i>${s.name}</button>`).join('');
+  for (const [id, on, label] of [['music', save.music, 'Music'], ['sfx', save.sfx, 'Sounds']]) { $(id).textContent = `${label} ${on ? 'on' : 'off'}`; $(id).setAttribute('aria-pressed', on); }
+  $('play').textContent = live ? 'Keep going' : 'Play';
+}
+function openMenu() { paused = true; keys.clear(); document.exitPointerLock?.(); drawMenu(); $('menu').hidden = false; $('win').hidden = $('hint').hidden = $('touch').hidden = $('open').hidden = $('time').hidden = $('place').hidden = $('count').hidden = true; tell(''); if (!party) $('play').focus({ preventScroll: true }); mixAudio(); }
+function closeMenu() { paused = false; $('menu').hidden = true; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) restart(); if (!touch) $('hint').children[5].hidden = survival(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); startAudio(); mixAudio(); }
+$('levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; show = null; crown.removeFromParent(); loadLevel(+b.dataset.i); closeMenu(); };
+$('host').onclick = hostParty; $('join').onclick = () => { tell(''); $('home').hidden = true; $('joining').hidden = false; $('myname').value = save.name || SKINS[save.skin].name; $('code').focus(); };
+$('back').onclick = () => { tell(''); drawMenu(); $('join').focus(); }; $('joining').onsubmit = e => { e.preventDefault(); joinParty(); };
+$('hostname').oninput = () => { save.name = nick($('hostname').value); store(); };
+const copyLabel = onClaude ? 'Copy code' : 'Copy invite link'; $('copy').textContent = copyLabel;
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(onClaude ? party.code : `${location.origin}${location.pathname}#${party.code}`); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Couldn’t copy, share the code'; } setTimeout(() => { $('copy').textContent = copyLabel; }, 1800); };
+$('begin').onclick = () => startParty(); $('resume').onclick = closeMenu; $('leave').onclick = () => leaveParty(); $('fresh').onclick = () => { startShow(); closeMenu(); };
+$('skins').onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = save.skin; save.skin = +b.dataset.i; store(); setSkin(me, save.skin);
+  if (show) rivals.forEach(B => { if (B.skin === save.skin) setSkin(B, was, B.hue); }); else dressRivals(); drawMenu(); $('skins').children[save.skin].focus({ preventScroll: true }); };
+for (const id of ['music', 'sfx']) $(id).onclick = () => { save[id] = !save[id]; store(); startAudio(); mixAudio(); drawMenu(); };
+$('play').onclick = () => { if (!inPlay() && (!show || show.phase === 'end' || !stillIn())) startShow(); closeMenu(); }; $('open').onclick = openMenu; $('tomenu').onclick = openMenu;
+$('next').onclick = () => { if (show) nextRound(); else loadLevel(level.i + 1); if (!touch) $('hint').children[5].hidden = survival(); canvas.focus(); };
+
+/* ───────── Sound: all synthesised, and it only listens to the game ───────── */
+// Melodies are eighth notes as scale steps, a bar per word; '.' rests, letters continue past 9 (a = 10)
+const TUNES = [
+  { bpm: 128, root: 60, scale: [0, 2, 4, 5, 7, 9, 11], chords: [0, 4, 5, 3, 0, 4, 3, 4], tune: '4.424.7. 6.4.1.4. 5.542.5. 3.5.753. 4.424.7. 8.6.4.6. 76535.5. 4.6.8...' },
+  { bpm: 138, root: 62, scale: [0, 2, 4, 5, 7, 9, 10], chords: [0, 0, 6, 3, 0, 0, 3, 6], tune: '0..2.4.. 7..6.4.. 6..8.a.. 7.5.3... 0..2.4.4 7.7.9.7. a.7.5.7. 8.6.8...' },
+  { bpm: 146, root: 57, scale: [0, 2, 3, 5, 7, 8, 10], chords: [0, 5, 2, 6, 0, 5, 3, 4], tune: '7.4.2.4. 7.5.7.9. 9.6.4.6. 8.6.8.a. b.9.7.4. 7.9.7.5. 5.7.a.7. 8.6.4...' },
+  { bpm: 152, root: 64, scale: [0, 2, 3, 5, 7, 9, 10], chords: [0, 3, 0, 6, 0, 3, 5, 4], tune: '0.0.4.2. 3.5.7.5. 4.4.7.9. 8.6.4.6. 7.7.9.b. a.7.5.3. 5.7.9.7. 8.b.8...' },
+];
+function makeAudio(ctx) {
+  const out = ctx.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 6; out.connect(ctx.destination);
+  const bus = v => { const g = ctx.createGain(); g.gain.value = v; g.connect(out); return g; }, music = bus(0), fx = bus(0);
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  // Fast attack, exponential fade
+  const env = (to, t, v, len, attack = .005) => { const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(to); return g; };
+  const tone = (to, t, type, f0, f1, len, v, wobble = 0) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len * .7);
+    if (wobble) { const l = ctx.createOscillator(), d = ctx.createGain(); l.frequency.value = wobble; d.gain.setValueAtTime(f1 * .22, t); d.gain.linearRampToValueAtTime(0.001, t + len); l.connect(d).connect(o.frequency); l.start(t); l.stop(t + len); }
+    o.connect(env(to, t, v, len)); o.start(t); o.stop(t + len + .02);
+  };
+  const hiss = (to, t, type, f0, f1, len, v, q = 1, attack = .005) => {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(); s.buffer = noise; f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); s.connect(f).connect(env(to, t, v, len, attack)); s.start(t, Math.random() * .3); s.stop(t + len + .02);
+  };
+  const curve = (len, f) => Float32Array.from({ length: Math.max(8, len * 240 | 0) }, (_, n, m = Math.max(8, len * 240 | 0) - 1) => f(n / m, n / m * len));
+  // A plucked rubber band: pitch glides f0 to f1 while wobbling (rate per second, slowing down), and the tone goes "wow" along with it
+  const rubber = (to, t, f0, f1, len, v, { rate = 14, depth = .3, type = 'triangle', slow = .4, q = 7 } = {}) => {
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), wob = (x, sec) => Math.sin(Math.PI * 2 * rate * sec * (1 - slow * x * .5)) * (1 - x) ** 1.3;
+    const pitch = (x, sec) => f0 * (f1 / f0) ** (1 - (1 - x) ** 2.5) * (1 + depth * wob(x, sec));
+    o.type = type; o.frequency.setValueCurveAtTime(curve(len, pitch), t, len);
+    f.type = 'lowpass'; f.Q.value = q; f.frequency.setValueCurveAtTime(curve(len, (x, sec) => Math.min(7000, pitch(x, sec) * (2.4 + 1.3 * wob(x, sec)))), t, len);
+    const g = ctx.createGain(); g.gain.setValueCurveAtTime(curve(len, x => v * .8 * Math.min(1, x * len / .008) * Math.exp(-3.2 * x) * Math.min(1, (1 - x) * 5)), t, len); // rings on long enough to hear it wobble
+    o.connect(f).connect(g).connect(to); o.start(t); o.stop(t + len);
+  };
+  // A bubble: a short round note that flicks upwards
+  const bloop = (to, t, f, len, v, up = 1.9) => { const o = ctx.createOscillator(); o.frequency.setValueCurveAtTime(curve(len, x => f * up ** (x * x)), t, len); o.connect(env(to, t, v, len, .012)); o.start(t); o.stop(t + len); };
+  // A squeaky little creature noise: buzzy throat, two mouth shapes sliding from one vowel to another
+  const squeak = (to, t, f0, f1, len, v, from = [420, 900], into = [850, 1500], shake = 0) => {
+    const o = ctx.createOscillator(), g = env(to, t, v, len, .02); o.type = 'sawtooth';
+    o.frequency.setValueCurveAtTime(curve(len, (x, sec) => f0 * (f1 / f0) ** x * (1 + shake * Math.sin(sec * 75))), t, len);
+    from.forEach((a, n) => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 6; f.frequency.setValueAtTime(a, t); f.frequency.linearRampToValueAtTime(into[n], t + len * .8); o.connect(f).connect(g); });
+    o.start(t); o.stop(t + len);
+  };
+  const key = n => 440 * 2 ** ((n - 69) / 12);
+  // Tunes played on jelly: every note scoops up into pitch and jiggles as it fades
+  const jelly = (to, t, notes, gap, len, v) => notes.forEach((n, i) => { rubber(to, t + i * gap, key(n) * .8, key(n), len, v, { rate: 9, depth: .035, slow: 0, q: 2 }); bloop(to, t + i * gap, key(n), .07, v * .5, 1.5); });
+  const any = (a, b) => a + Math.random() * (b - a);
+  const SOUNDS = { // k is pitch: rivals vary, so a crowd does not sound like one bean
+    step: (g, t, k) => bloop(g, t, any(210, 270) * k, .055, .3, 1.5),
+    jump: (g, t, k) => { rubber(g, t, 170 * k, 430 * k, .42, .55, { rate: 13, depth: .28 }); bloop(g, t, 300 * k, .09, .3, 2.2); },
+    pad: (g, t, k) => { rubber(g, t, 85 * k, 400 * k, 1, .7, { rate: 10, depth: .5, slow: .7, q: 9 }); rubber(g, t, 170 * k, 800 * k, .7, .2, { rate: 10, depth: .5, slow: .7 }); squeak(g, t + .08, 330 * k, 720 * k, .34, .35); },
+    dive: (g, t, k) => { squeak(g, t, 560 * k, 300 * k, .32, .6, [850, 1500], [380, 850]); rubber(g, t, 480 * k, 170 * k, .36, .35, { rate: 16, depth: .15 }); hiss(g, t, 'bandpass', 500, 1500, .25, .2, 1.2, .08); },
+    land: (g, t, k) => { rubber(g, t, 210 * k, 85 * k, .26, .75, { rate: 17, depth: .35, q: 5 }); bloop(g, t + .05, 150 * k, .08, .35, 1.7); },
+    grab: (g, t, k) => { rubber(g, t, 240 * k, 360 * k, .24, .45, { rate: 18, depth: .2 }); bloop(g, t, 420 * k, .06, .4, .6); },
+    bonk: (g, t, k) => { bloop(g, t, 520 * k, .06, .7, .5); rubber(g, t + .02, 330 * k, 120 * k, .75, .75, { rate: 12, depth: .5, slow: .6, q: 9 }); squeak(g, t + .05, 620 * k, 330 * k, .42, .5, [800, 1600], [450, 900], .12); },
+    splash: (g, t, k) => { rubber(g, t, 260 * k, 60 * k, .4, .7, { rate: 9, depth: .4 }); hiss(g, t, 'lowpass', 1500, 250, .5, .45, 1, .02); for (let i = 0; i < 6; i++) bloop(g, t + .14 + i * .085 + any(0, .03), any(190, 420) * k, any(.07, .13), .38 - i * .035, 2.3); },
+    beep: (g, t) => { rubber(g, t, 290, 392, .32, .55, { rate: 11, depth: .16 }); bloop(g, t, 392, .09, .35, 1.6); },
+    go: (g, t) => { rubber(g, t, 260, 784, .8, .5, { rate: 11, depth: .22 }); rubber(g, t, 330, 988, .7, .22, { rate: 11, depth: .22 }); squeak(g, t + .03, 420, 860, .4, .4); },
+    check: (g, t) => jelly(g, t, [72, 76, 79, 84], .08, .3, .4),
+    finish: (g, t) => { jelly(g, t, [67, 72, 76, 79], .12, .32, .42); jelly(g, t + .52, [72, 76, 79, 84], .02, .9, .2); },
+    win: (g, t) => { jelly(g, t, [67, 72, 76, 79, 76, 79], .11, .3, .42); jelly(g, t + .7, [72, 76, 79, 84, 88], .02, 1.3, .18); for (let i = 0; i < 7; i++) bloop(g, t + .8 + i * .09, key(84 + [0, 4, 7, 12, 7, 12, 16][i]), .1, .16); squeak(g, t + .72, 480, 960, .5, .35, [420, 900], [850, 1500], .06); },
+  };
+  return {
+    music, fx,
+    play(name, t, v = 1, pan = 0, k = 1) { const g = ctx.createGain(), p = ctx.createStereoPanner(); g.gain.value = v; p.pan.value = pan; g.connect(p).connect(fx); SOUNDS[name](g, t, k); },
+    // One sixteenth note of the backing track
+    beat(T, n, t) {
+      const six = 15 / T.bpm, bar = (n >> 4) % 8, s = n % 16, c = T.chords[bar];
+      const hz = (step, oct = 0) => 440 * 2 ** ((T.root + 12 * (oct + Math.floor(step / 7)) + T.scale[((step % 7) + 7) % 7] - 69) / 12);
+      if (s % 4 === 0) tone(music, t, 'sine', 150, 45, .16, .75);
+      if (s % 8 === 4) { hiss(music, t, 'bandpass', 1900, 1300, .14, .5, .7); tone(music, t, 'triangle', 220, 150, .09, .25); }
+      if (s % 2 === 0) hiss(music, t, 'highpass', 8000, 7000, s % 4 === 2 ? .09 : .035, .16);
+      if ([0, 3, 6, 8, 11, 14].includes(s)) tone(music, t, 'triangle', hz(s === 14 ? c + 4 : c, -2), hz(s === 14 ? c + 4 : c, -2), six * 1.9, .55);
+      if (s % 4 === 2) for (const d of [0, 2, 4]) tone(music, t, 'triangle', hz(c + d), hz(c + d), .16, .13);
+      const ch = s % 2 ? '.' : T.tune.split(' ')[bar][s / 2];
+      if (ch !== '.' && (n >> 7) % 4 !== 3) { const f = hz(parseInt(ch, 36), 1); tone(music, t, 'square', f, f, six * 2.6, .07); tone(music, t, 'triangle', f, f, six * 3, .2); } // every fourth time round, the tune rests
+    },
+  };
+}
+
+let ac = null, audio = null, quiet = false, note = 0, noteAt = 0, tuneOn = -1, counted = '';
+const lastPlayed = {};
+function startAudio() { // browsers only allow this from a click or key press
+  if (ac) return;
+  try {
+    ac = new AudioContext(); audio = makeAudio(ac);
+    setInterval(() => {
+      if (ac.state !== 'running') return;
+      if (tuneOn !== level.i || noteAt < ac.currentTime - .5) { if (tuneOn !== level.i) note = 0; tuneOn = level.i; noteAt = ac.currentTime + .08; }
+      while (noteAt < ac.currentTime + .25) { if (save.music) audio.beat(TUNES[level.i % 4], note, noteAt); note++; noteAt += 15 / TUNES[level.i % 4].bpm; }
+    }, 60);
+  } catch (e) { ac = audio = null; console.warn('No sound here:', e.message); }
+}
+function mixAudio() {
+  if (!ac) return;
+  if (!document.hidden) ac.resume().catch(() => {});
+  audio.music.gain.setTargetAtTime(save.music ? (paused ? .12 : .26) : 0, ac.currentTime, .08);
+  audio.fx.gain.setTargetAtTime(save.sfx ? .7 : 0, ac.currentTime, .02);
+}
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : mixAudio(); });
+// Heard from where you are: rivals fade with distance and pan with the camera
+function sfx(name, B = me, v = 1) {
+  if (!audio || quiet || !save.sfx || ac.state !== 'running') return;
+  let pan = 0, k = 1;
+  if (B !== me) {
+    const d = B.pObj.p1.clone().sub(ended() ? camera.position : pObj1()), far = d.length(); v *= .55 / (1 + (far / 7) ** 2); if (v < .03) return;
+    pan = clamp((d.x * Math.cos(cam.yaw) - d.z * Math.sin(cam.yaw)) / 10, -.8, .8); k = .8 + (B.slot[0] + 5.1) / 10.2 * .55;
+    if (ac.currentTime - (lastPlayed[name] || 0) < .05) return; lastPlayed[name] = ac.currentTime;
+  }
+  audio.play(name, ac.currentTime, v, pan, k);
+}
+const pObj1 = () => me.pObj.p1;
+function countSound(text) {
+  if (text === counted) return; counted = text;
+  if (text !== 'Go!') sfx('beep'); else if (race.time < .5) sfx('go');
+}
+
+/* ───────── Particles ───────── */
+const N = 420, bits = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ roughness: .8 }), N);
+bits.frustumCulled = false; scene.add(bits);
+const parts = Array.from({ length: N }, () => ({ p: new V3(), v: new V3(), life: 0, max: 1, s: 0, g: 0 })); let pi = 0;
+const tmpM = new THREE.Matrix4(), tmpS = new V3(), tmpC = new THREE.Color();
+function burst(at, n, colours, { spread = 3, up = 2, size = .13, life = .5, g = 0 } = {}) {
+  if (at.distanceTo(bean.position) > 45) return; // too far off to see
+  for (let i = 0; i < n; i++) {
+    const k = pi++ % N, b = parts[k];
+    b.p.copy(at); b.v.set(rand(-spread, spread), rand(0, up), rand(-spread, spread)); b.life = b.max = rand(.6, 1) * life; b.s = size * rand(.6, 1.3); b.g = g;
+    bits.setColorAt(k, tmpC.set(colours[i % colours.length]));
+  }
+  bits.instanceColor.needsUpdate = true;
+}
+burst(new V3(0, -20, 0), 1, ['#fff']);
+
+/* ───────── Character physics, one fixed step ───────── */
+const ray = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+function probeGround(B) {
+  const { P, pBody } = B;
+  const p = pBody.translation(), upY = Math.abs(UP.clone().applyQuaternion(pBody.rotation()).y);
+  const reach = RAD + HALF * upY + .16; let best = null;
+  for (const [x, z] of [[0, 0], [.27, 0], [-.27, 0], [0, .27], [0, -.27]]) {
+    ray.origin = { x: p.x + x, y: p.y, z: p.z + z };
+    const h = world.castRayAndGetNormal(ray, reach, true, undefined, undefined, undefined, pBody);
+    if (h && h.normal.y > .55 && (!best || h.timeOfImpact < best.timeOfImpact)) best = h;
+  }
+  const was = P.ground; P.ground = !!best;
+  if (best) {
+    P.groundN.copy(best.normal); P.groundY = p.y - best.timeOfImpact;
+    const b = best.collider.parent(), w = new V3().copy(b.angvel(B)), r = new V3(p.x, P.groundY, p.z).sub(b.translation());
+    P.groundV.copy(w.cross(r)).add(b.linvel(B)); P.groundBody = b.handle; P.groundCol = best.collider.handle;
+    if (!was && P.air > .12) {
+      const v = clamp(-P.fallV, 0, 18); P.squashV -= v * .85;
+      if (v > 5) sfx('land', B, v / 16);
+      if (v > 5) burst(new V3(p.x, P.groundY + .1, p.z), 9, ['#ffffff'], { spread: 2.6, up: .8 });
+    }
+    P.air = 0;
+    if (vel(B).y <= P.groundV.y + 1) P.jumped = false;
+  } else P.air += STEP;
+  P.fallV = pBody.linvel(B).y;
+}
+
+/* Grabbing: hold on to somebody to slow them and drag them about, or catch a ledge you fell short of */
+const facing = P => new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
+function letGo({ P }) { P.grab = P.hang = null; P.grabT = 0; P.grabWait = .5; }
+function findLedge(B, low, high) {
+  const p = pos(B), f = B.P.hang ? B.P.hang.n.clone().negate() : facing(B.P), only = R.QueryFilterFlags.EXCLUDE_DYNAMIC;
+  for (const d of [.62, .92]) {
+    ray.origin = { x: p.x + f.x * d, y: p.y + high + .15, z: p.z + f.z * d };
+    const h = world.castRayAndGetNormal(ray, high + .15 - low, true, only, undefined, undefined, B.pBody); if (!h || h.timeOfImpact < .02 || h.normal.y < .8) continue;
+    const top = p.y + high + .15 - h.timeOfImpact, w = world.castRayAndGetNormal(new R.Ray({ x: p.x, y: top - .12, z: p.z }, f), 1.05, true, only, undefined, undefined, B.pBody);
+    if (!w || w.timeOfImpact < .02 || Math.abs(w.normal.y) > .3) continue;
+    const n = new V3().copy(w.normal).setY(0).normalize(); if (n.dot(f) > -.6) continue;
+    const b = h.collider.parent(), r = new V3(p.x, top, p.z).sub(b.translation()), v = new V3().copy(b.angvel()).cross(r).add(b.linvel()); if (v.length() > 6) continue;
+    return { top, n, v, col: h.collider.handle, gap: w.timeOfImpact * -n.dot(f) - RAD - .03 };
+  }
+}
+function reach(B, live) {
+  const { P } = B, want = B.in.grab && P.state === 'run' && P.stand >= 1 && !P.done && race.on;
+  P.grabWait = Math.max(0, P.grabWait - STEP); P.mantle = Math.max(0, P.mantle - STEP); if (P.ground) P.hung = false;
+  if (!want) { if (P.grab || P.hang) letGo(B); return; }
+  if (P.hang) {
+    P.grabT += STEP; const h = findLedge(B, -.35, 1.15);
+    if (!h || P.grabT > T.hangTime) { letGo(B); return; }
+    P.hang = h; return;
+  }
+  if (P.grab) {
+    const O = P.grab, d = pos(O).sub(pos(B)); P.grabT += STEP; if (O.P.jumpBuf > 0) P.grabT += STEP * 3; // jumping helps wriggle free
+    if (P.grabT > T.grabTime || O.P.out || O.P.done || O.P.state !== 'run' || Math.abs(d.y) > 1.1 || d.setY(0).length() > 2.2) letGo(B);
+    return;
+  }
+  if (P.grabWait > 0) return;
+  if (!P.ground && !P.hung && P.mantle <= 0 && vel(B).y < 2) {
+    const h = findLedge(B, -.3, .95); if (h) { P.hang = h; P.hung = true; P.grabT = 0; P.jumpBuf = 0; P.squashV += 3; sfx('grab', B); return; }
+  }
+  const f = facing(P); let best = null, near = T.grabReach;
+  for (const O of live) {
+    if (O === B || O.P.state !== 'run' || O.P.done || O.P.grab === B) continue;
+    const d = pos(O).sub(pos(B)); if (Math.abs(d.y) > .8) continue; const l = d.setY(0).length(); if (l < near && d.dot(f) > l * .6) { near = l; best = O; }
+  }
+  if (best) { P.grab = best; P.grabT = 0; best.P.squashV -= 4; sfx('grab', B); }
+}
+// Holder and held pull on each other equally, like two people joined by a short stretchy arm
+function tug(B) {
+  const { P } = B, O = P.grab; if (!O) return;
+  const d = pos(O).sub(pos(B)).setY(0), l = d.length() || 1; d.divideScalar(l);
+  const a = vel(B), b = vel(O), j = clamp((1.15 - l) * 1.6 - b.clone().sub(a).dot(d) * .22, -.7, .7);
+  a.addScaledVector(d, -j / 2); b.addScaledVector(d, j / 2); B.pBody.setLinvel(a, true); O.pBody.setLinvel(b, true);
+}
+// Rivals now and then grab whoever is in the way, and the sharper ones catch ledges
+function rivalGrab(B, live) {
+  const { P, ai, in: inp } = B; inp.grab = false; if (!race.on || P.done || P.lost || race.time < 2) return;
+  if (P.ground) { ai.catches = undefined; if ((ai.hold = (ai.hold || 0) - STEP) > 0) inp.grab = true; else if (Math.random() < STEP * .22) ai.hold = rand(.4, 1); }
+  else inp.grab = ai.catches ??= Math.random() < .2 + .5 * (ai.skill || .5);
+}
+
+const qa = new Q(), qb = new Q(), qt = new Q();
+function control(B) {
+  const { P, pBody } = B, { wish, hold, dive } = B.in, v = vel(B);
+  P.t += STEP; P.jumpBuf -= STEP;
+  const inControl = !P.hang && P.mantle <= 0 && P.state === 'run' || (P.state === 'getup' && P.stand > .45);
+  P.stand = Math.min(1, P.stand + STEP / .4);
+
+  if (P.hang) { // hanging: held against the wall, until a push forward or a jump pulls us up
+    const { top, n, v: carry, gap } = P.hang, p = pBody.translation(); P.yaw = Math.atan2(n.x, n.z);
+    v.copy(carry).addScaledVector(n, clamp(-gap * 10, -4, 4)); v.y = carry.y + clamp((top - .45 - p.y) * 12, -5, 5);
+    if (P.grabT > .22 && (P.jumpBuf > 0 || wish.dot(n) < -.3)) { v.y = carry.y + 8.6; P.pull = { top, n }; letGo(B); P.mantle = .55; P.jumpBuf = 0; P.jumped = false; P.air = 1; P.squashV += 6; sfx('jump', B, .7); }
+  } else if (P.mantle > 0) {
+    const { top, n } = P.pull, over = pBody.translation().y - .8 > top - .06, sp = over ? 3.6 : .6; v.x = -n.x * sp; v.z = -n.z * sp; if (over && P.ground) P.mantle = 0;
+  }
+  // Running: push toward the wished speed, measured against whatever we stand on
+  if (inControl) {
+    const base = P.wind.clone(); if (P.ground) base.add(P.groundV);
+    const dv = wish.clone().multiplyScalar(T.speed * P.speed * P.slow).sub(new V3(v.x - base.x, 0, v.z - base.z));
+    const a = P.held ? T.groundAccel * .3 : P.ground ? T.groundAccel : wish.lengthSq() > .01 ? T.airAccel : 4;
+    dv.clampLength(0, a * STEP); v.add(dv);
+    P.lean.lerp(dv.divideScalar(STEP * T.groundAccel), .2);
+    if (P.grab) { const d = pos(P.grab).sub(pos(B)); d.y = Math.atan2(-d.x, -d.z) - P.yaw; P.yaw += Math.atan2(Math.sin(d.y), Math.cos(d.y)) * .3; }
+    else if (wish.lengthSq() > .02) {
+      const d = Math.atan2(-wish.x, -wish.z) - P.yaw; P.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * .2;
+    }
+    if (P.jumpBuf > 0 && (P.ground || P.air < T.coyote) && !P.jumped) {
+      v.y = T.jump * (P.slow < 1 ? .75 : 1) + Math.max(0, P.ground ? P.groundV.y : 0); P.jumped = true; P.jumpBuf = 0; P.squashV += 7; sfx('jump', B);
+    }
+    if (P.jumped && !hold && v.y > 4) v.y -= 40 * STEP;
+    if (dive && !P.done) {
+      if (wish.lengthSq() > .02) P.yaw = Math.atan2(-wish.x, -wish.z);
+      // A lunge up to a top speed, not a flat boost, so a running dive does not sail off
+      const fwd = new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), along = v.dot(fwd), vy = v.y;
+      v.copy(fwd).multiplyScalar(Math.max(along, Math.min(Math.max(along, 4.5) + T.diveForward, T.diveMax))); v.y = Math.max(vy, 0) * .3 + T.diveUp;
+      P.squashV += 5; P.jumped = true; sfx('dive', B); setState(B, 'dive');
+    }
+  } else if (P.state === 'dive') {
+    v.addScaledVector(P.wind, STEP);
+    v.addScaledVector(wish, 5 * STEP);
+    P.lie = P.ground && P.t > .2 ? (P.lie || 0) + STEP : 0;
+    if (P.lie > T.diveLie || P.t > 3) { P.lie = 0; setState(B, 'getup'); }
+  } else if (P.state === 'knock') {
+    const slow = v.clone().sub(P.groundV).length() < 3.2;
+    if ((P.t > T.knockMin && P.ground && slow) || (P.t > T.knockMax && P.ground)) { setState(B, 'getup'); v.y += 2.5; }
+  }
+  if (P.state === 'getup' && P.stand >= 1) setState(B, 'run');
+  if (!P.ground && !P.hang) { if (v.y < 1) v.y = Math.max(Math.min(v.y, -T.fallMax), v.y - T.fallExtra * STEP); else if (P.jumped) v.y -= T.riseExtra * STEP; }
+  pBody.setLinvel(v, true);
+
+  // Balance: a springy torque toward upright (or flat out, when diving). Off while knocked.
+  if (P.state !== 'knock') {
+    qt.setFromAxisAngle(UP, P.yaw);
+    if (P.state === 'dive') qt.multiply(qa.setFromAxisAngle(new V3(1, 0, 0), -1.38));
+    else {
+      const axis = new V3().crossVectors(UP, P.lean), l = axis.length();
+      if (l > .001) qt.premultiply(qa.setFromAxisAngle(axis.divideScalar(l), Math.min(l, 1) * .42));
+      const sp = P.ground ? Math.hypot(v.x - P.groundV.x, v.z - P.groundV.z) / T.speed : 0;
+      qt.multiply(qa.setFromAxisAngle(new V3(0, 0, 1), Math.sin(P.phase) * .1 * Math.min(1, sp)));
+    }
+    qb.copy(pBody.rotation()).invert().premultiply(qt);
+    if (qb.w < 0) qb.set(-qb.x, -qb.y, -qb.z, -qb.w);
+    const sinH = Math.hypot(qb.x, qb.y, qb.z), ang = 2 * Math.atan2(sinH, qb.w), w = new V3().copy(pBody.angvel(B)), k = .1 + .9 * P.stand;
+    if (sinH > 1e-5) w.addScaledVector(new V3(qb.x, qb.y, qb.z).divideScalar(sinH), ang * T.uprightSpring * k * STEP);
+    w.multiplyScalar(Math.exp(-T.uprightDamp * STEP)); pBody.setAngvel(w, true);
+  }
+}
+
+function knock(B, dv) {
+  const { P, pBody } = B;
+  const d = dv.clone().setY(0).normalize(), v = vel(B).addScaledVector(d, T.knockExtra); v.y = Math.max(v.y, 0) + T.knockUp;
+  pBody.setLinvel(v.clampLength(0, 19), true);
+  const spin = new V3().crossVectors(UP, d).multiplyScalar(T.knockSpin); spin.y = rand(-3, 3);
+  pBody.setAngvel(spin, true);
+  P.falls++; sfx('bonk', B); setState(B, 'knock'); P.squashV -= 6; P.hit.set(0, 0, 0);
+  burst(pos(B).addScaledVector(d, -.4), 14, ['#ffd43b', '#ffffff', '#ff3d8b'], { spread: 5, up: 5, size: .14, life: .55, g: -9 });
+}
+
+const own = B => !party?.k || B === me || (party.host && !B.peer);
+function step() {
+  simTime += STEP;
+  if (race.on) { if (!ended() || show) race.time += STEP; } else if ((race.count -= STEP) <= 0) race.on = true;
+  playerInput(); if (me.auto) { me.ai.skill ??= .5; think(me); }
+  const live = alive();
+  for (const B of live) if (B !== me && own(B)) { think(B); rivalGrab(B, live); }
+  for (const B of live) { probeGround(B); B.P.wind.set(0, 0, 0); }
+  for (const f of level.steps) f();
+  for (const B of live) { if (own(B)) reach(B, live); B.P.slow = 1; B.P.held = false; }
+  for (const { P } of live) if (P.grab) { P.slow = Math.min(P.slow, T.holdSlow); P.grab.P.slow = T.heldSlow; P.grab.P.held = true; }
+  for (const B of live) if (own(B) || !B.net) control(B); else steer(B);
+  for (const B of live) tug(B);
+  for (const { o, fn, home } of movers) { const q = new Q(), p = home.clone(); fn(simTime, q, p); o.body.setNextKinematicRotation(q); o.body.setNextKinematicTranslation(p); }
+  const before = live.map(vel);
+  world.step();
+  for (const o of moving) sync(o);
+  live.forEach((B, i) => {
+    // Any sudden sideways change of speed in the step was a collision. Hard enough, and we go limp.
+    B.P.hit.multiplyScalar(.7).add(vel(B).sub(before[i]).setY(0));
+    if (own(B) && B.P.hit.length() > T.knockAt && B.P.state !== 'knock') knock(B, B.P.hit);
+  });
+  // A dive into somebody bowls them over
+  live.forEach((A, i) => {
+    if (A.P.state !== 'dive' || A.P.tackled || A.P.done) return;
+    for (const O of live) {
+      if (O === A || !own(O) || O.P.state === 'knock' || O.P.done) continue;
+      const d = O.pObj.p1.clone().sub(A.pObj.p1); if (Math.abs(d.y) > 1.2 || d.setY(0).length() > 1.45) continue;
+      if (before[i].clone().sub(vel(O)).dot(d.normalize()) > 3.5) { A.P.tackled = true; knock(O, d); break; }
+    }
+  });
+  if (survival()) live.sort((a, b) => a.pObj.p1.y - b.pObj.p1.y).filter(own).forEach(endure); else live.filter(own).forEach(progress);
+  if (P.done && survival() && Math.random() < .25) burst(pos(me).add(new V3(rand(-5, 5), 7, rand(-5, 5))), 6, ['#ffd43b', '#36b5f0', '#ff3d8b', '#24c9b0'], { spread: 2, up: 1, size: .13, life: 2.6, g: -5 });
+  if (P.done && !survival() && Math.random() < .25) burst(new V3(rand(-6, 6), level.finish.y + 8, level.finish.z - rand(1, 12)), 6, ['#ffd43b', '#36b5f0', '#ff3d8b', '#24c9b0'], { spread: 2, up: 1, size: .13, life: 2.6, g: -5 });
+}
+// Survival: into the slime and you are out. The last one left wins.
+function endure(B) {
+  const { P: Q, pBody } = B, p = B.pObj.p1; if (p.y > slime.position.y + .6) return;
+  sfx('splash', B); burst(new V3(p.x, slime.position.y + .2, p.z), 24, LEVELS[level.i].slime, { spread: 5, up: 9, size: .25, life: .9, g: -18 });
+  if (race.over) { pBody.setLinvel({ x: -p.x * .3, y: 15, z: -p.z * .3 }, true); return; } // the winner just bounces
+  eliminate(B);
+}
+function eliminate(B) {
+  const { P: Q, pBody } = B, boss = !party?.k || party.host; // only the host hands out places
+  if (boss) Q.rank = alive().length; Q.out = true; pBody.setEnabled(false);
+  if (B === me) { P.time = race.time; survived(); }
+  const left = alive();
+  if (boss && left.length === 1) { race.over = true; left[0].P.rank = 1; left[0].P.done = true; if (left[0] === me) { P.time = race.time; survived(); } }
+}
+function survived() {
+  if (show) return sfx(P.rank === 1 ? 'win' : 'finish');
+  const best = save.best[level.i]; if (!best || race.time > best) { save.best[level.i] = race.time; store(); }
+  showResult(P.rank === 1 ? 'Last one standing!' : 'Splat!', `${nth(P.rank)} of ${beans.length}. You lasted ${race.time.toFixed(1)} seconds.`);
+}
+function showResult(title, text) {
+  sfx(P.rank === 1 ? 'win' : 'finish'); panel(title, text, level.i < STAGE - 1 ? 'Next level' : '', 'Run it again');
+}
+function crossed({ P }) {
+  P.done = true; P.time = race.time; if (party?.k && !party.host) return;
+  P.rank = ++race.finished; if (show && race.finished === cut()) race.over = true;
+}
+function progress(B) {
+  const { P } = B, p = B.pObj.p1, F = level.finish;
+  level.checkpoints.forEach(([z], i) => { if (i > P.cp && p.z < z && P.ground) { P.cp = i; if (B === me) sfx('check'); if (B === me) burst(p, 30, ['#ffd43b', '#36b5f0', '#ff3d8b'], { spread: 5, up: 8, life: 1, g: -12 }); } });
+  if (p.y < -6.4) { sfx('splash', B); burst(new V3(p.x, -6.8, p.z), 24, LEVELS[level.i].slime, { spread: 5, up: 9, size: .25, life: .9, g: -18 }); respawn(B); }
+  if (!F || P.done || race.over || p.z >= F.z || !P.ground || p.y <= F.y) return;
+  P.cp = level.checkpoints.length - 1; crossed(B);
+  if (B !== me) return;
+  const best = save.best[level.i]; if (!best || race.time < best) { save.best[level.i] = race.time; store(); }
+  if (show) return sfx(P.rank === 1 ? 'win' : 'finish');
+  showResult(P.rank === 1 ? 'You won!' : 'You made it!', `${nth(P.rank)} of ${beans.length} in ${race.time.toFixed(1)} seconds, with ${P.falls} ${P.falls === 1 ? 'knockdown' : 'knockdowns'}.`);
+}
+
+// Once out, you watch somebody who is left. Jump switches to the next one.
+function watched() {
+  if (!P.out) return me;
+  if (!watching || watching.P.out) watching = alive()[0];
+  return watching || me;
+}
+
+/* ───────── Per-frame animation ───────── */
+const a1 = new V3(), a2 = new V3(), a3 = new V3(), down = new V3(0, -1, 0), ax = new V3(), ay = new V3(), az = new V3(), armM = new THREE.Matrix4();
+// What each monster does when left standing. o is the pose to fill in, e fades the move in and out, t is seconds into it.
+// x, y, z: lean, turn, tilt. s: stretch. up: hop height. arms: [side, up, forward] for the left and right arm.
+const IDLE = {
+  jiggle(o, e, t) { o.s += Math.sin(t * 17) * .11 * e; o.z += Math.sin(t * 8.5) * .08 * e; o.arms = [[1, -.1, 0], [1, -.1, 0]]; },
+  peer(o, e, t) { o.x -= .3 * e; o.y += Math.sin(t * 2.6) * .55 * e; o.arms = [[.5, -1, -.5], [.35, .9, .7]]; },
+  hop(o, e, t) { const h = Math.abs(Math.sin(t * 6.5)); o.up = h * .24 * e; o.s += (h - .5) * .16 * e; o.arms = [[1, h * 1.2 - .5, .2], [1, h * 1.2 - .5, .2]]; },
+  doze(o, e, t) { o.z += .3 * e * Math.min(1, t / 1.6); o.x -= .14 * e; o.s += Math.sin(t * 3) * .03 * e; o.lid = -.75; o.mood = .12; o.arms = [[.25, -1, 0], [.25, -1, 0]]; },
+  dance(o, e, t) { const w = Math.sin(t * 6); o.z += w * .2 * e; o.y += w * .35 * e; o.s += Math.abs(Math.cos(t * 6)) * .07 * e; o.arms = [[1, w * .9, .2], [1, -w * .9, .2]]; },
+  roar(o, e, t) { o.x += .26 * e; o.y += Math.sin(t * 9) * .1 * e; o.s += .07 * e; o.mood = 1.3; o.arms = [[.8, .8, .5], [.8, .8, .5]]; },
+  scan(o, e, t) { o.y += Math.sin(t * 2.6) * .8 * e; o.s += (.09 - Math.abs(Math.sin(t * 2.6)) * .06) * e; o.arms = [[.6, -.9, .3], [.6, -.9, .3]]; },
+  flex(o, e, t) { const p = Math.sin(t * 7) * .5 + .5; o.s += p * .07 * e; o.z += Math.sin(t * 3.5) * .1 * e; o.arms = [[.9, .35 + p * .7, .1], [.9, .35 + p * .7, .1]]; o.mood = 1; },
+};
+const idleQ = new Q(), idleE = new THREE.Euler();
+function animateBean(B, dt) {
+  const { P, bean, torso, limbs } = B;
+  const v = paused ? new V3() : vel(B), sp = paused ? 0 : Math.hypot(v.x - P.groundV.x * +P.ground, v.z - P.groundV.z * +P.ground), run = P.ground ? Math.min(1, sp / T.speed) : 0, limp = P.state === 'knock';
+  const stride = P.phase / Math.PI | 0; P.phase += dt * (5 + sp * 1.5) * (run > .05 ? 1 : 0);
+  if (B === me && run > .3 && P.state === 'run' && (P.phase / Math.PI | 0) !== stride) sfx('step', B, .35 + run * .3);
+  P.squashV += ((1 - P.squash) * 320 - P.squashV * 13) * dt; P.squash = clamp(P.squash + P.squashV * dt, .6, 1.4);
+  // Standing still: breathe and shift about, and every few seconds do your own little move
+  const still = P.ground && P.state === 'run' && run < .06 && !P.done && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
+  const it = P.idleT + (B === me ? 0 : (B.slot[0] * 1.7 + B.slot[1] * 1.1 + 30) % 6.5), mt = it % 6.5 - 1.6, e = P.still * clamp(Math.min(mt, 2.8 - mt) * 4, 0, 1);
+  const o = { x: 0, y: 0, z: Math.sin(it * 1.7) * .045 * P.still, s: 1 + Math.sin(it * 3.1) * .022 * P.still, up: 0, arms: null };
+  if (e > 0) IDLE[SKINS[B.skin].idle](o, e, mt);
+  const S = P.squash * o.s; torso.quaternion.copy(idleQ.setFromEuler(idleE.set(o.x, o.y, o.z)));
+  const sq = 1 / Math.sqrt(S); torso.scale.set(sq, S, sq);
+  const bob = Math.abs(Math.sin(P.phase)) * .07 * run + o.up; torso.position.y = -.5 + bob;
+  const dozing = e > .5, { eyes, mouth } = B, t = simTime + B.slot[0] * 3, blink = t % 3.4 < .12;
+  // Eyes follow where we want to go; dizzy when knocked. Mouths open with excitement and flip when hurt.
+  const w = B.in.wish, turn = paused || w.lengthSq() < .02 ? Math.sin(t * .7) * .25 : clamp(Math.sin(Math.atan2(-w.x, -w.z) - P.yaw) * 1.2, -.6, .6);
+  for (const e of eyes) {
+    e.look.rotation.set(limp ? Math.sin(t * 15) * .5 : P.ground ? 0 : clamp(v.y * .06, -.4, .4), limp ? Math.cos(t * 15) * .5 : e.look.rotation.y + (turn - e.look.rotation.y) * .2, 0);
+    e.lid.rotation.x += ((blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1));
+  }
+  B.mood += ((limp ? -.7 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : paused ? .75 : .45 + run * .25) - B.mood) * .25;
+  const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp;
+  P.emote = limp ? 0 : Math.max(0, P.emote - dt); const rude = P.emote > 0 && P.state !== 'dive';
+  for (const l of limbs) {
+    const root = a1.copy(l.root); if (l.pose === 'leg') root.y += o.up; else { root.y = (root.y + .5) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
+    root.applyQuaternion(bean.quaternion).add(bean.position);
+    const sw = Math.sin(P.phase + (l.side > 0 ? Math.PI : 0)), d = a2;
+    if (l.pose === 'top') d.copy(l.dir).applyQuaternion(idleQ);
+    else if (l.pose === 'leg') P.state === 'dive' ? d.set(l.side * .15, -1, .1) : P.ground ? d.set(0, -1, sw * 1.1 * run) : d.set(l.side * .25, -1, -.5 * l.side);
+    else if (P.hang) d.set(l.side * .15, 1, -.55);
+    else if (B.in.grab && !paused && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
+    else if (rude && l.side > 0) d.set(.42, 1 + Math.sin(P.emote * 14) * .16, -.12);
+    else if (P.done) d.set(l.side * .5, 1, 0);
+    else if (P.state === 'dive') d.set(l.side * .25, 1, -.1);
+    else if (!P.ground) d.set(l.side, .75, 0);
+    else {
+      d.set(l.side * .75, -.8, -sw * 1.2 * run);
+      if (o.arms) { const [ox, oy, oz] = o.arms[l.side < 0 ? 0 : 1]; d.normalize().lerp(a3.set(l.side * ox, oy, -oz).normalize(), e).applyQuaternion(idleQ); }
+    }
+    d.normalize().multiplyScalar(l.len).applyQuaternion(bean.quaternion).add(root);
+    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? 7 : 20;
+    const n = Math.max(1, Math.ceil(dt / (B === me ? .006 : .012))), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      a3.subVectors(d, l.tip).multiplyScalar(k).addScaledVector(l.vel, -c).addScaledVector(v, c * (loose ? .6 : .9)); if (loose) a3.y -= 22;
+      l.vel.addScaledVector(a3, h); l.tip.addScaledVector(l.vel, h);
+    }
+    if (l.pose === 'leg' && o.up) l.tip.y = Math.max(l.tip.y, P.groundY + .12 + o.up);
+    if (P.ground && l.tip.y < P.groundY + .12) { l.tip.y = P.groundY + .12; l.vel.y = Math.max(0, l.vel.y); }
+    a3.subVectors(l.tip, root); if (a3.lengthSq() < 1e-6) a3.copy(down);
+    const len = clamp(a3.length(), l.len * .7, l.len * 1.15); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
+    l.g.position.copy(root);
+    if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(idleQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); }
+    else if (l.pose === 'arm') { // palms keep facing the way the body does, whichever way the arm points
+      ay.copy(a3).negate(); az.set(0, 0, 1).applyQuaternion(bean.quaternion); ax.crossVectors(ay, az);
+      if (ax.lengthSq() > .001) { ax.normalize(); az.crossVectors(ax, ay); l.g.quaternion.setFromRotationMatrix(armM.makeBasis(ax, ay, az)); }
+      if (l.finger) { const f = l.finger; f.scale.setScalar(f.scale.x + ((rude ? 1 : .01) - f.scale.x) * (1 - Math.exp(-20 * dt))); f.visible = f.scale.x > .05; }
+    }
+    else l.g.quaternion.setFromUnitVectors(down, a3);
+    if (l.pose === 'leg') l.g.quaternion.multiply(qa.setFromAxisAngle(UP, P.yaw)); l.g.scale.set(1, len / l.len, 1);
+  }
+}
+
+function render(dt, alpha) {
+  for (const o of moving) { o.group.position.lerpVectors(o.p0, o.p1, alpha); o.group.quaternion.slerpQuaternions(o.q0, o.q1, alpha); }
+  const seen = paused ? me : watched(), eye = seen.bean.position;
+  for (const B of beans) {
+    B.root.visible = B === me && paused || !B.P.out && (B === me || (!paused && B.bean.position.distanceTo(eye) < 130));
+    B.face.visible = B === me || B.bean.position.distanceTo(eye) < 45;
+    if (B.root.visible) animateBean(B, dt);
+  }
+  marker.visible = !paused && (P.out || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
+  shaderTime.value += dt; star.rotation.y += dt * 1.6;
+  for (let i = 0; i < N; i++) {
+    const b = parts[i]; if (b.life > 0) { b.life -= dt; b.v.y += b.g * dt; b.p.addScaledVector(b.v, dt); b.v.multiplyScalar(Math.exp(-1.5 * dt)); }
+    bits.setMatrixAt(i, tmpM.makeScale(1, 1, 1).scale(tmpS.setScalar(b.life > 0 ? b.s * Math.min(1, b.life / b.max * 2) : 0)).setPosition(b.p));
+  }
+  bits.instanceMatrix.needsUpdate = true;
+
+  // Camera: orbits freely, and drifts behind you when the mouse is idle
+  cam.idle += dt; if (cam.idle > 1.2 && P.ix) cam.yaw -= P.ix * .9 * dt;
+  cam.at.lerp(a1.copy(eye).add(a2.set(0, 1, 0)), 1 - Math.exp(-12 * dt));
+  const cp = Math.cos(cam.pitch), dir = a3.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
+  const hit = world.castRay(new R.Ray(cam.at, dir), cam.dist, true, R.QueryFilterFlags.ONLY_FIXED);
+  const want = hit ? Math.max(2.5, hit.timeOfImpact - .4) : cam.dist;
+  cam.d = cam.d === undefined ? want : cam.d + (want - cam.d) * (1 - Math.exp(-(want < cam.d ? 18 : 4) * dt));
+  if (paused) { // turn to face the bean, and slide it clear of the panel
+    const w = innerWidth, h = innerHeight, wide = w > 760;
+    dir.set(Math.sin(P.yaw + Math.PI + .35), .12, Math.cos(P.yaw + Math.PI + .35)); cam.at.copy(bean.position); cam.at.y += .15;
+    camera.position.copy(cam.at).addScaledVector(dir, wide ? 4.6 : 6.4); camera.lookAt(cam.at);
+    camera.setViewOffset(w, h, wide ? -Math.min(230, w * .21) : 0, wide ? 0 : h * .31, w, h);
+  } else if (stage()) { // the podium, below the results
+    const h = innerHeight; camera.position.set(0, 4.2, innerWidth < h ? 11 : 8); camera.lookAt(0, 2, -4); camera.setViewOffset(innerWidth, h, 0, -h * .17, innerWidth, h);
+  } else { if (camera.view?.enabled) camera.clearViewOffset(); camera.position.copy(cam.at).addScaledVector(dir, cam.d); camera.lookAt(cam.at); }
+  sky.position.copy(camera.position);
+  sun.target.position.copy(eye).setZ(eye.z - 8); sun.position.copy(sun.target.position).add(paused ? a2.set(14, 26, -24) : a2.set(16, 34, 14));
+
+  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  const F = show && !stage() && show.phase === 'play', race1 = F && !survival();
+  put('time', ((ended() && !(show && P.out) && P.time) || race.time).toFixed(1)); $('time').hidden = $('place').hidden = paused || stage() || (show && show.phase === 'board');
+  put('place', race1 ? `${P.out ? 'Watching' : `${nth(place(me))} of ${show.field.length}`}\n${race.finished} of ${cut()} through` : survival() ? (P.rank ? `${nth(P.rank)} of ${show ? show.finalists : beans.length}` : `${alive().length} left`) : `${nth(place(me))} of ${show && stage() ? beans.length : alive().length}`);
+  $('place').className = race1 && !P.out && place(me) <= cut() ? 'safe' : '';
+  const tell = !show ? (survival() && race.time < 3 ? GOAL : '') : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round over!')
+    : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press Space'} to switch.` : P.done ? P.rank ? `You’re through in ${nth(P.rank)}! Waiting for the rest.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! ' + GOAL : `Round ${show.round + 1}: the first ${cut()} go through.`;
+  put('goal', tell); $('goal').hidden = paused || !tell;
+  put('count', race.on ? 'Go!' : String(Math.max(1, Math.ceil(race.count)))); if (!paused) countSound($('count').textContent); $('count').hidden = paused || (race.on && race.time > .8);
+  $('hint').style.opacity = race.time > 9 || P.out ? 0 : 1;
+  renderer.render(scene, camera);
+}
+
+function resize() { const w = innerWidth, h = innerHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 58; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+setSkin(me, save.skin); startShow(); openMenu();
+const invited = () => { const m = /^#([a-z0-9]{4})$/i.exec(location.hash); if (m && !onClaude && !party) { if (!paused) openMenu(); $('join').click(); $('code').value = m[1].toUpperCase(); $('myname').focus(); } }; // opened from an invite link
+invited(); addEventListener('hashchange', invited);
+let last = performance.now(), acc = 0;
+function advance(dt) {
+  if (party) net(dt);
+  if (!paused || party?.k) acc += pace(dt);
+  while (acc >= STEP) { acc -= STEP; step(); tickShow(); }
+}
+renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
+// A party goes on while your tab is in the background
+setInterval(() => { if (!document.hidden || !party) return; const now = performance.now(), dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
+window.game = { get party() { return party; }, advance, drawTags, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, TUNES, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, renderer, loadLevel, setSkin, openMenu, closeMenu, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
+$('load').hidden = true;
+} catch (e) { fail(e); }
+</script>
+</body>
+</html>
