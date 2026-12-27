@@ -2,7 +2,7 @@
 
 # MONSTERDOME
 
-A silly 3D party platformer for laptops that runs in the browser. Twelve monsters, three knockout races, a last-one-standing final and one crown.
+A silly 3D party platformer for laptops that runs in the browser. Twelve monsters, three knockout races, a last-one-standing final called The Last Drop, and one crown.
 
 **Play:** https://stefanxg1.github.io/monsterdome/
 
@@ -20,4 +20,4 @@ WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mo
 
 ## How it works
 
-The game is `index.html`: Three.js for graphics, Rapier for physics, and sound made in code. The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
+The game is `index.html`: Three.js for graphics, Rapier for physics, and sound made in code. The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. The arena of The Last Drop (`models/arena/`) comes from `blender/arena/`: its tiles, walls, slime-spitting heads, crowd and crown. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
