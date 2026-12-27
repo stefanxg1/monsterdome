@@ -8,7 +8,6 @@ Every file here is public domain (CC0). Thank you to the people who recorded and
 | song-banana.ogg | skrjablin | [Banana Track](https://opengameart.org/content/banana-track) |
 | song-brassy.ogg | Technodono | [Brassy Bubbles](https://opengameart.org/node/184648) |
 | song-house.ogg | Of Far Different Nature | [Funky House](https://opengameart.org/content/funky-house) |
-| jump.mp3 | Hemplock | [Freesound 618961](https://freesound.org/s/618961/) |
 | pad.mp3 | magnuswaker | [Freesound 540790](https://freesound.org/s/540790/) |
 | wobble.mp3 | Qvantor | [Freesound 882278](https://freesound.org/s/882278/) |
 | twang.mp3 | Qvantor | [Freesound 882279](https://freesound.org/s/882279/) |
@@ -18,7 +17,6 @@ Every file here is public domain (CC0). Thank you to the people who recorded and
 | plop.mp3 | Breviceps | [Freesound 447910](https://freesound.org/s/447910/) |
 | pop.mp3 | Qvantor | [Freesound 882262](https://freesound.org/s/882262/) |
 | mouthpop.mp3 | Qvantor | [Freesound 882263](https://freesound.org/s/882263/) |
-| pops.mp3 | Qvantor | [Freesound 882266](https://freesound.org/s/882266/) |
 | uipop.mp3 | Qvantor | [Freesound 878245](https://freesound.org/s/878245/) |
 | zip.mp3 | Qvantor | [Freesound 882287](https://freesound.org/s/882287/) |
 | whistleup.mp3 | v0idation | [Freesound 497092](https://freesound.org/s/497092/) |
@@ -27,9 +25,7 @@ Every file here is public domain (CC0). Thank you to the people who recorded and
 | bonk2.mp3 | facklere | [Freesound 458572](https://freesound.org/s/458572/) |
 | splat.mp3 | Breviceps | [Freesound 445118](https://freesound.org/s/445118/) |
 | splash.mp3 | Qvantor | [Freesound 882265](https://freesound.org/s/882265/) |
-| cheer.mp3 | qubodup | [Freesound 848423](https://freesound.org/s/848423/) |
-| yay.mp3 | dr_skitz | [Freesound 353923](https://freesound.org/s/353923/) |
-| hooray.mp3 | Vesperia94 | [Freesound 403057](https://freesound.org/s/403057/) |
+| make/voice.mp3 | dr_skitz | [Freesound 353923](https://freesound.org/s/353923/) |
 | applause.mp3 | jessepash | [Freesound 139972](https://freesound.org/s/139972/) |
 | partyhorn.mp3 | audiosmedia | [Freesound 170583](https://freesound.org/s/170583/) |
 | confetti.mp3 | Breviceps | [Freesound 458398](https://freesound.org/s/458398/) |
@@ -37,10 +33,9 @@ Every file here is public domain (CC0). Thank you to the people who recorded and
 | fanfare.mp3 | FunWithSound | [Freesound 456966](https://freesound.org/s/456966/) |
 | tada.mp3 | Qvantor | [Freesound 878609](https://freesound.org/s/878609/) |
 | tada2.mp3 | plasterbrain | [Freesound 397355](https://freesound.org/s/397355/) |
-| giggle.mp3 | martian | [Freesound 19260](https://freesound.org/s/19260/) |
-| laugh.mp3 | NicknameLarry | [Freesound 513983](https://freesound.org/s/513983/) |
-| hello.mp3 | riippumattog | [Freesound 823495](https://freesound.org/s/823495/) |
 | levelup.mp3 | Fupicat | [Freesound 607207](https://freesound.org/s/607207/) |
 | whistle.mp3 | Rosa-Orenes256 | [Freesound 538422](https://freesound.org/s/538422/) |
-| aww.mp3 | phmiller42 | [Freesound 124996](https://freesound.org/s/124996/) |
-| ooh.mp3 | CHallSmith | [Freesound 870651](https://freesound.org/s/870651/) |
+
+## Voices
+
+The files in `voices/` and the `crowd-*.mp3` files are made from the recordings above by `make/make.mjs`: the vocal cords of `make/voice.mp3` with a mouth of another size and shape for every monster, and bodies made of the springs, thuds and splashes.

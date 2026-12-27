@@ -1192,8 +1192,8 @@ function gather(list) {
     const skin = clamp(s | 0, 0, SKINS.length - 1); let f = folk.get(peer);
     if (!f) { // drop in
       const used = [...folk.values()].map(o => o.spot), B = rivals.find(o => !o.lob);
-      f = B.lob = { B, spot: SPOTS.findIndex((_, i) => i && !used.includes(i)), y: 7, v: 0, e: e?.[0] ?? 0 }; folk.set(peer, f); sfx('join');
-      if (B.skin !== skin || B.hue) setSkin(B, skin); standLobby(f, 0); for (const l of B.limbs) { l.tip.copy(B.bean.position).add(l.root); l.vel.set(0, 0, 0); }
+      f = B.lob = { B, spot: SPOTS.findIndex((_, i) => i && !used.includes(i)), y: 7, v: 0, e: e?.[0] ?? 0 }; folk.set(peer, f);
+      if (B.skin !== skin || B.hue) setSkin(B, skin); sfx('join'); standLobby(f, 0); for (const l of B.limbs) { l.tip.copy(B.bean.position).add(l.root); l.vel.set(0, 0, 0); }
     } else if (f.B.skin !== skin || f.B.hue) { setSkin(f.B, skin); puff(f); f.B.P.squashV += 6; }
     f.name = nick(n) || 'Someone';
     if (Array.isArray(e) && Number.isFinite(e[0]) && e[0] !== f.e) { f.e = e[0]; emote(f.B, clamp(e[1] | 0, 0, EMOTES.length - 1)); }
@@ -1201,7 +1201,7 @@ function gather(list) {
 }
 function standLobby(f, dt) {
   const { B } = f, { P } = B, [x, far] = SPOTS[f.spot], z = f.spot ? far : view.mine;
-  f.v -= 26 * dt; f.y += f.v * dt; if (f.y <= 0) { if (f.v < -4) { P.squashV -= 7; sfx('land', B); } f.y = f.v = 0; }
+  f.v -= 26 * dt; f.y += f.v * dt; if (f.y <= 0) { if (f.v < -4) { P.squashV -= 7; sfx('land', B); } if (!f.hi) { f.hi = true; sfx('hi', me, 1, B); } f.y = f.v = 0; }
   P.yaw = Math.PI + Math.atan2(x, 12); P.state = 'run'; P.ground = !f.y; P.groundY = 0; P.groundV.set(0, 0, 0); P.done = P.lost = false; P.grab = P.hang = null; B.in.wish.set(0, 0, 0); B.in.grab = false;
   B.bean.position.set(x, HALF + RAD + f.y, z); B.bean.quaternion.setFromAxisAngle(UP, P.yaw); B.pObj.p0.copy(B.bean.position); B.pObj.p1.copy(B.bean.position); B.pObj.q0.copy(B.bean.quaternion); B.pObj.q1.copy(B.bean.quaternion);
 }
@@ -1577,7 +1577,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'b483b88f'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = 'b5c28813'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -1710,7 +1710,7 @@ function setModel(B, s, parts, hue) {
   });
 }
 function setSkin(B, i, hue = 0) {
-  const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i;
+  const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i; clipsIn.then(() => { if (B.skin === i) voiceOf(i); });
   for (const l of B.limbs.splice(4)) drop(l.g);
   for (const o of [...B.face.children, ...extras.children]) drop(o);
   const old = B.bodyMesh.material; B.bodyMesh.material = soft(tint(s.a), tint(s.b), s.pat); old.dispose();
@@ -1881,39 +1881,41 @@ $('open').onclick = openMenu; $('tomenu').onclick = () => party?.k && party.host
 $('next').onclick = () => { if (show) nextRound(); else loadLevel(ORDER[ORDER.indexOf(level.i) + 1]); canvas.focus(); catchMouse(); };
 
 /* ───────── Sound: real recordings from sounds/ (all public domain), layered and pitched into what the game needs ───────── */
-// Each layer: [clip, volume, speed, starts after, lasts]. 'a|b' picks one of them. Every clip is brought to the same loudness first
+// Each layer: [clip, volume, speed, starts after, lasts]. 'a|b' picks one of them. Every clip is brought to the same loudness first.
+// '@...' is the monster's own: every one has a file in sounds/voices with what it says and what its body sounds like, in the order of SLOTS
 const SOUNDS = {
-  step: [['mouthpop|pop', .3, .62]],
-  jump: [['jump', .5, 1.15], ['twang', .22, 1.3, 0, .25]],
-  pad: [['pad', .8, 1], ['whistleup', .5, 1.5, .02], ['wobble', .4, 1]],
-  dive: [['zip', .5, 1], ['toy1', .35, 1.1, .05, .2]],
-  land: [['bonk', .45, .7, 0, .22], ['wobble', .4, 1.2, 0, .32]],
+  step: [['@step', .3]],
+  jump: [['@jump', .62], ['@hup|@hup2|@hup3', .42, 1, .03]],
+  pad: [['pad', .6, 1], ['@jump', .5], ['@dash', .6, 1.06, .04]],
+  dive: [['zip', .28, 1], ['@dash', .6, 1, .02]],
+  land: [['@land', .5]],
   grab: [['plop', .6, .8], ['twang', .6, .85], ['toy2', .5, 1.1, .05, .3]],
-  letgo: [['twang2', .8, 1.1], ['pop', .7, 1.2]],
-  ledge: [['mouthpop', .5, 1.2], ['twang', .25, 1.5]],
-  bonk: [['bonk', .8, 1], ['bonk2', .5, 1.2], ['toy1', .45, 1.25, .08, .3]],
-  splash: [['splash', .8, .85], ['splat', .5, 1.1], ['pops', .35, 1.1, .3, .9]],
-  wave: [['hello', .8, 1.15]],
-  happy: [['yay', .45, 1.15, .05, 2.2], ...[0, 1, 2, 3, 4].map(i => ['jump', .35, 1.25 + i * .06, i * HOP])],
-  laugh: [['laugh', .7, 1], ['laugh', .65, 1.08, .95]],
-  rude: [['toy1', .5, .72]],
+  letgo: [['twang2', .8, 1.1]],
+  ledge: [['@land', .35, 1.2], ['@hup|@hup2', .35, 1, .03]],
+  bonk: [['bonk', .7, 1], ['bonk2', .5, 1.2], ['@oof', .65, 1, .03]],
+  splash: [['splash', .8, .85], ['splat', .5, 1.1], ['@fall', .55]],
+  wave: [['@wave', .75]],
+  happy: [['@happy', .75], ...[0, 1, 2, 3, 4].map(i => ['@jump', .3, 1 + i * .05, i * HOP])],
+  laugh: [['@laugh', .75]],
+  rude: [['@rude', .6]],
   boom: [['pop', .9, .55], ['plop', .8, .6], ['bonk2', .5, .5]],
   beep: [['bonk', .75, 1.3], ['uipop', .7, .8]],
-  go: [['whistle', .35, 1.1], ['partyhorn', .35, 1.1, .12], ['cheer', .4, 1, .1, 2.6], ['confetti', .45, 1]],
-  check: [['levelup', .65, 1.15], ['confetti', .35, 1.1], ['hooray', .28, 1.1, .1, 1.8]],
-  finish: [['tada2', .7, 1], ['confetti', .5, 1], ['yay', .45, 1.1, .15, 2.6], ['sparkle', .3, 1, .1], ['partyhorn', .3, 1, .5]],
-  win: [['fanfare', .6, 1], ['applause', .4, 1, .3], ['hooray', .4, 1.05, .6], ['sparkle', .3, 1, 1], ...[[.35, 1], [.9, 1.2], [1.5, .9]].map(([at, k]) => ['confetti', .45, k, at]), ['partyhorn', .35, 1, 1.9], ['partyhorn', .3, 1.25, 2.3]],
-  out: [['whistledown', .4, 1.15], ['aww', .5, 1.05, .35]],
-  ooh: [['ooh', .35, 1.1]],
-  open: [['splash', .7, .7], ['pops', .5, 1, .3], ['tada', .6, 1, .75], ['yay', .35, 1.1, .85, 2.4]],
+  go: [['whistle', .35, 1.1], ['partyhorn', .35, 1.1, .12], ['crowd-yay', .5, 1, .1], ['confetti', .45, 1]],
+  check: [['levelup', .65, 1.15], ['confetti', .35, 1.1], ['@hi', .5, 1.05, .1]],
+  finish: [['tada2', .7, 1], ['confetti', .5, 1], ['@yay', .6, 1, .1], ['crowd-yay', .35, 1.05, .35], ['sparkle', .3, 1, .1], ['partyhorn', .3, 1, .5]],
+  win: [['fanfare', .6, 1], ['applause', .4, 1, .3], ['@yay', .65, 1, .15], ['@happy', .5, 1, 1.5], ['crowd-happy', .45, 1, .6], ['sparkle', .3, 1, 1], ...[[.35, 1], [.9, 1.2], [1.5, .9]].map(([at, k]) => ['confetti', .45, k, at]), ['partyhorn', .35, 1, 1.9], ['partyhorn', .3, 1.25, 2.3]],
+  out: [['whistledown', .4, 1.15], ['@aww', .65, 1, .25], ['crowd-aww', .3, 1, .55]],
+  ooh: [['crowd-aww', .35, 1.12]],
+  open: [['splash', .7, .7], ['tada', .6, 1, .55], ['crowd-yay', .45, 1, .65]],
   click: [['uipop', 1.2, 1]],
   hover: [['mouthpop', .2, 1.5]],
-  pick: [['pop', .5, 1], ['giggle|laugh|hello', .45, 1.05, .05, .9]],
-  join: [['partyhorn', .3, 1.1], ['hello', .4, 1.2, .35]],
+  pick: [['@jump', .4], ['@hi', .65, 1, .04]],
+  join: [['partyhorn', .3, 1.1]],
+  hi: [['@hi', .7]],
 };
 // The song and how fast it plays. The lobby song comes back quicker for the final
 const SONGS = [['banana', 1], ['brassy', 1], ['house', 1], ['disco', 1.08]], PARTY = ['disco', 1], songNow = () => inHall() || stage() || !level ? PARTY : SONGS[level.i < 4 ? level.i : level.i - 4];
-const clips = {}, tracks = {}, files = {};
+const clips = {}, tracks = {}, files = {}, voices = {};
 // Where the sound starts and ends in a recording, and how loud it is there
 function measure(b, quiet1, window1) {
   const d = b.getChannelData(0), sr = b.sampleRate; if (b.numberOfChannels > 1) { const r = b.getChannelData(1); let same = 0; for (let i = 0; i < d.length; i += 7) same += d[i] * r[i]; if (same < 0) r.set(d); } // left and right that cancel each other out
@@ -1923,22 +1925,28 @@ function measure(b, quiet1, window1) {
   return { b, from: a / sr, to: (z + 1) / sr, gain: Math.min(.2 / Math.sqrt(e / Math.max(1, end - a)), 1 / top) };
 }
 const heard = async (file, rate = 44100) => { files[file] ||= fetch(`sounds/${file}?v=${ART}`).then(a => { if (!a.ok) throw new Error(file + ' ' + a.status); return a.arrayBuffer(); }); return new OfflineAudioContext(2, 1, rate).decodeAudioData((await files[file]).slice(0)); };
-const clipsIn = Promise.all([...new Set(Object.values(SOUNDS).flat().flatMap(l => l[0].split('|')))].map(async n => { try { clips[n] = measure(await heard(n + '.mp3'), .03, .4); } catch (e) { console.warn('No sound:', e.message); } finally { delete files[n + '.mp3']; } }));
+const clipsIn = Promise.all([...new Set(Object.values(SOUNDS).flat().flatMap(l => l[0].split('|')).filter(n => n[0] !== '@'))].map(async n => { try { clips[n] = measure(await heard(n + '.mp3'), .03, .4); } catch (e) { console.warn('No sound:', e.message); } finally { delete files[n + '.mp3']; } }));
+// What a monster says, and how its body jumps, lands and steps. Seconds each part gets, .12 of silence after it
+const SLOTS = { wave: 2.1, happy: 2.5, laugh: 2.3, rude: .95, hup: .34, hup2: .36, hup3: .36, dash: .65, oof: .46, fall: 1.05, hi: .8, yay: 1.25, aww: 1, jump: .44, land: .46, step: .16 }, BODY = ['jump', 'land', 'step'];
+const LAG = .034; // how much silence the mp3 files start with
+const voiceOf = i => voices[i] ||= heard(`voices/${SKINS[i].name.toLowerCase()}.mp3`, 32000).then(b => { let at = .05 + LAG; for (const n in SLOTS) { voices[i]['@' + n] = { b, from: at, to: at + SLOTS[n] + .04, gain: 1 }; at += SLOTS[n] + .12; } voices[i].in = true; }).catch(e => { console.warn('No voice:', e.message); setTimeout(() => delete voices[i], 8000); }).finally(() => { delete files[`voices/${SKINS[i].name.toLowerCase()}.mp3`]; });
 const track = name => tracks[name] ||= heard(`song-${name}.ogg`, 32000).then(b => measure(b, .02, 60)).catch(e => { console.warn('No song:', e.message); delete files[`song-${name}.ogg`]; setTimeout(() => delete tracks[name], 8000); return null; });
 clipsIn.then(() => track('disco')).then(() => { for (const [n] of SONGS) files[`song-${n}.ogg`] || heard(`song-${n}.ogg`).catch(() => { delete files[`song-${n}.ogg`]; }); }); // the rest arrive while you are in the lobby
 function makeAudio(ctx) {
   const out = ctx.createDynamicsCompressor(); out.threshold.value = -12; out.ratio.value = 5; out.connect(ctx.destination);
-  const bus = to => { const g = ctx.createGain(); g.gain.value = 0; g.connect(to); return g; }, dip = bus(out), music = bus(dip), fx = bus(out); dip.gain.value = 1;
+  const bus = to => { const g = ctx.createGain(); g.gain.value = 0; g.connect(to); return g; }, dip = bus(out), music = bus(dip), fx = bus(out); dip.gain.value = 1; const mouths = new WeakMap();
   const any = (a, b) => a + Math.random() * (b - a);
   return {
     music, fx,
-    play(name, t, v = 1, pan = 0, k = 1) { // k is pitch: rivals vary, so a crowd does not sound like one monster
+    play(name, t, v = 1, pan = 0, k = 1, B) { // k is pitch: rivals vary, so a crowd does not sound like one monster
       const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(fx);
       for (const [names, vol, speed = 1, wait1 = 0, len = 99] of SOUNDS[name]) {
-        const list = names.split('|'), c = clips[list[Math.random() * list.length | 0]]; if (!c) continue;
-        const s = ctx.createBufferSource(), g = ctx.createGain(), rate = speed * k * any(.97, 1.03), at = t + wait1, sec = Math.min(len, (c.to - c.from) / rate);
+        const list = names.split('|'), pick = list[Math.random() * list.length | 0], own1 = pick[0] === '@', c = own1 ? voices[B?.skin]?.[pick] : clips[pick]; if (!c) continue;
+        const says = own1 && !BODY.includes(pick.slice(1)); if (says && pick.startsWith('@hup') && Math.random() > (B === me ? .8 : .35)) continue; // not a word with every single jump
+        const s = ctx.createBufferSource(), g = ctx.createGain(), rate = speed * (own1 ? k ** .2 : k) * any(.97, 1.03), at = t + wait1, sec = Math.min(len, (c.to - c.from) / rate);
         s.buffer = c.b; s.playbackRate.value = rate; g.gain.setValueAtTime(v * vol * c.gain, at); if (len < 99) { g.gain.setValueAtTime(v * vol * c.gain, at + sec * .6); g.gain.linearRampToValueAtTime(0, at + sec); }
         s.connect(g).connect(p); s.start(at, c.from); s.stop(at + sec + .03);
+        if (says) { const was = mouths.get(B); if (was && was.end > at) { was.g.gain.cancelScheduledValues(at); was.g.gain.setTargetAtTime(0, at, .015); was.s.stop(Math.max(at, t) + .1); } mouths.set(B, { g, s, end: at + sec }); } // one mouth says one thing at a time
       }
       if (name === 'win' || name === 'finish' || name === 'out') { dip.gain.cancelScheduledValues(t); dip.gain.setTargetAtTime(.3, t, .08); dip.gain.setTargetAtTime(1, t + (name === 'win' ? 3.4 : 2), .5); } // the music steps back for the big moments
     },
@@ -1970,18 +1978,19 @@ function mixAudio() {
 const wakeAudio = () => { if (ac?.state !== 'running') { startAudio(); mixAudio(); } };
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, wakeAudio, true);
 addEventListener('click', e => { const b = e.target.closest?.('button,.edit'); if (b && !b.closest('#skins,#moods')) sfx('click'); }, true);
-addEventListener('pointerover', e => { const b = e.target.closest?.('button'); if (b && !b.contains(e.relatedTarget)) sfx('hover'); });
+addEventListener('pointerover', e => { const b = e.target.closest?.('button'); if (b && !b.contains(e.relatedTarget)) { sfx('hover'); if (b.dataset.i && b.closest('#skins')) voiceOf(+b.dataset.i); } });
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : mixAudio(); });
 // Heard from where you are: rivals fade with distance and pan with the camera
-function sfx(name, B = me, v = 1) {
+function sfx(name, B = me, v = 1, who = B) { // who: whose voice it is, when that is somebody else
   if (!audio || quiet || !save.sfx || ac.state !== 'running') return;
+  if (who.skin >= 0 && !voiceOf(who.skin).in) { const t = performance.now(), mine = voices[who.skin]; mine.then(() => { if (mine.in && performance.now() - t < 700) sfx(name, B, v, who); }); return; } // its voice is still on the way
   let pan = 0, k = 1;
   if (B !== me) {
     const d = B.pObj.p1.clone().sub(ended() ? camera.position : pObj1()), far = d.length(); v *= .55 / (1 + (far / 7) ** 2); if (v < .03) return;
     pan = clamp((d.x * Math.cos(cam.yaw) - d.z * Math.sin(cam.yaw)) / 10, -.8, .8); k = .8 + (B.slot[0] + 5.1) / 10.2 * .55;
     if (ac.currentTime - (lastPlayed[name] || 0) < .05) return; lastPlayed[name] = ac.currentTime;
   }
-  audio.play(name, ac.currentTime, v, pan, k);
+  audio.play(name, ac.currentTime, v, pan, k, who);
 }
 const pObj1 = () => me.pObj.p1;
 function countSound(text) {
@@ -2499,7 +2508,7 @@ function advance(dt) {
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
 // A party goes on while your tab is in the background and the browser has stopped drawing it
 setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
-window.game = { get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, hop, watched, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
+window.game = { get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, voices, voiceOf, SLOTS, SOUNDS, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, hop, watched, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
 // The slime has been rising since the page opened. Once everybody is awake it covers the screen, then drains into the lake
 (async () => {
   const load = $('load'), goo = $('rise'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stop = { fill: 'forwards' };
