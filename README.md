@@ -16,4 +16,4 @@ WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mo
 
 ## How it works
 
-The game is `index.html`: Three.js for graphics, Rapier for physics, and sound made in code. The monsters in `models/` are made in Blender by the scripts in `blender/`. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
+The game is `index.html`: Three.js for graphics, Rapier for physics, and sound made in code. The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.

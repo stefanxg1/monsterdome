@@ -24,12 +24,28 @@ def dots(solid, places, t=.014): # round spots anywhere on the surface: a direct
     return lambda p: ss(np.abs(solid(p)) - t, -np.min([ball(p, c, r) for c, r in C], 0), .012)
 def line(solid, pts, r=.02): return lambda p, q=[(x, front(solid, x, z) + .004, z) for x, z in pts]: tube(p, q, r) # drawn on the face
 arc = lambda x, z, w=.11, h=.08: [(x - w, z - h * .5), (x - w * .72, z + h * .22), (x, z + h * .6), (x + w * .72, z + h * .22), (x + w, z - h * .5)] # a happy closed eye
-def horn(pts, r, ridges=0): # a curved horn, with rings
+class Horn: # a curved horn with grooves round it
+    def __init__(o, pts, r, rings=(), tip=.018, deep=.17): o.c = np.array(spline(pts, 18)); o.n = len(o.c) - 1; o.r, o.rings, o.tip, o.deep = r, rings, tip, deep
+    def size(o, t): return (o.r * (1 - t) ** .72 + o.tip) * (1 - sum(o.deep * np.exp(-((t - q) / .02) ** 2) for q in o.rings))
+    def both(o, p):
+        d = np.full(p.shape[:-1], 9.); T = np.zeros(d.shape)
+        for i in range(o.n):
+            a, b = o.c[i], o.c[i + 1]; ab = b - a; h = np.clip(((p - a) @ ab) / (ab @ ab), 0, 1); t = (i + h) / o.n; e = ln(p - a - h[..., None] * ab) - o.size(t); k = e < d; d = np.where(k, e, d); T = np.where(k, t, T)
+        return d, T
+    def __call__(o, p): return o.both(p)[0]
+    def along(o, p): return o.both(p)[1]
+def horn_part(name, pts, r, lo, hi, base, tip, groove, rings=(.16, .34, .5, .64), group='body', vox=.03, mat=None, **k):
+    H = Horn(pts, r, rings, **k); build(name, H, lo, hi, vox, lambda p, n: mix(flat(base)(p, n), rgb(tip), step(.45, 1, H.along(p))), mat or SKIN, group, paint=[(lambda p: np.min([np.abs(H.along(p) - q) - .013 for q in rings], 0) * r * 4, groove)] if rings else ())
+def shag(solid, rows, down, T=.055, amp=.12, q=1.7, drop=.05, span=.6, about=2, amount=None, seed=3, wild=.25): # layers of soft pointed tufts: rows are (where the tufts start to end, how many)
+    rng = np.random.default_rng(seed); R = [(e, c, rng.uniform(1 - wild, 1 + wild, c), rng.uniform(.75, 1.15, c), rng.uniform(-.12, .12, c), rng.uniform(0, 1)) for e, c in rows]
     def f(p):
-        c = spline(pts, 8); n = len(c) - 1; d = 9
-        for i in range(n): a, b = i / n, (i + 1) / n; g = lambda t: r * (1 - t) ** .75 + .018 + (ridges and .007 * math.cos(t * 2 * math.pi * ridges)); d = np.minimum(d, cone(p, c[i], c[i + 1], g(a), g(b)))
-        return d
+        s = down(p); a = np.arctan2(p[..., 0], p[..., 1]) / (2 * math.pi); h = np.zeros(p.shape[:-1])
+        for i, (e, c, A, B, sk, jit) in enumerate(R):
+            t = a * c + .5 * (i % 2) + jit; k = np.floor(t); u = 2 * (t - k) - 1; j = k.astype(int) % c; v = np.clip(u + sk[j] * (1 - u * u), -1, 1); w = 1 - np.abs(v) ** q
+            edge = e + amp * A[j] * w; r = np.clip((s - edge + span) / span, 0, 1); body = T * B[j] * r ** 1.3 * (.62 + .38 * (1 - v * v) + .1 * np.cos(v * 6)); o = body * np.sqrt(np.clip(1 - np.clip((s - edge + drop) / (2 * drop), 0, 1) ** 2.4, 0, 1)); h = np.where(o > h, o, h) if i == 0 else -su(-h, -o, .012)
+        return (solid(p) - h * (1 if amount is None else amount(p))) * .7
     return f
+polar = lambda zc=0: (lambda p: np.arctan2(np.hypot(p[..., 0], p[..., 1]), p[..., 2] - zc)) # 0 at the top of the head, pi underneath
 class Mouth: # an open mouth that a shape key can close; teeth and tongue move with it
     def __init__(m, solid, z, w, h, curve=1., x=0, tuck=.3):
         m.x, m.z, m.w, m.h, m.curve, m.solid = x, z, w, h, curve, solid; m.y = front(solid, x, z); m.tuck = tuck
@@ -39,16 +55,25 @@ class Mouth: # an open mouth that a shape key can close; teeth and tongue move w
         x = np.clip(p[:, 0], m.x - m.w * 1.05, m.x + m.w * 1.05); z = m.mid(x); far = np.sqrt(((p[:, 0] - m.x) / (m.w * 1.03)) ** 2 + ((p[:, 2] - z) / (m.h * 1.2)) ** 2)
         k = (1 - step(.95, 1.8, far)) * step(m.y - .42, m.y - .2, p[:, 1]); q = p.copy(); q[:, 2] = z + (p[:, 2] - z) * (1 - .86 * k); return q
     def carve(m, d, p, k=.03): return ss(d, m.cut(p), k)
-    def paint(m, p, c, dark='#4a0f35'): return mix(c, rgb(dark), step(.0, .022, -m.solid(p)) * (1 - step(.004, .025, np.abs(m.cut(p)))) * (p[:, 1] > m.y - m.tuck - .1))
+    def inside(m, lip=.012): return lambda p: np.maximum(m.solid(p) + lip, m.cut(p) - .05) # everything past the lips
+    def dark(m, near='#6b1540', far='#2c0a22'): return lambda p, n: mix(flat(near)(p, n), rgb(far), step(.02, .2, m.y - p[:, 1] - .04))
+    def paint(m, lip=.012, **k): return (m.inside(lip), m.dark(**k))
     def fit(m, ups=(), downs=(), tongue=True, out=False, bone='#fff6e2', red='#ff6f8f'):
         edge = lambda x: m.h * math.sqrt(max(.05, 1 - ((x - m.x) / m.w) ** 2)); T = []
         for s, group in ((1, ups), (-1, downs)):
             for x, L, r in group: x += m.x; T.append(((x, front(m.solid, x, m.mid(x)) - .05, m.mid(x) + s * (edge(x) + .02)), -s * (L + .02), r))
-        if T: build('teeth', lambda p: np.min([cone(p, a, (a[0], a[1] + .012, a[2] + L), r, r * .35) for a, L, r in T], 0), (m.x - m.w - .1, m.y - .35, m.z - .3), (m.x + m.w + .1, m.y + .2, m.z + .35), .018, flat(bone), ('teeth', .25), shut=m.shut)
-        if tongue: build('tongue', lambda p: ell(p, (m.x, m.y - .13, m.z - m.h * .72), (m.w * .62, .16, m.h * .48)), (m.x - m.w, m.y - .4, m.z - m.h * 2), (m.x + m.w, m.y + .15, m.z + m.h), .024, flat(red), ('teeth', .25), shut=m.shut)
-        if out: # sticking out
-            x = m.x + out; z = m.z - m.h * .5; pts = [(x, m.y - .16, z), (x, m.y + .02, z + .01), (x, m.y + .085, z - .07), (x, m.y + .07, z - .16)]
-            build('lick', lambda p: ss(tube(p, pts, .072, .066), cone(p, (x, m.y + .06, z + .09), (x, m.y + .17, z - .16), .012, .012), .03), (x - .15, m.y - .3, z - .3), (x + .15, m.y + .25, z + .15), .022, flat(red), ('teeth', .25))
+        if T: build('teeth', lambda p: np.min([cone(p, a, (a[0], a[1] + .012, a[2] + L), r, r * .38) for a, L, r in T], 0), (m.x - m.w - .1, m.y - .35, m.z - .3), (m.x + m.w + .1, m.y + .2, m.z + .35), .02, flat(bone), ('teeth', .25), shut=m.shut)
+        if tongue: build('tongue', lambda p: ell(p, (m.x, m.y - .12, m.z - m.h * .72), (m.w * .66, .16, m.h * .5)) + .007 * np.exp(-((p[..., 0] - m.x) / .013) ** 2), (m.x - m.w, m.y - .4, m.z - m.h * 2), (m.x + m.w, m.y + .15, m.z + m.h), .022, flat(red), ('teeth', .25), shut=m.shut)
+        if out is not False: # sticking out, with a groove down the middle
+            x = m.x + out; z = m.z - m.h * .55; pts = [(x * .55, m.y - .2, z + .02), (x * .55, m.y - .02, z + .02), (x * .55, m.y + .06, z - .035), (x * .55, m.y + .075, z - .1), (x * .55, m.y + .07, z - .16)]
+            build('lick', lambda p: tube(p * V(.55, 1, 1), pts, .046, .052) + .012 * np.exp(-((p[..., 0] - x) / .014) ** 2) * (p[..., 2] > z - .19), (x - .18, m.y - .32, z - .3), (x + .18, m.y + .25, z + .16), .02, flat(red), ('teeth', .25))
+def pillow(solid, x, z, shape, up=.012, puff=.55, cap=.07, k=.012): # a puffy flat-backed shape stuck on the front
+    return lambda p: np.where(p[..., 1] > 0, -su(-shape(p[..., 0] - x, p[..., 2] - z), -(solid(p) - up - puff * np.clip(-shape(p[..., 0] - x, p[..., 2] - z), 0, cap)), k) * .7, .3)
+def spots(solid, places): # for paint: round spots, by direction from the middle and size
+    C = [(toward(solid, (0, 0, 0), d), r) for d, r in places]; return lambda p: np.min([ball(p, c, r) for c, r in C], 0)
+def dabs(places, zc=0): # round spots seen from the middle, so they stay round over fur
+    D = [(unit(d), r) for d, r in places]; return lambda p: np.min([ln((lambda q: q / np.maximum(ln(q), 1e-6)[..., None])(p - V(0, 0, zc)) - d) * .6 - r for d, r in D], 0)
+def on(solid, x, z, dy=0): return V(x, front(solid, x, z) + dy, z)
 def fur(solid, rows, L=.13, r=.085, gap=.19, out=.05, tip=.022, skip=lambda x, y, z: False, k=.025, seed=3): # rings of tufts that hang down and overlap
     rng = np.random.default_rng(seed); T = []
     for i, z in enumerate(rows):
@@ -62,33 +87,27 @@ def fur(solid, rows, L=.13, r=.085, gap=.19, out=.05, tip=.022, skip=lambda x, y
         for a, b in T: d = su(d, cone(p, a, b, r, tip), k)
         return d
     return f
-def limbs(arm_c, hand_c, leg_c, foot_c, thick=.1, toes=False, cuff=None, fuzzy=False):
-    A, H, G, F = map(rgb, (arm_c, hand_c, leg_c, foot_c))
+SOLE = -.465
+def flatfoot(d, p, z=SOLE, k=.03): return -su(-d, p[..., 2] - z, k) # a flat sole
+def arms(arm_c, hand_c=None, thick=.1, cuff=None, sleeve=None, wrist=-.27, rough=.42, extra=None):
     for s, nm in ((1, 'R'), (-1, 'L')):
-        arm('arm' + nm, s, lambda p, n: mix(np.broadcast_to(A, p.shape), H, step(-.255, -.285, p[:, 2])), thick)
-        if fuzzy: # a sleeve of fur over the wrist
-            base = lambda p: cone(p, (0, 0, .02), (0, 0, -.26), thick * 1.12, thick * .98)
-            def sleeve(p):
-                d = base(p)
-                for i, z in enumerate((-.02, -.14, -.25)):
-                    for j in range(7): a = (j + i / 2) * 2 * math.pi / 7; u = V(math.sin(a), math.cos(a), 0) * thick; d = su(d, cone(p, u * .6 + V(0, 0, z + .04), u * 1.35 + V(0, 0, z - .09), .055, .018), .02)
-                return d
-            build('sleeve' + nm, sleeve, (-.3, -.3, -.45), (.3, .3, .22), .032, flat(A), SKIN, 'arm' + nm)
-        if cuff: build('cuff' + nm, lambda p: ring(p, (0, 0, -.27), thick * .84, .032), (-.2, -.2, -.33), (.2, .2, -.21), .022, flat(cuff), TOY, 'arm' + nm)
-        def leg(p):
-            d = su(cone(p, (0, 0, .12), (0, 0, -.27), .2, .15), ell(p, (0, .05, -.345), (.17, .215, .115)), .06)
-            if toes: d = smin([d] + [ball(p, (x, .22 - abs(x) * .3, -.375), .065) for x in (-.1, 0, .1)], .02)
-            return d
-        build('leg' + nm, leg, (-.3, -.3, -.55), (.3, .42, .4), .034, lambda p, n: mix(np.broadcast_to(G, p.shape), F, step(-.2, -.25, p[:, 2])), SKIN, 'leg' + nm)
+        arm('arm' + nm, s, flat(arm_c), thick, rough=rough, paint=[(lambda p: p[:, 2] - wrist, hand_c)] if hand_c and hand_c != arm_c else ())
+        if sleeve: # layered fur down to the wrist
+            base = lambda p: cone(p, (0, 0, .02), (0, 0, -.21), thick * 1.12, thick * .98); build('sleeve' + nm, shag(base, [(-.02, 5), (.07, 5), (.16, 6)], lambda p: -p[..., 2], T=.045, amp=.075, span=.13, drop=.024, seed=5 + s, amount=lambda p: step(.12, .0, p[..., 2])), (-.3, -.3, -.42), (.3, .3, .22), .026, flat(sleeve), SKIN, 'arm' + nm)
+        if cuff: build('cuff' + nm, lambda p: ring(p, (0, 0, -.265), thick * .82, .034), (-.2, -.2, -.33), (.2, .2, -.2), .022, flat(cuff), TOY, 'arm' + nm)
+        if extra: extra(s, 'arm' + nm)
+def legs(make):
+    for s, nm in ((1, 'R'), (-1, 'L')): make(s, 'leg' + nm)
+LB = ((-.36, -.36, -.52), (.36, .46, .4)) # room for a leg
 def top(i): return f'top{i}'
 def tops_at(at, d, length, k): return dict(at=at, dir=d, len=length, k=k)
 def eye(solid, x, z, r, open=.9, out=.55, tilt=0, dot=False, y=None): return dict(p=[x, (front(solid, x, z) if y is None else y) - r * (1 - out), z], r=r, open=open, tilt=tilt, dot=dot)
-def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54), calm=False, wide=0, idle='jiggle', colours=('#888888', '#cccccc'), warm='#5a2a6a', shift=0):
-    shade(warm=warm); keys(); tris = sum(len(q['q']) for q in PARTS) * 2; groups = list(dict.fromkeys(q['group'] for q in PARTS)); O = {g: join(g, g) for g in groups}; gl = lambda v: [round(float(v[0]), 3), round(float(v[2]), 3), round(-float(v[1]), 3)]
-    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O.values()]
-    bpy.ops.export_scene.gltf(filepath=f'{HERE}/out/{name}.glb', export_format='GLB', use_selection=True, export_yup=True, export_morph=True, export_morph_normal=True, export_vertex_color='MATERIAL', export_animations=False)
-    json.dump(dict(eyes=[dict(at=gl(e['p']), r=e['r'], open=e['open'], tilt=e['tilt'], dot=e['dot']) for e in eyes], lid=lid, arm=list(armat), leg=list(legat), calm=calm, wide=wide, tops=[dict(at=gl(t['at']), dir=gl(t['dir']), len=t['len'], k=t['k']) for t in tops]), open(f'{HERE}/out/{name}.json', 'w'))
-    for s, n in ((1, 'R'), (-1, 'L')): O['arm' + n].location = (s * armat[0], .02, armat[1]); O['arm' + n].rotation_euler = (math.radians(10), math.radians(-s * 46), 0); O['leg' + n].location = (s * legat[0], 0, legat[1])
+def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54), hover=0, calm=False, wide=0, idle='jiggle', colours=('#888888', '#cccccc'), warm='#5a2a6a', shift=0):
+    shade(warm=warm, eyes=eyes); dump(f'{HERE}/out/{name}'); keys(); tris = sum(len(q['q']) for q in PARTS); groups = list(dict.fromkeys(q['group'] for q in PARTS)); O = {g: join(g, g) for g in groups}; gl = lambda v: [round(float(v[0]), 3), round(float(v[2]), 3), round(-float(v[1]), 3)]
+    json.dump(dict(eyes=[dict(at=gl(e['p']), r=e['r'], open=e['open'], tilt=e['tilt'], dot=e['dot']) for e in eyes], lid=lid, arm=list(armat), leg=list(legat), calm=calm, wide=wide, hover=hover, tops=[dict(at=gl(t['at']), dir=gl(t['dir']), len=t['len'], k=t['k']) for t in tops]), open(f'{HERE}/out/{name}.json', 'w'))
+    for s, n in ((1, 'R'), (-1, 'L')):
+        O['arm' + n].location = (s * armat[0], .02, armat[1]); O['arm' + n].rotation_euler = (math.radians(10), math.radians(-s * 46), 0)
+        if 'leg' + n in O: O['leg' + n].location = (s * legat[0], 0, legat[1])
     for i, t in enumerate(tops): o = O[f'top{i}']; o.location = t['at']; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(t['dir']).normalized())
     def lidded(e):
         x, y, z = e['p']; r = e['r']
@@ -101,6 +120,6 @@ def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54),
         if e['dot']:
             x, y, z = e['p']; r = e['r']
             for c, k, col in (((x, y, z), (.82, .5, 1), '#23102b'), ((x + r * .28, y + r * .42, z + r * .36), (.24, .16, .26), '#ffffff')): bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=c); o = bpy.context.object; o.scale = [r * q for q in k]; bpy.ops.object.shade_smooth(); m = bpy.data.materials.new('d'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*rgb(col), 1); o.data.materials.append(m)
-    stage(f'{HERE}/out/{name}_', [((1.9, 5.1, 1.0), (0, 0, -.02)), ((-2.6, -4.7, 1.6), (0, 0, 0))], ey, 420)
-    cam = sc.camera; cam.data.lens = 96; sc.render.resolution_x = sc.render.resolution_y = 160; cam.location = (1.3, 4.6, .75); cam.rotation_euler = (Vector((0, 0, .16)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{HERE}/out/{name}_icon.webp'; bpy.ops.render.render(write_still=True)
+    stage(f'{HERE}/out/{name}_', [((1.7, 5.2, .9), (0, 0, -.03)), ((-2.6, -4.7, 1.6), (0, 0, 0))], ey, 600)
+    cam = sc.camera; cam.data.lens = 96; sc.render.resolution_x = sc.render.resolution_y = 256; cam.location = (1.3, 4.6, .75); cam.rotation_euler = (Vector((0, 0, .16)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{HERE}/out/{name}_icon.webp'; bpy.ops.render.render(write_still=True)
     print('PROBE', name, tris, 'triangles', {q: 0 for q in groups}.keys())

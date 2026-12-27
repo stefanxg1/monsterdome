@@ -595,7 +595,7 @@ const PROFILE = [[0, -.66], [.34, -.645], [.53, -.5], [.6, -.26], [.575, .02], [
 const bodyGeo = new THREE.LatheGeometry(new THREE.SplineCurve(PROFILE.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(44).map(p => p.setX(Math.max(0, p.x))), 44);
 const widthAt = y => { for (let i = 1; i < PROFILE.length; i++) { const [r0, y0] = PROFILE[i - 1], [r1, y1] = PROFILE[i]; if (y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0; };
 const front = (x, y) => -Math.sqrt(Math.max(.001, widthAt(y) ** 2 - x * x));
-const ballGeo = new THREE.SphereGeometry(1, 24, 18), lidGeo = new THREE.SphereGeometry(1.07, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+const ballGeo = new THREE.SphereGeometry(1, 24, 18), eyeGeo = new THREE.SphereGeometry(1, 40, 30), lidGeo = new THREE.LatheGeometry([...Array.from({ length: 15 }, (_, i) => [Math.sin(i / 14 * Math.PI / 2) * 1.085, Math.cos(i / 14 * Math.PI / 2) * 1.085]), [1.083, -.022], [1.07, -.045], [1.045, -.058], [1.015, -.055], [.99, -.04]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), 40);
 const smile = new THREE.Shape(); smile.absarc(0, 0, 1, Math.PI, Math.PI * 2);
 const mouthGeo = new THREE.ExtrudeGeometry(smile, { depth: .16, bevelEnabled: false, curveSegments: 20 });
 for (const g of [bodyGeo, ballGeo, lidGeo, mouthGeo]) g.userData.keep = true;
@@ -1152,33 +1152,41 @@ const SKINS = [
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
   const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); g.rotation.z = -tilt; to.add(g);
   if (dot) { // a small shiny black one
-    g.add(look); mesh(ballGeo, pupilMat, look).scale.set(.82, 1, .5); mesh(ballGeo, shine, look, .28, .36, -.42).scale.set(.24, .26, .16);
+    g.add(look); mesh(eyeGeo, pupilMat, look).scale.set(.82, 1, .5); mesh(eyeGeo, shine, look, .2, .34, -.445).scale.set(.23, .26, .09);
     g.traverse(m => { m.castShadow = false; }); B.eyes.push({ g, look, lid: new THREE.Object3D(), r, open, dot }); return;
   }
-  mesh(ballGeo, eyeWhite, g); g.add(look);
-  const pupil = mesh(ballGeo, pupilMat, look, 0, 0, -.72); pupil.scale.set(.52, .6, .36); mesh(ballGeo, shine, look, .2, .24, -1.03).scale.set(.17, .2, .08);
+  mesh(eyeGeo, eyeWhite, g); g.add(look);
+  const pupil = mesh(eyeGeo, pupilMat, look, 0, 0, -.72); pupil.scale.set(.52, .6, .36); mesh(eyeGeo, shine, look, .2, .24, -1.03).scale.set(.17, .2, .08);
   const lid = mesh(lidGeo, B.bodyMesh.userData.lid, g); g.traverse(m => { m.castShadow = false; });
   B.eyes.push({ g, look, lid, r, open });
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {};
+const MODELS = {}, ART = 'f3318bdc'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const studio = (() => { // soft lights that only show up as reflections on the monsters
+  const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
+  box('#fff6e4', 7, 5, 4, 5, 9, 4); box('#e8f2ff', 4, 3, 7, -9, 4, -3); box('#ffe3f2', 3, 6, 2, 2, 3, -10);
+  const g = new THREE.PMREMGenerator(renderer), map = g.fromScene(s, .03).texture; g.dispose(); return map;
+})();
+for (const m of [eyeWhite, pupilMat]) { m.envMap = studio; m.envMapIntensity = .45; }
 async function loadModels() {
   try {
-    const [{ GLTFLoader }, { MeshoptDecoder }, specs] = await Promise.all([import('gltf'), import('meshopt'), fetch('models/monsters.json').then(a => a.json())]), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const [{ GLTFLoader }, { MeshoptDecoder }, specs] = await Promise.all([import('gltf'), import('meshopt'), fetch('models/monsters.json?v=' + ART).then(a => a.json())]), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const grab = f => loader.loadAsync(f + '?v=' + ART), dress = m => {
+      if (!m.isMesh) return; const t = keep(m.material), n = t.name; keep(m.geometry); t.side = THREE.FrontSide; t.envMap = studio; t.envMapIntensity = n === 'glass' || n === 'dome' ? 1 : .42;
+      if (n === 'glow') { t.emissive.set('#5cf0ff'); t.emissiveIntensity = .8; } if (n === 'halo') { t.emissive.set('#ffb800'); t.emissiveIntensity = .35; } if (t.transparent) t.depthWrite = false;
+    };
     const load = async i => {
-      const s = SKINS[i], { scene: found } = await loader.loadAsync(`models/${s.file}.glb`), parts = { spec: specs[s.file] };
-      for (const o of [...found.children]) parts[o.name] = o;
-      found.traverse(m => {
-        if (!m.isMesh) return; const t = keep(m.material); keep(m.geometry); t.side = THREE.FrontSide;
-        if (t.name === 'glow') { t.emissive.set('#5cf0ff'); t.emissiveIntensity = .8; } if (t.name === 'halo') { t.emissive.set('#ffb800'); t.emissiveIntensity = .35; } if (t.transparent) t.depthWrite = false;
-      });
+      const s = SKINS[i], parts = { spec: specs[s.file], lite: {} };
+      await Promise.all([['', parts], ['lite/', parts.lite]].map(async ([dir, to]) => { const { scene: found } = await grab(`models/${dir}${s.file}.glb`); for (const o of [...found.children]) to[o.name] = o; found.traverse(dress); }));
       MODELS[i] = parts; for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
     };
     await load(me.skin); await Promise.all(SKINS.map((s, i) => MODELS[i] || load(i).catch(e => console.warn('Using the simple ' + s.name, e))));
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
-function putPart(from, to, hue) { // a rival in another colour gets its skin recoloured, not its costume
+function putPart(B, parts, name, to, hue) { const jaws = []; for (const [set, list] of [[parts, B.fine], [parts.lite, B.lite]]) if (set[name]) { const g = new THREE.Group(); to.add(g); list.push(g); g.visible = (list === B.fine) === B.near; jaws.push(...putPiece(set[name], g, hue)); } return jaws; }
+function putPiece(from, to, hue) { // a rival in another colour gets its skin recoloured, not its costume
   const jaws = [];
   from.traverse(m => {
     if (!m.isMesh) return;
@@ -1189,12 +1197,12 @@ function putPart(from, to, hue) { // a rival in another colour gets its skin rec
   return jaws;
 }
 function setModel(B, s, parts, hue) {
-  const { eyes, lid, arm, leg, tops, calm, wide } = parts.spec; B.shape.scale.set(1, 1, 1); B.calm = calm; B.wide = wide;
+  const { eyes, lid, arm, leg, tops, calm, wide, hover } = parts.spec; B.shape.scale.set(1, 1, 1); B.calm = calm; B.wide = wide; B.hover = hover;
   B.bodyMesh.userData.lid.color.set(tint(lid)); for (const { at: [x, y, z], r, open, tilt, dot } of eyes) makeEye(B, B.face, x, y, z, r, open, tilt, dot);
-  B.mouth = { jaws: putPart(parts.body, B.extras, hue) };
-  for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(parts[l.pose + (l.side < 0 ? 'L' : 'R')], l.own, hue); if (l.pose === 'arm') l.hand = jaws; }
+  B.mouth = { jaws: putPart(B, parts, 'body', B.extras, hue) };
+  for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(B, parts, l.pose + (l.side < 0 ? 'L' : 'R'), l.own, hue); if (l.pose === 'arm') l.hand = jaws; }
   tops.forEach((t, i) => { // horns that bob, wings, tails, antennae: each on its own spring
-    const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(parts['top' + i], g, hue);
+    const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(B, parts, 'top' + i, g, hue);
     B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
   });
 }
@@ -1209,7 +1217,7 @@ function setSkin(B, i, hue = 0) {
     if (l.own) { drop(l.own); l.own = null; } l.hand = null;
     l.root.copy(l.home); for (const m of l.g.children) m.visible = !parts && m !== l.finger;
   }
-  B.shape.scale.set(s.shape[0], s.shape[1], s.shape[0]); B.calm = false; B.wide = 0;
+  B.shape.scale.set(s.shape[0], s.shape[1], s.shape[0]); B.calm = false; B.wide = B.hover = 0; B.fine = []; B.lite = [];
   B.eyes = []; B.bodyMesh.userData.lid = soft(new THREE.Color(tint(s.a)).multiplyScalar(.82).getStyle());
   if (parts) return setModel(B, s, parts, hue);
   if (s.eyes) { const [x, y, r, open] = s.eyes; for (const k of x ? [-1, 1] : [0]) makeEye(B, B.face, k * x, y, front(x, y) + r * .25, r, open); }
@@ -1235,7 +1243,7 @@ function setSkin(B, i, hue = 0) {
 
 /* ───────── Menu ───────── */
 let paused = true;
-const faceIcon = i => `url(images/monsters/${SKINS[i].file}.webp) center/contain no-repeat`;
+const faceIcon = i => `url(images/monsters/${SKINS[i].file}.webp?v=${ART}) center/contain no-repeat`;
 const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3) : !ended();
 function drawMenu() {
   const live = !party && inPlay(); $('home').hidden = !!party; $('joining').hidden = true; $('lobby').hidden = $('moods').hidden = !party; $('moods').hidden ||= !!party?.k; $('practice').hidden = true; $('pick').hidden = !!party?.k;
@@ -1662,7 +1670,7 @@ function animateBean(B, dt) {
   const { P, bean, torso, limbs } = B;
   const v = paused ? new V3() : vel(B), sp = paused ? 0 : Math.hypot(v.x - P.groundV.x * +P.ground, v.z - P.groundV.z * +P.ground), run = P.ground ? Math.min(1, sp / T.speed) : 0, limp = P.state === 'knock';
   const stride = P.phase / Math.PI | 0; P.phase += dt * (5 + sp * 1.5) * (run > .05 ? 1 : 0);
-  if (B === me && run > .3 && P.state === 'run' && (P.phase / Math.PI | 0) !== stride) sfx('step', B, .35 + run * .3);
+  if (B === me && !B.hover && run > .3 && P.state === 'run' && (P.phase / Math.PI | 0) !== stride) sfx('step', B, .35 + run * .3);
   for (let n = Math.ceil(dt * 60), h = dt / n, i = 0; i < n; i++) { P.squashV += ((1 - P.squash) * 320 - P.squashV * 13) * h; P.squash = clamp(P.squash + P.squashV * h, .6, 1.4); } // small steps, or slow computers get a jittery monster
   // Standing still: breathe and shift about, and every few seconds do your own little move
   const still = P.ground && P.state === 'run' && run < .06 && (!P.done || roams(B) && P.cheer > 2.2 && (B === me || B.peer)) && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
@@ -1673,7 +1681,8 @@ function animateBean(B, dt) {
   if (ha) { P.idleT = 0; o.x += .3 * ha; o.z += Math.sin(lt * 5.5) * .13 * ha; o.s += (giggle - .5) * .15 * ha; o.up += giggle * .1 * ha * +P.ground; }
   const S = P.squash * o.s; torso.quaternion.copy(idleQ.setFromEuler(idleE.set(o.x, o.y, o.z)));
   const sq = 1 / Math.sqrt(S); torso.scale.set(sq, S, sq);
-  const bob = Math.abs(Math.sin(P.phase)) * .07 * run + o.up; torso.position.y = -.5 + bob;
+  P.float = (P.float || 0) + ((B.hover && !limp && P.state !== 'dive' ? 1 : 0) - (P.float || 0)) * (1 - Math.exp(-6 * dt));
+  const bob = (B.hover ? (Math.sin(lt * 2.4 + B.slot[0]) * .055 - B.hover * .5) * P.float : Math.abs(Math.sin(P.phase)) * .07 * run) + o.up; torso.position.y = -.5 + bob;
   const dozing = e > .5, { eyes, mouth } = B, t = (paused ? lt : simTime) + B.slot[0] * 3, blink = t % 3.4 < .12;
   // Eyes follow where we want to go; dizzy when knocked. Mouths open with excitement and flip when hurt.
   const w = B.in.wish, turn = paused || w.lengthSq() < .02 ? Math.sin(t * .7) * .25 : clamp(Math.sin(Math.atan2(-w.x, -w.z) - P.yaw) * 1.2, -.6, .6);
@@ -1690,7 +1699,7 @@ function animateBean(B, dt) {
     const root = a1.copy(l.root); if (l.pose === 'leg') root.y += o.up; else { root.y = (root.y + .5) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
     root.applyQuaternion(bean.quaternion).add(bean.position);
     const sw = Math.sin(P.phase + (l.side > 0 ? Math.PI : 0)), d = a2;
-    if (l.pose === 'top') d.copy(l.dir).applyQuaternion(idleQ);
+    if (l.pose === 'top') { d.copy(l.dir); if (B.hover && !limp) { const beat = lt * (5 + (P.ground ? run * 7 : 9)) + B.slot[0], w = P.ground ? .16 + run * .25 : .5; if (Math.abs(d.x) > .7) d.y += Math.sin(beat) * w; else if (d.z > .8) d.x += Math.sin(beat * .8) * w * 1.5; } d.applyQuaternion(idleQ); }
     else if (l.pose === 'leg') P.state === 'dive' ? d.set(l.side * .15, -1, .1) : P.ground ? d.set(0, -1, sw * 1.1 * run) : d.set(l.side * .25, -1, -.5 * l.side);
     else if (P.hang) d.set(l.side * (.15 + B.wide * .6), 1, -.55);
     else if (B.in.grab && !paused && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
@@ -1737,6 +1746,9 @@ function render(dt, alpha) {
     B.face.visible = B === me || B.bean.position.distanceTo(eye) < 45;
     if (B.root.visible) animateBean(B, dt);
   }
+  // Full detail for the closest few, the light version for the rest
+  const seenBy = beans.filter(B => B.root.visible && B.fine).map(B => [B, B === me && paused && !lob ? 0 : B.bean.position.distanceTo(camera.position) - (B.near ? 1 : 0)]).sort((a, b) => a[1] - b[1]);
+  seenBy.forEach(([B, far], i) => { const near = i < (lob ? 10 : 4) && far < 14; if (near !== B.near) { B.near = near; for (const g of B.fine) g.visible = near; for (const g of B.lite) g.visible = !near; } });
   marker.visible = !paused && !(party?.k && seen === me) && (P.out || seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
   shaderTime.value += dt; star.rotation.y += dt * 1.6;
   for (let i = 0; i < N; i++) {

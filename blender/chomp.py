@@ -1,7 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from monster import *
-import time; t0 = time.time()
-for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 SKIN, TOY, GLASS = ('skin', .42), ('toy', .4), ('glass', .05, 0, .55)
 blue, deep, pale, orange, bone, dark, red = map(rgb, ['#3d86f0', '#1f55c4', '#d5ecff', '#ffa52e', '#fff6e2', '#4a0f35', '#ff6f8f'])
 yellow, beak, white, pink, teal, sky = map(rgb, ['#ffd21f', '#ff8a1f', '#ffffff', '#ff3d8b', '#17c3b2', '#bff2ff'])
@@ -18,21 +16,17 @@ def ringd(p, r=.17): x, y = p[..., 0], p[..., 1] - C[1]; a = np.arctan2(x, y); r
 def body(p): return ss(ss(solid(p), mouth(p), .035), ringd(p, .2)[1], .03)
 def shut(p): # squeeze the mouth nearly closed; lips, teeth and tongue go together
     x = np.clip(p[:, 0], -.4, .4); z = mz(x); far = np.sqrt((p[:, 0] / .43) ** 2 + ((p[:, 2] - z) / .15) ** 2); w = (1 - step(.9, 1.75, far)) * step(.12, .42, p[:, 1]); q = p.copy(); q[:, 2] = z + (p[:, 2] - z) * (1 - .84 * w); return q
-SPOTS = [(-.48, -.22, .3, .1), (.46, -.27, .2, .08), (-.36, -.44, -.02, .075), (.33, -.33, .5, .07), (-.55, .02, .08, .06), (.56, -.12, -.02, .06)]
+SPOTS = spots(solid, [((-.62, -.4, .35), .095), ((.6, -.45, .28), .075), ((-.3, -.85, .1), .085), ((.4, -.8, .5), .07), ((-.8, .1, .15), .055), ((.8, -.05, .05), .06), ((-.1, -.7, .75), .05), ((-.62, .25, .62), .04), ((.68, .2, .55), .035)])
+bel = lambda p: np.maximum((np.sqrt((p[:, 0] / .42) ** 2 + ((p[:, 2] + .5) / .3) ** 2) - 1) * .3, .05 - p[:, 1])
 def skin(p, n):
-    c = mix(np.broadcast_to(blue, p.shape), deep, step(.25, -1.1, n[:, 1] * .8 + n[:, 2] * -.2) * .55); c = mix(c, blue * 1.25, step(.2, .8, p[:, 2]) * .35)
-    belly = 1 - step(.8, 1.1, np.sqrt((p[:, 0] / .4) ** 2 + ((p[:, 2] + .42) / .36) ** 2)); c = mix(c, pale, belly * step(0, .2, p[:, 1]) * step(-.4, -.46, p[:, 2])); c = mix(c, deep * .55, 1 - step(.0, .05, ringd(p, .2)[1]))
-    for (x, y, z, r) in SPOTS: c = mix(c, deep, (1 - step(r * .8, r * 1.15, ln(p - V(x, y, z)))) * .8)
-    return mix(c, dark, step(.0, .03, -solid(p)) * (1 - step(.005, .03, np.abs(mouth(p)))))
-build('body', body, (-.8, -.75, -.8), (.8, .9, .9), .038, skin, SKIN, shut=shut)
-def teeth(p):
-    d = 9
-    for x in (-.31, -.19, -.064, .064, .19, .31):
-        y = toward(solid, (x, .2, mz(x) + .05), (0, 1, 0))[1] - .085; top = mz(x) + .125 * math.sqrt(1 - (x / .42) ** 2) + .03; d = np.minimum(d, cone(p, (x, y, top), (x, y + .015, top - .1), .046, .016))
-    for x in (-.25, -.127, .127, .25):
-        y = toward(solid, (x, .2, mz(x) - .05), (0, 1, 0))[1] - .09; low = mz(x) - .125 * math.sqrt(1 - (x / .42) ** 2) - .03; d = np.minimum(d, cone(p, (x, y, low), (x, y + .012, low + .085), .04, .015))
-    return d
-flat = lambda c: lambda p, n: np.broadcast_to(c, p.shape).copy()
+    c = mix(np.broadcast_to(blue, p.shape), deep, step(.25, -1.1, n[:, 1] * .8 + n[:, 2] * -.2) * .5); c = mix(c, rgb('#5da2ff'), step(.2, .8, p[:, 2]) * .4); return mix(c, deep, step(-.2, -.7, p[:, 2]) * .4)
+inmouth = lambda p: np.maximum(solid(p) + .014, mouth(p) - .05)
+build('body', body, (-.8, -.75, -.8), (.8, .9, .9), .032, skin, SKIN, shut=shut, paint=[(SPOTS, '#2459cf'), (bel, lambda p, n: mix(flat('#d5ecff')(p, n), rgb('#8fc0f5'), step(-.45, -.7, p[:, 2]))), (lambda p: ringd(p, .2)[1] - .004, '#17429c'), (inmouth, lambda p, n: mix(flat('#6b1540')(p, n), rgb('#2c0a22'), step(.62, .4, p[:, 1])))])
+TT = []
+for x in (-.31, -.19, -.064, .064, .19, .31): z = mz(x) + .125 * math.sqrt(1 - (x / .42) ** 2) + .035; y0, y1 = (toward(solid, (x, .1, q), (0, 1, 0))[1] for q in (z, mz(x) + .05)); TT.append(((x, min(y0, y1) - .1, z - .01), (x, min(y0, y1) - .06, z - .115), .044, .017))
+for x in (-.25, -.127, .127, .25): z = mz(x) - .125 * math.sqrt(1 - (x / .42) ** 2) - .035; y0, y1 = (toward(solid, (x, .1, q), (0, 1, 0))[1] for q in (z, mz(x) - .04)); TT.append(((x, min(y0, y1) - .1, z + .01), (x, min(y0, y1) - .065, z + .095), .038, .015))
+teeth = lambda p: np.min([cone(p, *q) for q in TT], 0)
+flat = lambda c: lambda p, n: np.broadcast_to(rgb(c) if isinstance(c, str) else c, p.shape).copy()
 build('teeth', teeth, (-.4, .3, -.3), (.4, .85, .3), .017, flat(bone), ('teeth', .25), shut=shut)
 build('tongue', lambda p: su(ell(p, (-.055, .52, -.085), (.15, .2, .055)), ell(p, (.055, .52, -.085), (.15, .2, .055)), .03), (-.3, .2, -.2), (.3, .8, .05), .035, flat(red), ('teeth', .25), shut=shut)
 def spikes(p):
@@ -44,18 +38,16 @@ def spikes(p):
 build('spikes', spikes, (-.7, -.95, -.2), (.7, .3, 1.05), .027, lambda p, n: mix(np.broadcast_to(orange, p.shape), rgb('#ffe08a'), step(0, .15, solid(p))), SKIN)
 # Costume: duck ring
 # plain yellow tube, with separate white bands wrapped round it so that every edge is sharp
-flat = lambda c: lambda p, n: np.broadcast_to(c, p.shape).copy()
+flat = lambda c: lambda p, n: np.broadcast_to(rgb(c) if isinstance(c, str) else c, p.shape).copy()
 BANDS = [s * math.radians(k) for k in (48, 132) for s in (-1, 1)]
 def ring(p): return np.minimum(ringd(p)[1], cone(p, (0, -.83, -.3), (0, -.98, -.13), .085, .02))
-def bands(p):
-    a, d = ringd(p, .192); e = 9
-    for b in BANDS: e = np.minimum(e, np.abs((a - b + math.pi) % (2 * math.pi) - math.pi) * np.maximum(np.hypot(p[..., 0], p[..., 1] - C[1]), .3) - .135)
-    return ss(d, -e, .05)
-build('ring', ring, (-.95, -1.08, -.65), (.95, .95, .0), .038, flat(yellow), TOY)
-build('bands', bands, (-.95, -.95, -.65), (.95, .95, .0), .026, flat(white), TOY)
-build('duck', lambda p: su(cone(p, (0, .82, -.36), (0, .96, -.28), .095, .085), ell(p, (0, 1.01, -.235), (.135, .14, .125)), .03), (-.25, .65, -.55), (.25, 1.25, -.02), .026, flat(rgb('#ffdb3d')), TOY)
+def band(p): a, d = ringd(p); return np.min([np.abs((a - b + math.pi) % (2 * math.pi) - math.pi) * np.maximum(np.hypot(p[..., 0], p[..., 1] - C[1]), .3) - .135 for b in BANDS], 0)
+seam = lambda p: np.hypot(np.hypot(p[..., 0], p[..., 1] - C[1]) - .68 - .12, p[..., 2] - RZ - .12)
+build('ring', lambda p: ring(p) + .007 * np.exp(-(band(p) / .01) ** 2) * (p[..., 1] > -.8), (-.95, -1.08, -.65), (.95, .95, .0), .03, lambda p, n: mix(flat('#ffd21f')(p, n), rgb('#ffab12'), step(.1, -1, n[:, 2]) * .7), ('toy', .28), paint=[(lambda p: np.maximum(band(p), ringd(p)[1] - .03), '#ffffff')])
+build('valve', lambda p: np.minimum(cone(p, (.42, -.5, -.24), (.45, -.54, -.17), .034, .03), cone(p, (.45, -.54, -.165), (.455, -.545, -.15), .042, .038)), (.3, -.65, -.3), (.6, -.4, -.08), .014, flat(white), TOY)
+build('duck', lambda p: smin([cone(p, (0, .82, -.36), (0, .96, -.28), .1, .09), ell(p, (0, 1.01, -.225), (.145, .15, .135)), cone(p, (0, .97, -.1), (0, .93, -.045), .03, .012), cone(p, (.02, .98, -.1), (.04, .97, -.055), .022, .01)], .03), (-.25, .65, -.55), (.25, 1.25, -.02), .026, flat(rgb('#ffdb3d')), TOY)
 build('beak', lambda p: su(ell(p, (0, 1.14, -.24), (.075, .085, .022)), ell(p, (0, 1.125, -.272), (.06, .07, .02)), .012), (-.15, 1, -.35), (.15, 1.3, -.15), .017, flat(beak), TOY)
-build('duckeyes', lambda p: np.minimum(ball(p, (.082, 1.075, -.19), .026), ball(p, (-.082, 1.075, -.19), .026)), (-.15, 1, -.25), (.15, 1.15, -.13), .015, flat(rgb('#23102b')), TOY)
+build('duckeyes', lambda p: np.min([ball(p, (s * .088, 1.08, -.185), .03) for s in (-1, 1)], 0), (-.15, 1, -.25), (.15, 1.15, -.13), .013, flat('#23102b'), ('teeth', .25), paint=[(lambda p: np.min([ball(p, (s * .1 + .008, 1.108, -.172), .013) for s in (-1, 1)], 0), '#ffffff')])
 # Costume: mask pushed up on the forehead, with strap and snorkel
 MN = V(0, .5, .86) / math.hypot(.5, .86); MC = toward(solid, (0, .05, .25), MN) + MN * .035; MT = V(0, MN[2], -MN[1])
 def local(p): q = p - MC; return q[..., 0], q @ MT, q @ MN
@@ -67,17 +59,19 @@ back = V(0, -.47, .3); along = back - MC; SN = V(0, -along[2], along[1]) / np.li
 build('strap', lambda p: np.maximum(np.hypot((solid(p) - .004) / .55, (p - MC) @ SN) * .62 - .03, -rect(*local(p)[:2]) - .02), (-.75, -.75, .0), (.75, .75, 1.05), .026, flat(rgb('#6a35a0')), TOY)
 SP = [(-.4, .5, .19), (-.545, .34, .2), (-.585, .15, .42), (-.575, .04, .75), (-.55, 0, 1.06)]
 def snorkel(p): return np.minimum(tube(p, SP, .048), cone(p, (-.553, .005, .99), (-.549, 0, 1.08), .066, .066))
-build('snorkel', snorkel, (-.75, -.15, .05), (-.25, .65, 1.25), .024, lambda p, n: mix(mix(np.broadcast_to(teal, p.shape), white, step(.0, .06, p[:, 2] - .84) * (p[:, 2] < .93)), beak, step(.93, .94, p[:, 2])), TOY)
+build('snorkel', snorkel, (-.75, -.15, .05), (-.25, .65, 1.25), .022, flat('#17c3b2'), TOY, paint=[(lambda p: .84 - p[:, 2], '#ffffff'), (lambda p: .945 - p[:, 2], '#ff8a1f')])
 # Moving parts, each with its own origin
 def tail(p): return tube(p, [(0, 0, -.1), (0, 0, .1), (0, -.03, .32), (0, -.12, .52)], .2, .05)
-build('tail1', tail, (-.35, -.4, -.4), (.35, .35, .7), .034, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.3, .9, -n[:, 1]) * .1 + step(.1, .5, p[:, 2]) * .35), SKIN, 'top0')
-build('tail2', lambda p: np.minimum(cone(p, (0, .13, .13), (0, .27, .19), .08, .02), cone(p, (0, .06, .33), (0, .18, .41), .062, .018)), (-.2, -.1, 0), (.2, .4, .55), .024, flat(orange), SKIN, 'top0')
-for s, nm in ((1, 'R'), (-1, 'L')):
-    arm('arm' + nm, s, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.24, -.42, p[:, 2]) * .3))
-    build('leg' + nm, lambda p: su(cone(p, (0, 0, .1), (0, .0, -.28), .2, .13), ell(p, (0, .06, -.35), (.15, .2, .1)), .06), (-.35, -.3, -.6), (.35, .4, .45), .032, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.1, -.4, p[:, 2]) * .3), SKIN, 'leg' + nm)
-    def fin(p, s=s):
-        x = p[..., 0] - s * .22 * np.maximum(p[..., 1], 0); y = p[..., 1]; w = .13 + .17 * step(.05, .6, y); u = np.stack([x, y, p[..., 2]], -1)
-        plate = -su(-(-su(-(np.abs(x) - w), -(np.abs(y - .3) - .3 + .9 * x * x), .09)), -(np.abs(p[..., 2] + .425 + .014 * np.cos(x / w * 8) * step(.15, .45, y)) - .03), .03)
-        cup = np.maximum(np.abs(ell(p, (0, .06, -.355), (.165, .215, .115))) - .018, p[..., 2] + .33); return su(plate * .8, cup, .03)
-    build('fin' + nm, fin, (-.5, -.3, -.55), (.55, .75, -.2), .03, lambda p, n: mix(np.broadcast_to(beak, p.shape), yellow, step(.3, .62, p[:, 1]) * .8), TOY, 'leg' + nm)
+build('tail1', tail, (-.35, -.4, -.4), (.35, .35, .7), .03, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.3, .9, -n[:, 1]) * .1 + step(.1, .5, p[:, 2]) * .45), SKIN, 'top0', paint=[(lambda p: np.minimum(ball(p, (.13, .02, .14), .06), ball(p, (-.12, 0, .26), .045)), '#2459cf')])
+build('tail2', lambda p: np.min([cone(p, (0, .13, .08), (0, .28, .15), .085, .022), cone(p, (0, .07, .28), (0, .2, .37), .068, .02), cone(p, (0, -.03, .43), (0, .06, .53), .05, .016)], 0), (-.2, -.15, 0), (.2, .4, .62), .02, lambda p, n: mix(flat('#ff9a22')(p, n), rgb('#ffe08a'), step(.12, .26, p[:, 1])), SKIN, 'top0')
+arms('#3d86f0', '#2f6fdc', thick=.108)
+def leg(s, g): # short shins in big rubber flippers
+    build(g, lambda p: su(cone(p, (0, 0, .1), (0, .0, -.28), .195, .12), ell(p, (0, .04, -.35), (.13, .16, .09)), .06), (-.35, -.3, -.6), (.35, .4, .45), .03, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.0, -.35, p[:, 2]) * .5), SKIN, g)
+    fx = lambda p: p[..., 0] - s * .2 * np.maximum(p[..., 1], 0); rays = lambda p: np.cos(np.arctan2(fx(p), p[..., 1] + .28) * 17)
+    def fin(p):
+        x, y = fx(p), p[..., 1]; w = .125 + .2 * step(.0, .62, y); end = .6 + .05 * np.cos(np.arctan2(x, y + .28) * 17) - 1.1 * x * x
+        plate = -smin([-(np.abs(x) - w), -(y - end), -(np.abs(p[..., 2] + .43) - .03 - .02 * step(-.2, 1, rays(p)) * step(.12, .3, y) + .015 * step(.3, .62, y)), y + .12], .035)
+        cup = ss(cone(p, (0, -.01, -.29), (0, .13, -.4), .15, .125), -.27 - p[..., 2], .02); return flatfoot(su(plate * .8, cup, .05), p, k=.015) * .85
+    build(g + 'f', fin, (-.5, -.3, -.55), (.55, .75, -.2), .024, lambda p, n: mix(flat('#ff8a1f')(p, n), rgb('#ffbe2a'), step(.25, .6, p[:, 1])), ('toy', .3), g, paint=[(lambda p: np.abs(p[:, 2] + .305) - .012 + 9 * np.maximum(p[:, 1] - .2, 0), '#ffd84a')])
+legs(leg)
 finish('chomp', [dict(p=[x, y, z], r=r, open=.95, tilt=0, dot=False) for x, y, z, r in EYES], [tops_at((0, -.42, -.06), (0, -1, .35), .5, 60)], lid='#3273d2', wide=0.35)
