@@ -1,0 +1,106 @@
+"""Shared parts for the MONSTERDOME monsters: mouths, eyes, fur, horns, limbs, decals, export and pictures."""
+import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hand import *
+HERE = os.path.dirname(os.path.abspath(__file__)); SKIN, TOY, GLASS, FUR = ('skin', .42), ('toy', .4), ('glass', .05, 0, .35), ('skin', .42)
+for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+flat = lambda c: lambda p, n: np.broadcast_to(rgb(c) if isinstance(c, str) else c, p.shape).copy()
+smin = lambda ds, k: (lambda it: [d := next(it)] + [d := su(d, e, k) for e in it])(iter(ds))[-1]
+def near(a, b): return np.minimum(a, b)
+def rbox(p, c, h, r): q = np.abs(p - V(*c)) - V(*h) + r; return ln(np.maximum(q, 0)) + np.minimum(q.max(-1), 0) - r
+def ring(p, c, R, r, axis=2): q = p - V(*c); i = [k for k in range(3) if k != axis]; return np.sqrt((np.hypot(q[..., i[0]], q[..., i[1]]) - R) ** 2 + q[..., axis] ** 2) - r
+def poly(u, v, pts): # signed distance to a flat outline
+    P = np.array(pts, float); d = np.full(u.shape, 1e9); s = np.ones(u.shape)
+    for i in range(len(P)):
+        a, b = P[i], P[i - 1]; e = b - a; wu, wv = u - a[0], v - a[1]; h = np.clip((wu * e[0] + wv * e[1]) / (e @ e), 0, 1); d = np.minimum(d, (wu - e[0] * h) ** 2 + (wv - e[1] * h) ** 2)
+        c1, c2, c3 = v >= a[1], v < b[1], e[0] * wv > e[1] * wu; s = np.where((c1 & c2 & c3) | (~c1 & ~c2 & ~c3), -s, s)
+    return s * np.sqrt(d)
+STAR = [(math.sin(i * math.pi / 5) * (1 if i % 2 == 0 else .55), math.cos(i * math.pi / 5) * (1 if i % 2 == 0 else .55)) for i in range(10)]
+star = lambda r: (lambda u, v: poly(u, v, [(a * r, b * r) for a, b in STAR]) - r * .12)
+def front(solid, x, z): return toward(solid, (x, 0, z), (0, 1, 0))[1]
+def decal(solid, x, z, shape, t=.02, k=.012): # something flat stuck on the front
+    return lambda p: np.where(p[..., 1] > 0, ss(np.abs(solid(p)) - t, -shape(p[..., 0] - x, p[..., 2] - z), k), .3)
+def dots(solid, places, t=.014): # round spots anywhere on the surface: a direction from the middle, and a size
+    C = [(toward(solid, (0, 0, 0), d), r) for d, r in places]
+    return lambda p: ss(np.abs(solid(p)) - t, -np.min([ball(p, c, r) for c, r in C], 0), .012)
+def line(solid, pts, r=.02): return lambda p, q=[(x, front(solid, x, z) + .004, z) for x, z in pts]: tube(p, q, r) # drawn on the face
+arc = lambda x, z, w=.11, h=.08: [(x - w, z - h * .5), (x - w * .72, z + h * .22), (x, z + h * .6), (x + w * .72, z + h * .22), (x + w, z - h * .5)] # a happy closed eye
+def horn(pts, r, ridges=0): # a curved horn, with rings
+    def f(p):
+        c = spline(pts, 8); n = len(c) - 1; d = 9
+        for i in range(n): a, b = i / n, (i + 1) / n; g = lambda t: r * (1 - t) ** .75 + .018 + (ridges and .007 * math.cos(t * 2 * math.pi * ridges)); d = np.minimum(d, cone(p, c[i], c[i + 1], g(a), g(b)))
+        return d
+    return f
+class Mouth: # an open mouth that a shape key can close; teeth and tongue move with it
+    def __init__(m, solid, z, w, h, curve=1., x=0, tuck=.3):
+        m.x, m.z, m.w, m.h, m.curve, m.solid = x, z, w, h, curve, solid; m.y = front(solid, x, z); m.tuck = tuck
+    def mid(m, x): return m.z + m.curve * (x - m.x) ** 2
+    def cut(m, p): return ell(np.stack([p[..., 0], p[..., 1], p[..., 2] - m.mid(p[..., 0])], -1), (m.x, m.y - .02, 0), (m.w, m.tuck, m.h))
+    def shut(m, p):
+        x = np.clip(p[:, 0], m.x - m.w * 1.05, m.x + m.w * 1.05); z = m.mid(x); far = np.sqrt(((p[:, 0] - m.x) / (m.w * 1.03)) ** 2 + ((p[:, 2] - z) / (m.h * 1.2)) ** 2)
+        k = (1 - step(.95, 1.8, far)) * step(m.y - .42, m.y - .2, p[:, 1]); q = p.copy(); q[:, 2] = z + (p[:, 2] - z) * (1 - .86 * k); return q
+    def carve(m, d, p, k=.03): return ss(d, m.cut(p), k)
+    def paint(m, p, c, dark='#4a0f35'): return mix(c, rgb(dark), step(.0, .022, -m.solid(p)) * (1 - step(.004, .025, np.abs(m.cut(p)))) * (p[:, 1] > m.y - m.tuck - .1))
+    def fit(m, ups=(), downs=(), tongue=True, out=False, bone='#fff6e2', red='#ff6f8f'):
+        edge = lambda x: m.h * math.sqrt(max(.05, 1 - ((x - m.x) / m.w) ** 2)); T = []
+        for s, group in ((1, ups), (-1, downs)):
+            for x, L, r in group: x += m.x; T.append(((x, front(m.solid, x, m.mid(x)) - .05, m.mid(x) + s * (edge(x) + .02)), -s * (L + .02), r))
+        if T: build('teeth', lambda p: np.min([cone(p, a, (a[0], a[1] + .012, a[2] + L), r, r * .35) for a, L, r in T], 0), (m.x - m.w - .1, m.y - .35, m.z - .3), (m.x + m.w + .1, m.y + .2, m.z + .35), .018, flat(bone), ('teeth', .25), shut=m.shut)
+        if tongue: build('tongue', lambda p: ell(p, (m.x, m.y - .13, m.z - m.h * .72), (m.w * .62, .16, m.h * .48)), (m.x - m.w, m.y - .4, m.z - m.h * 2), (m.x + m.w, m.y + .15, m.z + m.h), .024, flat(red), ('teeth', .25), shut=m.shut)
+        if out: # sticking out
+            x = m.x + out; z = m.z - m.h * .5; pts = [(x, m.y - .16, z), (x, m.y + .02, z + .01), (x, m.y + .085, z - .07), (x, m.y + .07, z - .16)]
+            build('lick', lambda p: ss(tube(p, pts, .072, .066), cone(p, (x, m.y + .06, z + .09), (x, m.y + .17, z - .16), .012, .012), .03), (x - .15, m.y - .3, z - .3), (x + .15, m.y + .25, z + .15), .022, flat(red), ('teeth', .25))
+def fur(solid, rows, L=.13, r=.085, gap=.19, out=.05, tip=.022, skip=lambda x, y, z: False, k=.025, seed=3): # rings of tufts that hang down and overlap
+    rng = np.random.default_rng(seed); T = []
+    for i, z in enumerate(rows):
+        R = toward(solid, (0, 0, z), (0, 1, 0)); n = max(5, round(2 * math.pi * abs(R[1]) / gap))
+        for j in range(n):
+            a = (j + (i % 2) / 2) * 2 * math.pi / n; u = V(math.sin(a), math.cos(a), 0); b = toward(solid, (0, 0, z), u)
+            if skip(*b): continue
+            q = rng.uniform(.85, 1.15); side = V(u[1], -u[0], 0) * rng.uniform(-.03, .03); T.append((b - u * r * .75 + V(0, 0, L * .35), b + u * out * q - V(0, 0, L * q) + side))
+    def f(p):
+        d = solid(p)
+        for a, b in T: d = su(d, cone(p, a, b, r, tip), k)
+        return d
+    return f
+def limbs(arm_c, hand_c, leg_c, foot_c, thick=.1, toes=False, cuff=None, fuzzy=False):
+    A, H, G, F = map(rgb, (arm_c, hand_c, leg_c, foot_c))
+    for s, nm in ((1, 'R'), (-1, 'L')):
+        arm('arm' + nm, s, lambda p, n: mix(np.broadcast_to(A, p.shape), H, step(-.29, -.33, p[:, 2])), thick)
+        if fuzzy: # a sleeve of fur over the wrist
+            base = lambda p: cone(p, (0, 0, .02), (0, 0, -.26), thick * 1.12, thick * .98)
+            def sleeve(p):
+                d = base(p)
+                for i, z in enumerate((-.02, -.14, -.25)):
+                    for j in range(7): a = (j + i / 2) * 2 * math.pi / 7; u = V(math.sin(a), math.cos(a), 0) * thick; d = su(d, cone(p, u * .6 + V(0, 0, z + .04), u * 1.35 + V(0, 0, z - .09), .055, .018), .02)
+                return d
+            build('sleeve' + nm, sleeve, (-.3, -.3, -.45), (.3, .3, .22), .032, flat(A), SKIN, 'arm' + nm)
+        if cuff: build('cuff' + nm, lambda p: ring(p, (0, 0, -.3), thick * .82, .032), (-.2, -.2, -.36), (.2, .2, -.24), .022, flat(cuff), TOY, 'arm' + nm)
+        def leg(p):
+            d = su(cone(p, (0, 0, .12), (0, 0, -.27), .2, .15), ell(p, (0, .05, -.345), (.17, .215, .115)), .06)
+            if toes: d = smin([d] + [ball(p, (x, .22 - abs(x) * .3, -.375), .065) for x in (-.1, 0, .1)], .02)
+            return d
+        build('leg' + nm, leg, (-.3, -.3, -.55), (.3, .42, .4), .034, lambda p, n: mix(np.broadcast_to(G, p.shape), F, step(-.2, -.25, p[:, 2])), SKIN, 'leg' + nm)
+def top(i): return f'top{i}'
+def tops_at(at, d, length, k): return dict(at=at, dir=d, len=length, k=k)
+def eye(solid, x, z, r, open=.9, out=.55, tilt=0, dot=False, y=None): return dict(p=[x, (front(solid, x, z) if y is None else y) - r * (1 - out), z], r=r, open=open, tilt=tilt, dot=dot)
+def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54), calm=False, wide=0, idle='jiggle', colours=('#888888', '#cccccc'), warm='#5a2a6a', shift=0):
+    shade(warm=warm); keys(); tris = sum(len(q['q']) for q in PARTS) * 2; groups = list(dict.fromkeys(q['group'] for q in PARTS)); O = {g: join(g, g) for g in groups}; gl = lambda v: [round(float(v[0]), 3), round(float(v[2]), 3), round(-float(v[1]), 3)]
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O.values()]
+    bpy.ops.export_scene.gltf(filepath=f'{HERE}/out/{name}.glb', export_format='GLB', use_selection=True, export_yup=True, export_morph=True, export_morph_normal=True, export_vertex_color='MATERIAL', export_animations=False)
+    json.dump(dict(eyes=[dict(at=gl(e['p']), r=e['r'], open=e['open'], tilt=e['tilt'], dot=e['dot']) for e in eyes], lid=lid, arm=list(armat), leg=list(legat), calm=calm, wide=wide, tops=[dict(at=gl(t['at']), dir=gl(t['dir']), len=t['len'], k=t['k']) for t in tops]), open(f'{HERE}/out/{name}.json', 'w'))
+    for s, n in ((1, 'R'), (-1, 'L')): O['arm' + n].location = (s * armat[0], .02, armat[1]); O['arm' + n].rotation_euler = (math.radians(10), math.radians(-s * 46), 0); O['leg' + n].location = (s * legat[0], 0, legat[1])
+    for i, t in enumerate(tops): o = O[f'top{i}']; o.location = t['at']; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(t['dir']).normalized())
+    def lidded(e):
+        x, y, z = e['p']; r = e['r']
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1.07 * r); o = bpy.context.object; me = o.data; import bmesh; b = bmesh.new(); b.from_mesh(me); bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z < -1e-4], context='VERTS'); b.to_mesh(me); b.free(); bpy.ops.object.shade_smooth()
+        o.location = (x, y, z); o.rotation_euler = (e['open'], e['tilt'], 0); m = bpy.data.materials.new('lid'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*rgb(lid), 1); o.data.materials.append(m)
+    for e in eyes:
+        if not e['dot']: lidded(e)
+    sc = bpy.context.scene; sc.render.film_transparent = True; ey = [(*e['p'], e['r']) for e in eyes if not e['dot']]
+    for e in eyes:
+        if e['dot']:
+            x, y, z = e['p']; r = e['r']
+            for c, k, col in (((x, y, z), (.82, .5, 1), '#23102b'), ((x + r * .28, y + r * .42, z + r * .36), (.24, .16, .26), '#ffffff')): bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=c); o = bpy.context.object; o.scale = [r * q for q in k]; bpy.ops.object.shade_smooth(); m = bpy.data.materials.new('d'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*rgb(col), 1); o.data.materials.append(m)
+    stage(f'{HERE}/out/{name}_', [((1.9, 5.1, 1.0), (0, 0, -.02)), ((-2.6, -4.7, 1.6), (0, 0, 0))], ey, 420)
+    cam = sc.camera; cam.data.lens = 96; sc.render.resolution_x = sc.render.resolution_y = 160; cam.location = (1.3, 4.6, .75); cam.rotation_euler = (Vector((0, 0, .16)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{HERE}/out/{name}_icon.webp'; bpy.ops.render.render(write_still=True)
+    print('PROBE', name, tris, 'triangles', {q: 0 for q in groups}.keys())

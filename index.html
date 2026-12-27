@@ -17,8 +17,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 h1,h2,#time,#place,#count{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;margin:0;line-height:1.05}
 #place{position:fixed;top:14px;right:16px;background:var(--pink);color:#fff;border-radius:99px;padding:11px 18px;font-size:20px;box-shadow:0 4px 0 #3a123833;pointer-events:none}
 #place{white-space:pre-line;text-align:right;line-height:1.2;border-radius:24px}#place.safe{background:#0b7f72}
-#roster{display:grid;grid-template-columns:repeat(6,44px);justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
-#roster i{width:44px;height:42px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%;border:3px solid transparent;background-origin:border-box}#roster .me{border-color:var(--pink)}#roster .lost{filter:grayscale(1);opacity:.3}
+#roster{display:grid;grid-template-columns:repeat(6,52px);justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
+#roster i{width:52px;height:50px;border-radius:14px;border:3px solid transparent;background-origin:border-box}#roster .me{border-color:var(--pink)}#roster .lost{filter:grayscale(1);opacity:.3}
 #count{position:fixed;inset:18% 0 auto;text-align:center;font-size:clamp(90px,20vw,150px);color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;pointer-events:none}
 #goal{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;background:#fff;border-radius:20px;padding:10px 20px;pointer-events:none;box-shadow:0 4px 0 #3a123833}
 #time{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:99px;padding:8px 20px;font-size:26px;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 #3a123833;pointer-events:none}
@@ -36,20 +36,20 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #open{position:fixed;top:14px;left:16px;font-size:18px}
 #menu{position:fixed;left:24px;top:50%;transform:translateY(-50%);width:min(420px,46vw);max-height:calc(100% - 32px);overflow:auto;background:#fff;border-radius:28px;padding:24px;box-shadow:0 8px 0 #3a123833}
-#menu h1{font-size:40px;text-align:center}#menu h1 img{display:block;width:min(250px,100%);height:auto;margin:-8px auto 0}#menu:has(#home[hidden]) h1 img{width:150px}#menu h2{font-size:20px;margin:16px 0 8px}
+#menu h1{font-size:40px;text-align:center}#menu h1 img{display:block;width:min(205px,100%);height:auto;margin:-8px auto 0}#menu:has(#home[hidden]) h1 img{width:150px}#menu h2{font-size:20px;margin:16px 0 8px}
 #menu .tiles button{box-shadow:none;background:#f7edf3;font:800 15px/1.2 Nunito,system-ui,sans-serif;border-radius:16px;border:3px solid transparent}
 #menu .tiles button[aria-pressed=true]{border-color:var(--pink);background:#ffe3ee}
 #home,#joining,#lobby{display:grid;gap:10px;margin-top:14px}#home button,#joining button,#lobby button{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#play{font-size:28px;min-height:60px}
 #menu .soft{background:#f3e6ee}#menu p{margin:0}#note{margin-top:12px!important;background:#ffe3ee;border-radius:14px;padding:10px 14px}
 #menu input{font:800 18px Nunito,system-ui,sans-serif;color:var(--ink);width:100%;height:48px;border:3px solid #dcc3d2;border-radius:16px;padding:0 14px;background:#fff;user-select:text;-webkit-user-select:text}#menu input:focus{outline:0;border-color:var(--pink)}#code{text-transform:uppercase;letter-spacing:.12em}
 #codebox{background:var(--pink);color:#fff;border-radius:20px;padding:12px;text-align:center}#codebox b{display:block;font:400 54px/1 "Lilita One",Nunito,sans-serif;letter-spacing:.12em;margin-right:-.12em;user-select:text;-webkit-user-select:text}
-#menu #count2{margin:6px 0 0}#who{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#who li{display:flex;align-items:center;gap:8px;background:#f7edf3;border-radius:99px;padding:6px 14px 6px 8px}#who i{width:30px;height:29px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%}
+#menu #count2{margin:6px 0 0}#who{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#who li{display:flex;align-items:center;gap:8px;background:#f7edf3;border-radius:99px;padding:6px 14px 6px 8px}#who i{width:34px;height:32px}
 #practice{margin-top:14px}summary{font:400 20px "Lilita One",Nunito,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}summary::after{content:"+";margin-left:auto;font-size:26px}[open]>summary::after{content:"–"}
 #tags b{position:fixed;left:0;top:0;background:#fffffff0;border-radius:99px;padding:1px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
 #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#levels button{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;font-size:15px}
 #levels i{flex:none;width:28px;height:36px;border-radius:10px;background:linear-gradient(var(--b) 60%,var(--a) 60%)}#levels small{display:block;font-size:13px;opacity:.8}
-#skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#skins button{display:grid;justify-items:center;gap:4px;padding:8px 0;font-size:13px}
-#skins i{width:38px;height:36px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%}
+#skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#skins button{display:grid;justify-items:center;gap:0;padding:2px 0 6px;font-size:13px}
+#skins i{width:60px;height:56px}
 #sound{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 @media(max-width:760px){#menu{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:none;max-height:64%;padding:16px}#menu h1{font-size:32px}#menu h1 img{width:150px!important}#menu h2{font-size:17px;margin:8px 0 6px}#levels{grid-template-columns:repeat(2,minmax(0,1fr))}#levels button{flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;padding:8px}#levels small{font-size:13px}#levels i{width:100%;height:16px}}
 @media(max-width:480px){#place{font-size:15px;padding:8px 14px;border-radius:20px}#time{font-size:22px;padding:8px 14px}#win>div{padding:22px 16px}#roster{grid-template-columns:repeat(6,40px)}#roster i{width:40px;height:38px}}
@@ -62,7 +62,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #stick{position:fixed;left:24px;bottom:32px;width:128px;height:128px;border-radius:50%;background:#ffffff66;touch-action:none}
 #stick i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #3a123833}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","gltf":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js","rounded":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js","rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","gltf":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js","meshopt":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js","rounded":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js","rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas>
@@ -580,7 +580,7 @@ function makeBean() {
   const pCol = world.createCollider(R.ColliderDesc.capsule(HALF, RAD).setMass(MASS).setFriction(0).setFrictionCombineRule(R.CoefficientCombineRule.Min), pBody);
   const root = new THREE.Group(), bean = new THREE.Group(), torso = new THREE.Group(), shape = new THREE.Group(), face = new THREE.Group(), extras = new THREE.Group();
   scene.add(root); root.add(bean); bean.add(torso); torso.add(shape); shape.add(face, extras); torso.position.y = -.5; shape.position.y = .72;
-  const limbMat = soft('#ffffff'), footMat = limbMat.clone(), handMat = keep(limbMat.clone()); handMat.vertexColors = true;
+  const limbMat = soft('#ffffff'), footMat = limbMat.clone();
   const bodyMesh = mesh(bodyGeo, limbMat.clone(), shape);
   // Arms and legs: weighted tips on springs, dragged about by the body's motion
   const limbs = LIMBS.map(({ x, y, len, pose, k, rodGeo }) => {
@@ -592,10 +592,10 @@ function makeBean() {
       mesh(ballGeo, limbMat, g, 0, -len, 0).scale.setScalar(.155); mesh(ballGeo, limbMat, g, -side * .13, -len + .05, -.06).scale.setScalar(.07);
       if (side > 0) { finger = mesh(fingerGeo, limbMat, g, 0, -len - .08, 0); finger.scale.setScalar(.01); finger.visible = false; }
     }
-    return { g, finger, root: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
+    return { g, finger, root: new V3(x, y, 0), home: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
   });
   const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: 0, laugh: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
-  const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, handMat, eyes: [], mouth: null, mood: .4, limbs, slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
+  const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, eyes: [], mouth: null, mood: .4, limbs, slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
   beans.push(B); return B;
 }
 const me = makeBean(), { P, pBody, bean } = me;
@@ -691,7 +691,7 @@ function scoreboard() {
 }
 function podium() {
   const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); }
-  show.phase = 'end'; loadLevel(STAGE); champ.shape.add(crown);
+  show.phase = 'end'; loadLevel(STAGE); champ.shape.add(crown); crown.position.y = SKINS[champ.skin].crown;
   sfx(won ? 'win' : 'finish');
   panel(won ? 'You won the crown!' : `${called(champ)} wins the crown!`, won ? save.crowns === 1 ? 'Your very first one.' : `You have ${save.crowns} now.` : `You finished ${ordinal(me)} of ${beans.length}.`, '', party && !party.host ? '' : 'New show');
   if (party && !party.host) $('result').textContent += ' Waiting for the host to start another show.';
@@ -1028,8 +1028,8 @@ function playerInput() {
 }
 
 // Remembered on this device only
-const save = { skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true };
-try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < 8) save.skin = d.skin | 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true };
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < 12) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
 
 /* ───────── Input ───────── */
@@ -1105,33 +1105,17 @@ const bit = (geo, c, x, y, z, to = extras) => mesh(geo, soft(tint(c)), to, x, y,
 const cone = (r, h, c, x, y, z, rx = 0, rz = 0, to) => { const m = bit(new THREE.ConeGeometry(r, h, 18), c, x, y, z, to); m.rotation.set(rx, 0, rz); return m; };
 const orb = (sx, sy, sz, c, x, y, z, to) => { const m = bit(new THREE.SphereGeometry(1, 20, 14), c, x, y, z, to); m.scale.set(sx, sy, sz); return m; };
 const SKINS = [
-  { name: 'Drip', idle: 'jiggle', a: '#ff9f3f', b: '#ff4f7d', pat: `edge(p.y-.2-.1*sin(${AROUND(6)}))`, limb: '#ff9f3f', shape: [1, 1], eyes: [.19, .13, .135, 1], mouth: [.15, .17, 'one'],
-    tops: [{ at: [0, .56, 0], dir: [0, 1, .25], len: .36, k: 90, make(g) { cone(.17, .42, '#ff4f7d', 0, .13, 0, 0, 0, g); orb(.085, .085, .085, '#ff4f7d', 0, .36, 0, g); } }] },
-  { name: 'Blink', idle: 'peer', a: '#19b8b0', b: '#9af2dc', pat: `edge(.13-length(vec2(fract(${AROUND(1)}*1.59155)-.5,fract(p.y*3.)-.5)*vec2(1.,.7)))*step(-.1,p.z)`, limb: '#19b8b0', shape: [.94, 1.06], eyes: [0, .16, .25, 1], mouth: [.13, .11, 'fangs'],
-    extra() { for (const s of [-1, 1]) cone(.09, .3, '#ffe28a', s * .3, .56, 0, 0, -s * .5); },
-    tops: [{ at: [0, -.35, .5], dir: [0, .35, 1], len: .42, k: 70, make(g) { cone(.1, .42, '#19b8b0', 0, .18, 0, 0, 0, g); orb(.1, .1, .1, '#9af2dc', 0, .42, 0, g); } }] },
-  { name: 'Flop', idle: 'hop', a: '#ff8fc4', b: '#ffe3ef', pat: BELLY, limb: '#ff8fc4', foot: '#ffe3ef', shape: [1.02, .94], eyes: [.2, .15, .13, 1], mouth: [.13, .16, 'buck'],
-    extra() { orb(.17, .17, .17, '#ffe3ef', 0, -.32, .62); },
-    tops: [-1, 1].map(s => ({ at: [s * .17, .52, 0], dir: [s * .55, 1, .1], len: .66, k: 48, make(g) { orb(.13, .4, .075, '#ff8fc4', 0, .34, 0, g); const m = mesh(ballGeo, soft(tint('#ffc9e0')), g, 0, .34, -.055); m.scale.set(.07, .29, .04); } })) },
-  { name: 'Sprout', idle: 'doze', a: '#c9e265', b: '#86b93a', pat: `edge(-.3-p.y+.07*sin(${AROUND(8)}))`, limb: '#86b93a', foot: '#9b6a3c', shape: [1.1, .86], eyes: [.2, .14, .13, .42], mouth: [.09, .08, ''],
-    tops: [{ at: [0, .55, 0], dir: [0, 1, 0], len: .44, k: 80, make(g) { bit(new THREE.CylinderGeometry(.035, .05, .44, 10), '#5f9a2e', 0, .2, 0, g); for (const s of [-1, 1]) orb(.24, .055, .13, '#5cc23f', s * .22, .48, 0, g).rotation.z = s * .4; } }] },
-  { name: 'Shroom', idle: 'dance', a: '#ffe9cf', b: '#f4c391', pat: 'edge(-.34-p.y)', limb: '#ffe9cf', foot: '#e23d3d', shape: [.86, 1], eyes: [.17, .06, .12, .75], mouth: [.1, .12, ''],
-    tops: [{ at: [0, .36, 0], dir: [0, 1, 0], len: .2, k: 260, make(g) {
-      const cap = bit(new THREE.SphereGeometry(.68, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), '#e23d3d', 0, -.06, 0, g); cap.scale.y = .78; bit(new THREE.CylinderGeometry(.68, .5, .1, 32), '#fff4e4', 0, -.1, 0, g);
-      [[.5, 0], [.62, 1.3], [.45, 2.5], [.65, 3.6], [.5, 4.9], [0, 0]].forEach(([r, a]) => { const h = Math.sqrt(1 - (r / .68) ** 2) * .53, m = mesh(ballGeo, soft('#fff4e4'), g, Math.sin(a) * r * .97, h - .055, Math.cos(a) * r * .97); m.scale.set(.12, .05, .12); m.quaternion.setFromUnitVectors(UP, new V3(Math.sin(a) * r, h * 1.4, Math.cos(a) * r).normalize()); });
-    } }] },
-  { name: 'Chomp', idle: 'roar', model: { file: 'models/chomp.glb', eyes: [.205, .36, -.4, .165, .85], tail: { at: [0, -.06, .42], dir: [0, .35, 1], len: .5, k: 60 } }, a: '#3d86f0', b: '#cfe8ff', pat: BELLY, limb: '#3d86f0', shape: [1.08, .92], eyes: [.17, .42, .13, .85], mouth: [.32, .2, 'zig'],
-    extra() { [[.5, .3, .5], [.22, .52, .9], [-.1, .6, 1.4]].forEach(([y, z, r]) => cone(.12, .3, '#ffb52e', 0, y, z, r)); },
-    tops: [{ at: [0, -.4, .5], dir: [0, .15, 1], len: .5, k: 60, make(g) { cone(.2, .62, '#3d86f0', 0, .2, 0, 0, 0, g); cone(.09, .2, '#ffb52e', 0, .5, 0, 0, 0, g); } }] },
-  { name: 'Peep', idle: 'scan', a: '#a45be0', b: '#ffd24a', pat: `edge(.17-length(vec2(fract(${AROUND(1)}*1.11408+floor(p.y*2.6)*.5)-.5,fract(p.y*2.6)-.5)))`, limb: '#a45be0', foot: '#ffd24a', shape: [1.12, .82], eyes: null, mouth: [.24, .16, 'one'],
-    tops: [-1, 1].map(s => ({ at: [s * .2, .5, -.05], dir: [s * .4, 1, -.05], len: .5, k: 75, eye: .19, make(g) { bit(new THREE.CylinderGeometry(.055, .07, .5, 12), '#a45be0', 0, .22, 0, g); } })) },
-  { name: 'Yeti', idle: 'flex', a: '#f2f8ff', b: '#8cc8f2', pat: `edge(-.12-p.y+.16*abs(fract(${AROUND(1)}*1.90986)-.5))`, limb: '#f2f8ff', foot: '#5b9bd0', shape: [1.12, 1.04], eyes: [.17, .1, .11, .8], mouth: [.2, .1, 'tusks'],
-    extra() { for (const s of [-1, 1]) { cone(.11, .3, '#c98b52', s * .42, .42, 0, 0, -s * 1.15); cone(.075, .24, '#ffe9c4', s * .56, .58, 0, 0, -s * .1); } const m = bit(new THREE.CapsuleGeometry(.05, .4, 6, 12), '#8cc8f2', 0, .27, front(0, .27) - .08); m.rotation.z = Math.PI / 2; },
-    tops: [-1, 0, 1].map(s => ({ at: [s * .08, .58, 0], dir: [s * .5, 1, 0], len: .26, k: 110, make(g) { cone(.09, .32, '#f2f8ff', 0, .1, 0, 0, 0, g); } })) },
-];
+  ['Chomp', 'roar', '#3d86f0', '#cfe8ff', .78], ['Yeti', 'flex', '#f2f8ff', '#8d5fd8', .8], ['Shroom', 'dance', '#ffe9cf', '#e23d3d', 1], ['Goo', 'jiggle', '#7be01e', '#c6ff5a', .7],
+  ['Blink', 'hop', '#ffc91f', '#8d4fd0', .72], ['Byte', 'scan', '#f7f5ff', '#6a3cc0', .68], ['Prickle', 'grump', '#3f9f3a', '#7ed03a', .68], ['Nimbus', 'float', '#fbf4ff', '#d9c8fb', .78],
+  ['Imp', 'peer', '#5b3f86', '#f0385f', .74], ['Puff', 'puffup', '#2fb3c4', '#ffeccb', .74], ['Zorp', 'float', '#6b38d8', '#f3f0fa', .94], ['Sprinkle', 'dance', '#ff9fd0', '#b48cf0', .78],
+].map(([name, idle, a, b, crown]) => ({ name, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] }));
 // Googly eye: white ball, a pupil that looks around, and an eyelid
-function makeEye(B, to, x, y, z, r, open) {
-  const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); to.add(g);
+function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
+  const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); g.rotation.z = -tilt; to.add(g);
+  if (dot) { // a small shiny black one
+    g.add(look); mesh(ballGeo, pupilMat, look).scale.set(.82, 1, .5); mesh(ballGeo, shine, look, .28, .36, -.42).scale.set(.24, .26, .16);
+    g.traverse(m => { m.castShadow = false; }); B.eyes.push({ g, look, lid: new THREE.Object3D(), r, open, dot }); return;
+  }
   mesh(ballGeo, eyeWhite, g); g.add(look);
   const pupil = mesh(ballGeo, pupilMat, look, 0, 0, -.72); pupil.scale.set(.52, .6, .36); mesh(ballGeo, shine, look, .2, .24, -1.03).scale.set(.17, .2, .08);
   const lid = mesh(lidGeo, B.bodyMesh.userData.lid, g); g.traverse(m => { m.castShadow = false; });
@@ -1139,53 +1123,54 @@ function makeEye(B, to, x, y, z, r, open) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, MODELLED = {};
-const loadParts = async file => {
-  const { GLTFLoader } = await import('gltf'), { scene: found } = await new GLTFLoader().loadAsync(file), parts = {};
-  for (const o of [...found.children]) { parts[o.name] = o; o.position.set(0, 0, 0); o.quaternion.identity(); }
-  found.traverse(m => { if (m.isMesh) { keep(m.geometry); keep(m.material); m.material.side = THREE.FrontSide; } });
-  return parts;
-};
-function loadModels() {
-  loadParts('models/hands.glb').then(parts => { MODELLED.hands = parts; for (const B of beans) if (!MODELS[B.skin]) setSkin(B, B.skin, B.hue); }).catch(e => console.warn('Using the simple hands', e));
-  SKINS.forEach(async (s, i) => {
-    if (!s.model) return;
-    try {
-      MODELS[i] = await loadParts(s.model.file); for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
-    } catch (e) { console.warn('Using the simple ' + s.name, e); }
-  });
+const MODELS = {};
+async function loadModels() {
+  try {
+    const [{ GLTFLoader }, { MeshoptDecoder }, specs] = await Promise.all([import('gltf'), import('meshopt'), fetch('models/monsters.json').then(a => a.json())]), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const load = async i => {
+      const s = SKINS[i], { scene: found } = await loader.loadAsync(`models/${s.file}.glb`), parts = { spec: specs[s.file] };
+      for (const o of [...found.children]) parts[o.name] = o;
+      found.traverse(m => {
+        if (!m.isMesh) return; const t = keep(m.material); keep(m.geometry); t.side = THREE.FrontSide;
+        if (t.name === 'glow') { t.emissive.set('#5cf0ff'); t.emissiveIntensity = .8; } if (t.name === 'halo') { t.emissive.set('#ffb800'); t.emissiveIntensity = .35; } if (t.transparent) t.depthWrite = false;
+      });
+      MODELS[i] = parts; for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
+    };
+    await load(me.skin); await Promise.all(SKINS.map((s, i) => MODELS[i] || load(i).catch(e => console.warn('Using the simple ' + s.name, e))));
+  } catch (e) { console.warn('Using the simple monsters', e); }
 }
-function putPart(from, to, hue, mat) { // a rival in another colour gets its skin recoloured, not its costume
+function putPart(from, to, hue) { // a rival in another colour gets its skin recoloured, not its costume
   const jaws = [];
   from.traverse(m => {
     if (!m.isMesh) return;
     let geo = m.geometry;
     if (hue && m.material.name === 'skin') { geo = geo.clone(); geo.userData = {}; const c = geo.attributes.color, k = new THREE.Color(); for (let i = 0; i < c.count; i++) { k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).offsetHSL(hue, 0, 0); c.setXYZ(i, k.r, k.g, k.b); } }
-    const n = mesh(geo, mat || m.material, to); n.castShadow = m.material.name !== 'glass'; if (n.morphTargetInfluences) jaws.push(n);
+    const n = mesh(geo, m.material, to); n.castShadow = !m.material.transparent; if (n.morphTargetInfluences) jaws.push(n);
   });
   return jaws;
 }
 function setModel(B, s, parts, hue) {
-  B.shape.scale.set(1, 1, 1); const [x, y, z, r, open] = s.model.eyes, t = s.model.tail;
-  for (const k of [-1, 1]) makeEye(B, B.face, k * x, y, z, r, open);
+  const { eyes, lid, arm, leg, tops, calm, wide } = parts.spec; B.shape.scale.set(1, 1, 1); B.calm = calm; B.wide = wide;
+  B.bodyMesh.userData.lid.color.set(tint(lid)); for (const { at: [x, y, z], r, open, tilt, dot } of eyes) makeEye(B, B.face, x, y, z, r, open, tilt, dot);
   B.mouth = { jaws: putPart(parts.body, B.extras, hue) };
-  B.limbs.forEach(l => { l.own = new THREE.Group(); l.g.add(l.own); const jaws = putPart(parts[l.pose + (l.side < 0 ? 'L' : 'R')], l.own, hue); if (l.pose === 'arm') l.hand = jaws; });
-  const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(parts.tail, g, hue);
-  B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
+  for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(parts[l.pose + (l.side < 0 ? 'L' : 'R')], l.own, hue); if (l.pose === 'arm') l.hand = jaws; }
+  tops.forEach((t, i) => { // horns that bob, wings, tails, antennae: each on its own spring
+    const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(parts['top' + i], g, hue);
+    B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
+  });
 }
 function setSkin(B, i, hue = 0) {
   const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i;
   for (const l of B.limbs.splice(4)) drop(l.g);
   for (const o of [...B.face.children, ...extras.children]) drop(o);
   const old = B.bodyMesh.material; B.bodyMesh.material = soft(tint(s.a), tint(s.b), s.pat); old.dispose();
-  B.limbMat.color.set(tint(s.limb)); B.handMat.color.set(tint(s.limb)); B.footMat.color.set(tint(s.foot || s.limb));
+  B.limbMat.color.set(tint(s.limb)); B.footMat.color.set(tint(s.foot || s.limb));
   const parts = MODELS[i]; B.bodyMesh.visible = !parts;
   for (const l of B.limbs) {
     if (l.own) { drop(l.own); l.own = null; } l.hand = null;
-    const hands = !parts && l.pose === 'arm' && MODELLED.hands; for (const m of l.g.children) m.visible = !parts && !hands && m !== l.finger;
-    if (hands) { l.g.add(l.own = new THREE.Group()); l.hand = putPart(hands['arm' + (l.side < 0 ? 'L' : 'R')], l.own, 0, B.handMat); }
+    l.root.copy(l.home); for (const m of l.g.children) m.visible = !parts && m !== l.finger;
   }
-  B.shape.scale.set(s.shape[0], s.shape[1], s.shape[0]);
+  B.shape.scale.set(s.shape[0], s.shape[1], s.shape[0]); B.calm = false; B.wide = 0;
   B.eyes = []; B.bodyMesh.userData.lid = soft(new THREE.Color(tint(s.a)).multiplyScalar(.82).getStyle());
   if (parts) return setModel(B, s, parts, hue);
   if (s.eyes) { const [x, y, r, open] = s.eyes; for (const k of x ? [-1, 1] : [0]) makeEye(B, B.face, k * x, y, front(x, y) + r * .25, r, open); }
@@ -1211,7 +1196,7 @@ function setSkin(B, i, hue = 0) {
 
 /* ───────── Menu ───────── */
 let paused = true;
-const faceIcon = (i, hue = 0) => { const s = SKINS[i], c = x => hue ? '#' + new THREE.Color(x).offsetHSL(hue, 0, 0).getHexString() : x; return `${s.eyes && !s.eyes[0] ? 'radial-gradient(circle at 50% 42%,#23102b 3px,#fff 3.5px 7px,#0000 7.5px)' : 'radial-gradient(circle at 33% 45%,#23102b 2px,#fff 2.5px 4.5px,#0000 5px),radial-gradient(circle at 67% 45%,#23102b 2px,#fff 2.5px 4.5px,#0000 5px)'},linear-gradient(${c(s.a)} 66%,${c(s.b)} 66%)`; };
+const faceIcon = i => `url(images/monsters/${SKINS[i].file}.webp) center/contain no-repeat`;
 const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3) : !ended();
 function drawMenu() {
   const live = !party && inPlay(); $('home').hidden = !!party; $('joining').hidden = true; $('lobby').hidden = !party; $('practice').hidden = !!party; $('pick').hidden = !!party?.k;
@@ -1621,6 +1606,9 @@ const IDLE = {
   doze(o, e, t) { o.z += .3 * e * Math.min(1, t / 1.6); o.x -= .14 * e; o.s += Math.sin(t * 3) * .03 * e; o.lid = -.75; o.mood = .12; o.arms = [[.25, -1, 0], [.25, -1, 0]]; },
   dance(o, e, t) { const w = Math.sin(t * 6); o.z += w * .2 * e; o.y += w * .35 * e; o.s += Math.abs(Math.cos(t * 6)) * .07 * e; o.arms = [[1, w * .9, .2], [1, -w * .9, .2]]; },
   roar(o, e, t) { o.x += .26 * e; o.y += Math.sin(t * 9) * .1 * e; o.s += .07 * e; o.mood = 1.3; o.arms = [[.8, .8, .5], [.8, .8, .5]]; },
+  grump(o, e, t) { const tap = Math.max(0, Math.sin(t * 9)); o.x -= .13 * e; o.y += Math.sin(t * 2.2) * .22 * e; o.s += tap * .05 * e; o.lid = .12; o.mood = .1; o.arms = [[1, -.75, .15], [1, -.75, .15]]; },
+  float(o, e, t) { o.up = (.26 + Math.sin(t * 4) * .07) * e; o.z += Math.sin(t * 2.6) * .16 * e; o.arms = [[1, Math.sin(t * 8) * .5 + .1, 0], [1, Math.sin(t * 8) * .5 + .1, 0]]; o.mood = .9; },
+  puffup(o, e, t) { o.s += (.12 + Math.sin(t * 5) * .1) * e; o.z += Math.sin(t * 10) * .04 * e; o.arms = [[1, .25, 0], [1, .25, 0]]; o.mood = 1.2; },
   scan(o, e, t) { o.y += Math.sin(t * 2.6) * .8 * e; o.s += (.09 - Math.abs(Math.sin(t * 2.6)) * .06) * e; o.arms = [[.6, -.9, .3], [.6, -.9, .3]]; },
   flex(o, e, t) { const p = Math.sin(t * 7) * .5 + .5; o.s += p * .07 * e; o.z += Math.sin(t * 3.5) * .1 * e; o.arms = [[.9, .35 + p * .7, .1], [.9, .35 + p * .7, .1]]; o.mood = 1; },
 };
@@ -1646,11 +1634,11 @@ function animateBean(B, dt) {
   const w = B.in.wish, turn = paused || w.lengthSq() < .02 ? Math.sin(t * .7) * .25 : clamp(Math.sin(Math.atan2(-w.x, -w.z) - P.yaw) * 1.2, -.6, .6);
   for (const e of eyes) {
     e.look.rotation.set(limp ? Math.sin(t * 15) * .5 : P.ground ? 0 : clamp(v.y * .06, -.4, .4), limp ? Math.cos(t * 15) * .5 : e.look.rotation.y + (turn - e.look.rotation.y) * .2, 0);
-    e.lid.rotation.x += ((ha > .3 ? -.62 : blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1));
+    e.lid.rotation.x += ((ha > .3 ? -.62 : blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1)); if (e.dot && (blink || ha > .3) && !limp) e.g.scale.y *= .18;
   }
   B.mood += ((limp ? -.7 : ha > .3 ? .25 + giggle * 1.1 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : paused ? .75 : .45 + run * .25) - B.mood) * .25;
   const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; 
-  if (mouth.jaws) for (const m of mouth.jaws) m.morphTargetInfluences[0] = 1 - clamp(B.mood, 0, 1);
+  if (mouth.jaws) for (const m of mouth.jaws) m.morphTargetInfluences[0] = 1 - clamp(B.calm ? (B.mood - .72) * 3 : B.mood, 0, 1);
   else { mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp; }
   P.emote = limp ? 0 : Math.max(0, P.emote - dt); const rude = P.emote > 0 && P.state !== 'dive';
   for (const l of limbs) {
@@ -1659,13 +1647,13 @@ function animateBean(B, dt) {
     const sw = Math.sin(P.phase + (l.side > 0 ? Math.PI : 0)), d = a2;
     if (l.pose === 'top') d.copy(l.dir).applyQuaternion(idleQ);
     else if (l.pose === 'leg') P.state === 'dive' ? d.set(l.side * .15, -1, .1) : P.ground ? d.set(0, -1, sw * 1.1 * run) : d.set(l.side * .25, -1, -.5 * l.side);
-    else if (P.hang) d.set(l.side * .15, 1, -.55);
+    else if (P.hang) d.set(l.side * (.15 + B.wide * .6), 1, -.55);
     else if (B.in.grab && !paused && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
-    else if (rude && l.side > 0) d.set(.42, 1 + Math.sin(P.emote * 14) * .16, -.12);
+    else if (rude && l.side > 0) d.set(.42 + B.wide, 1 + Math.sin(P.emote * 14) * .16, -.12);
     else if (ha > .1 && P.state === 'run') d.set(l.side * .9, giggle * .8 - .55, -.55);
-    else if (P.done) d.set(l.side * .5, 1, 0);
-    else if (P.state === 'dive') d.set(l.side * .25, 1, -.1);
-    else if (!P.ground) d.set(l.side, .75, 0);
+    else if (P.done) d.set(l.side * (.5 + B.wide), 1, 0);
+    else if (P.state === 'dive') d.set(l.side * (.25 + B.wide), 1, -.1);
+    else if (!P.ground) d.set(l.side * (1 + B.wide), .75, 0);
     else {
       d.set(l.side * .75, -.8, -sw * 1.2 * run);
       if (o.arms) { const [ox, oy, oz] = o.arms[l.side < 0 ? 0 : 1]; d.normalize().lerp(a3.set(l.side * ox, oy, -oz).normalize(), e).applyQuaternion(idleQ); }

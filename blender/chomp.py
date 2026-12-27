@@ -1,5 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hand import *
+from monster import *
 import time; t0 = time.time()
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 SKIN, TOY, GLASS = ('skin', .42), ('toy', .4), ('glass', .05, 0, .55)
@@ -70,8 +70,8 @@ def snorkel(p): return np.minimum(tube(p, SP, .048), cone(p, (-.553, .005, .99),
 build('snorkel', snorkel, (-.75, -.15, .05), (-.25, .65, 1.25), .024, lambda p, n: mix(mix(np.broadcast_to(teal, p.shape), white, step(.0, .06, p[:, 2] - .84) * (p[:, 2] < .93)), beak, step(.93, .94, p[:, 2])), TOY)
 # Moving parts, each with its own origin
 def tail(p): return tube(p, [(0, 0, -.1), (0, 0, .1), (0, -.03, .32), (0, -.12, .52)], .2, .05)
-build('tail1', tail, (-.35, -.4, -.4), (.35, .35, .7), .034, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.3, .9, -n[:, 1]) * .1 + step(.1, .5, p[:, 2]) * .35), SKIN, 'tail')
-build('tail2', lambda p: np.minimum(cone(p, (0, .13, .13), (0, .27, .19), .08, .02), cone(p, (0, .06, .33), (0, .18, .41), .062, .018)), (-.2, -.1, 0), (.2, .4, .55), .024, flat(orange), SKIN, 'tail')
+build('tail1', tail, (-.35, -.4, -.4), (.35, .35, .7), .034, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.3, .9, -n[:, 1]) * .1 + step(.1, .5, p[:, 2]) * .35), SKIN, 'top0')
+build('tail2', lambda p: np.minimum(cone(p, (0, .13, .13), (0, .27, .19), .08, .02), cone(p, (0, .06, .33), (0, .18, .41), .062, .018)), (-.2, -.1, 0), (.2, .4, .55), .024, flat(orange), SKIN, 'top0')
 for s, nm in ((1, 'R'), (-1, 'L')):
     arm('arm' + nm, s, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.24, -.42, p[:, 2]) * .3))
     build('leg' + nm, lambda p: su(cone(p, (0, 0, .1), (0, .0, -.28), .2, .13), ell(p, (0, .06, -.35), (.15, .2, .1)), .06), (-.35, -.3, -.6), (.35, .4, .45), .032, lambda p, n: mix(np.broadcast_to(blue, p.shape), deep, step(-.1, -.4, p[:, 2]) * .3), SKIN, 'leg' + nm)
@@ -80,17 +80,4 @@ for s, nm in ((1, 'R'), (-1, 'L')):
         plate = -su(-(-su(-(np.abs(x) - w), -(np.abs(y - .3) - .3 + .9 * x * x), .09)), -(np.abs(p[..., 2] + .425 + .014 * np.cos(x / w * 8) * step(.15, .45, y)) - .03), .03)
         cup = np.maximum(np.abs(ell(p, (0, .06, -.355), (.165, .215, .115))) - .018, p[..., 2] + .33); return su(plate * .8, cup, .03)
     build('fin' + nm, fin, (-.5, -.3, -.55), (.55, .75, -.2), .03, lambda p, n: mix(np.broadcast_to(beak, p.shape), yellow, step(.3, .62, p[:, 1]) * .8), TOY, 'leg' + nm)
-print('PROBE meshed', round(time.time() - t0, 1), 's', sum(len(q['q']) for q in PARTS) * 2, 'triangles', {q['ob'].name: len(q['q']) * 2 for q in PARTS}); shade(); print('PROBE shaded', round(time.time() - t0, 1)); keys()
-glass = [q['ob'] for q in PARTS if q['ob'].name == 'glass'][0]
-names = [join('body', 'body'), join('tail', 'tail')] + [join(k + n, k + n) for k in ('arm', 'leg') for n in 'RL']
-out = os.path.dirname(os.path.abspath(__file__))
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in names]
-bpy.ops.export_scene.gltf(filepath=out + '/chomp.glb', export_format='GLB', use_selection=True, export_yup=True, export_morph=True, export_morph_normal=True, export_vertex_color='MATERIAL', export_animations=False)
-print('PROBE glb', os.path.getsize(out + '/chomp.glb') // 1024, 'KB')
-O = {o.name: o for o in names} # pose for the pictures
-for s, n in ((1, 'R'), (-1, 'L')): O['arm' + n].location = (s * .5, .03, 0); O['arm' + n].rotation_euler = (math.radians(12), math.radians(-s * 48), 0); O['leg' + n].location = (s * .24, 0, -.54)
-O['armR'].rotation_euler = (math.radians(-8), math.radians(180 + 24), 0); O['armR'].data.shape_keys.key_blocks['rude'].value = 1
-O['tail'].location = (0, -.42, -.06); O['tail'].rotation_euler = (math.radians(68), 0, 0)
-bpy.ops.wm.save_as_mainfile(filepath=out + '/chomp.blend')
-stage(out + '/chomp', [((2.1, 4.6, 1.3), (0, .05, 0)), ((-2.3, -4.4, 1.7), (0, 0, 0)), ((0, 5.1, .5), (0, 0, 0))], EYES)
-print('PROBE done', round(time.time() - t0, 1), 's')
+finish('chomp', [dict(p=[x, y, z], r=r, open=.95, tilt=0, dot=False) for x, y, z, r in EYES], [tops_at((0, -.42, -.06), (0, -1, .35), .5, 60)], lid='#3273d2')

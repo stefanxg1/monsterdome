@@ -2,7 +2,7 @@
 
 # MONSTERDOME
 
-A silly 3D party platformer that runs in the browser. Three knockout races, a last-one-standing final and one crown.
+A silly 3D party platformer for laptops that runs in the browser. Twelve monsters, three knockout races, a last-one-standing final and one crown.
 
 **Play:** https://stefanxg1.github.io/monsterdome/
 
@@ -12,7 +12,7 @@ A silly 3D party platformer that runs in the browser. Three knockout races, a la
 
 ## Controls
 
-WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mouse to grab, F to be rude, G to laugh, M for the menu. Touch controls appear on phones.
+WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mouse to grab, F to be rude, G to laugh, M for the menu.
 
 ## How it works
 
