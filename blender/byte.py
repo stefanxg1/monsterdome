@@ -17,4 +17,4 @@ build('bolt', decal(torso, .0, -.36, lambda u, v: poly(u, v, BOLT) - .012, .03),
 for i, s in enumerate((-1, 1)):
     build('rod', lambda p: near(cone(p, (0, 0, -.05), (0, 0, .24), .024, .02), ell(p, (0, 0, -.02), (.06, .06, .04))), (-.1, -.1, -.1), (.1, .1, .3), .018, flat(P), TOY, top(i)); build('bulb', lambda p: ball(p, (0, 0, .3), .088), (-.12, -.12, .18), (.12, .12, .42), .024, flat('#ffc21f'), TOY, top(i))
 limbs(W, P, P, P, .1, cuff=P)
-finish('byte', [], [tops_at((s * .16, 0, .72), (s * .45, 0, 1), .32, 75) for s in (-1, 1)], armat=(.44, -.2), wide=.7, warm='#4a3a8a')
+finish('byte', [], [tops_at((s * .16, 0, .72), (s * .45, 0, 1), .32, 75) for s in (-1, 1)], armat=(.44, -.2), warm='#4a3a8a', wide=1)

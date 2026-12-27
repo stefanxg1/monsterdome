@@ -12,7 +12,7 @@ A silly 3D party platformer for laptops that runs in the browser. Twelve monster
 
 ## Controls
 
-WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mouse to grab, F to be rude, G to laugh, M for the menu.
+WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mouse to grab, F to be rude, G to laugh, M for the menu. After you finish a race, walk around behind the line or press C to watch the others.
 
 ## How it works
 

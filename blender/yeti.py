@@ -16,4 +16,4 @@ for s in (-1, 1):
     build('lash', line(inner, arc(s * .16, .24), .02), (-.4, .2, .1), (.4, .7, .4), .017, flat('#2b1450'), TOY)
     build('horn', horn([(s * .36, 0, .5), (s * .57, 0, .6), (s * .66, 0, .78), (s * .56, .02, .95)], .135, 4), (-.9, -.25, .3), (.9, .25, 1.1), .03, lambda p, n: mix(flat(P)(p, n), rgb('#b48cf0'), step(.75, 1, p[:, 2])), SKIN)
 limbs(W, P, W, P, .115, toes=True, fuzzy=True)
-finish('yeti', [], [], calm=True, wide=.5, warm='#8aa0e0')
+finish('yeti', [], [], calm=True, warm='#8aa0e0', wide=0.75)

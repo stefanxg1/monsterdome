@@ -65,7 +65,7 @@ def fur(solid, rows, L=.13, r=.085, gap=.19, out=.05, tip=.022, skip=lambda x, y
 def limbs(arm_c, hand_c, leg_c, foot_c, thick=.1, toes=False, cuff=None, fuzzy=False):
     A, H, G, F = map(rgb, (arm_c, hand_c, leg_c, foot_c))
     for s, nm in ((1, 'R'), (-1, 'L')):
-        arm('arm' + nm, s, lambda p, n: mix(np.broadcast_to(A, p.shape), H, step(-.29, -.33, p[:, 2])), thick)
+        arm('arm' + nm, s, lambda p, n: mix(np.broadcast_to(A, p.shape), H, step(-.255, -.285, p[:, 2])), thick)
         if fuzzy: # a sleeve of fur over the wrist
             base = lambda p: cone(p, (0, 0, .02), (0, 0, -.26), thick * 1.12, thick * .98)
             def sleeve(p):
@@ -74,7 +74,7 @@ def limbs(arm_c, hand_c, leg_c, foot_c, thick=.1, toes=False, cuff=None, fuzzy=F
                     for j in range(7): a = (j + i / 2) * 2 * math.pi / 7; u = V(math.sin(a), math.cos(a), 0) * thick; d = su(d, cone(p, u * .6 + V(0, 0, z + .04), u * 1.35 + V(0, 0, z - .09), .055, .018), .02)
                 return d
             build('sleeve' + nm, sleeve, (-.3, -.3, -.45), (.3, .3, .22), .032, flat(A), SKIN, 'arm' + nm)
-        if cuff: build('cuff' + nm, lambda p: ring(p, (0, 0, -.3), thick * .82, .032), (-.2, -.2, -.36), (.2, .2, -.24), .022, flat(cuff), TOY, 'arm' + nm)
+        if cuff: build('cuff' + nm, lambda p: ring(p, (0, 0, -.27), thick * .84, .032), (-.2, -.2, -.33), (.2, .2, -.21), .022, flat(cuff), TOY, 'arm' + nm)
         def leg(p):
             d = su(cone(p, (0, 0, .12), (0, 0, -.27), .2, .15), ell(p, (0, .05, -.345), (.17, .215, .115)), .06)
             if toes: d = smin([d] + [ball(p, (x, .22 - abs(x) * .3, -.375), .065) for x in (-.1, 0, .1)], .02)

@@ -17,4 +17,4 @@ build('planet', decal(suit, .33, -.33, lambda u, v: np.hypot(u, v) - .05, .03), 
 for i, s in enumerate((-1, 1)):
     build('rod', lambda p: near(cone(p, (0, 0, -.03), (0, 0, .15), .026, .022), ell(p, (0, 0, -.01), (.065, .065, .035))), (-.1, -.1, -.08), (.1, .1, .22), .018, flat(P), TOY, top(i)); build('ball', lambda p: ball(p, (0, 0, .22), .095), (-.13, -.13, .1), (.13, .13, .34), .025, flat('#8a4be8'), TOY, top(i))
 limbs(P, P, P, P, .1, cuff='#ffffff')
-finish('zorp', [eye(solid, 0, .37, .145, open=1.05, out=.55)] + [eye(solid, s * .26, .3, .115, open=.95, out=.55) for s in (-1, 1)], [tops_at((s * .42, 0, .77), (s * .75, 0, .8), .25, 80) for s in (-1, 1)], lid='#5227b0', calm=True, armat=(.52, -.18), wide=.55, warm='#2a1a6a')
+finish('zorp', [eye(solid, 0, .37, .145, open=1.05, out=.55)] + [eye(solid, s * .26, .3, .115, open=.95, out=.55) for s in (-1, 1)], [tops_at((s * .42, 0, .77), (s * .75, 0, .8), .25, 80) for s in (-1, 1)], lid='#5227b0', calm=True, armat=(.52, -.18), warm='#2a1a6a', wide=0.7)

@@ -19,4 +19,4 @@ def petals(p):
 build('flower', petals, (-.42, -.42, -.05), (.42, .42, .35), .026, lambda p, n: mix(flat('#ff7fb4')(p, n), rgb('#ff4f93'), step(.18, .05, np.hypot(p[:, 0], p[:, 1]))), SKIN, 'top0'); build('eye', lambda p: ell(p, (0, 0, .15), (.095, .095, .07)), (-.15, -.15, .03), (.15, .15, .27), .022, flat('#ffc62a'), SKIN, 'top0')
 build('stem', lambda p: cone(p, (0, 0, -.08), (0, 0, .1), .05, .05), (-.1, -.1, -.15), (.1, .1, .18), .024, flat(L), SKIN, 'top0')
 limbs(L, L, L, L, .1)
-finish('prickle', [eye(base, s * .2, .2, .155, open=.5, tilt=-s * .4) for s in (-1, 1)], [tops_at((.17, .06, .62), (.25, .35, 1), .3, 80)], lid='#2f8a30', calm=True, warm='#1f5a3a')
+finish('prickle', [eye(base, s * .2, .2, .155, open=.5, tilt=-s * .4) for s in (-1, 1)], [tops_at((.17, .06, .62), (.25, .35, 1), .3, 80)], lid='#2f8a30', calm=True, warm='#1f5a3a', wide=0.45)

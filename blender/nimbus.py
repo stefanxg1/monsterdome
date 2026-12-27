@@ -19,4 +19,4 @@ for i, s in enumerate((-1, 1)): # feathers fan out from the shoulder; along s*x 
     build('wing', lambda p: smin([cone(p * V(1, 1.7, 1), a, b, r, r * .95) for a, b, r in FE], .012) * .75, (-.45, -.15, -.15), (.45, .15, .7), .028, lambda p, n: mix(flat('#ffffff')(p, n), rgb('#e6d8ff'), step(.1, -.1, p[:, 2]) * .5), ('skin', .6), top(i))
 build('halo', lambda p: ring(p, (0, 0, .2), .25, .045), (-.35, -.35, .1), (.35, .35, .3), .024, flat('#ffd75a'), ('halo', .3), 'top2')
 limbs(L, '#e6d8ff', L, '#c9b2f5', .1)
-finish('nimbus', [], [tops_at((s * .5, -.2, .2), (s, -.25, .75), .4, 55) for s in (-1, 1)] + [tops_at((0, 0, .7), (0, 0, 1), .25, 60)], armat=(.58, -.08), wide=.2, warm='#9a7fd8')
+finish('nimbus', [], [tops_at((s * .5, -.2, .2), (s, -.25, .75), .4, 55) for s in (-1, 1)] + [tops_at((0, 0, .7), (0, 0, 1), .25, 60)], armat=(.58, -.08), warm='#9a7fd8', wide=0.75)

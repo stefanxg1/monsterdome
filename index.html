@@ -45,7 +45,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #codebox{background:var(--pink);color:#fff;border-radius:20px;padding:12px;text-align:center}#codebox b{display:block;font:400 54px/1 "Lilita One",Nunito,sans-serif;letter-spacing:.12em;margin-right:-.12em;user-select:text;-webkit-user-select:text}
 #menu #count2{margin:6px 0 0}#who{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#who li{display:flex;align-items:center;gap:8px;background:#f7edf3;border-radius:99px;padding:6px 14px 6px 8px}#who i{width:34px;height:32px}
 #practice{margin-top:14px}summary{font:400 20px "Lilita One",Nunito,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}summary::after{content:"+";margin-left:auto;font-size:26px}[open]>summary::after{content:"–"}
-#tags b{position:fixed;left:0;top:0;background:#fffffff0;border-radius:99px;padding:1px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
+#tags .me{background:#ff3d8b;color:#fff}#tags b{position:fixed;left:0;top:0;background:#fffffff0;border-radius:99px;padding:1px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
 #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#levels button{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;font-size:15px}
 #levels i{flex:none;width:28px;height:36px;border-radius:10px;background:linear-gradient(var(--b) 60%,var(--a) 60%)}#levels small{display:block;font-size:13px;opacity:.8}
 #skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#skins button{display:grid;justify-items:center;gap:0;padding:2px 0 6px;font-size:13px}
@@ -613,7 +613,7 @@ function setState({ P, pBody, pCol }, s) {
 }
 function respawn(B = me) {
   const { P, pBody, pObj, limbs } = B, [, y, z] = level.checkpoints[P.cp], mine = B === me, w = mine ? 1.5 : 4.5;
-  pBody.setTranslation(P.cp ? { x: rand(-w, w), y: y + 4, z: z + rand(-.4, .4) } : { x: B.slot[0], y: y + 4 + (B.slot[2] || 0), z: B.slot[1] }, true); pBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  const home = roams(B); pBody.setTranslation(home ? { x: rand(-3, 3), y: level.finish.y + 3, z: level.finish.z - 6 } : P.cp ? { x: rand(-w, w), y: y + 4, z: z + rand(-.4, .4) } : { x: B.slot[0], y: y + 4 + (B.slot[2] || 0), z: B.slot[1] }, true); pBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
   pBody.setLinvel({ x: 0, y: 0, z: 0 }, true); pBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   P.yaw = B.slot[3] || 0; if (mine) cam.yaw = 0; P.hit.set(0, 0, 0); P.jumpBuf = 0; setState(B, 'run'); P.stand = 1; sync(pObj, true);
   for (const l of limbs) { l.tip.copy(pObj.p1).add(l.root); l.vel.set(0, 0, 0); }
@@ -623,6 +623,8 @@ function respawn(B = me) {
 /* ───────── The race ───────── */
 const race = { count: 3, on: false, time: 0, finished: 0, over: false };
 const survival = () => !!LEVELS[level.i].survival, alive = () => beans.filter(B => !B.P.out), ended = () => P.done || P.out || P.lost, stage = () => !!LEVELS[level.i].stage;
+// Through the finish with others still running: walk about, jump and emote there, or watch the rest. The line itself is a wall from behind.
+const roams = B => B.P.done && !B.P.lost && !!level.finish && !!show && show.phase !== 'board', still = () => ended() && !roams(me);
 const shuffle = (a, roll = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = roll(i) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const GRID = [[0, 2.2], [-4.4, 2.2], [4.4, 2.2], ...[-5.1, -1.7, 1.7, 5.1].map(x => [x, -.4]), ...[-5, -2.5, 0, 2.5, 5].map(x => [x, -3])];
@@ -966,11 +968,11 @@ function drawParty(list = others()) {
 }
 function drawTags() {
   const show1 = party?.k && !paused, lob = inLobby(), box = $('tags');
-  for (const B of rivals) {
-    const name = lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
+  for (const B of beans) {
+    const name = B === me ? (lob || show1) && !P.out && (nick(save.name) || SKINS[me.skin].name) : lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
     if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== name) B.tag.textContent = name;
-    const p = a1.copy(B.bean.position); p.y += lob ? 1.4 : 1.75; const far = p.distanceTo(camera.position); p.project(camera);
-    B.tag.hidden = p.z > 1 || far > 45; B.tag.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px,${(1 - p.y) / 2 * innerHeight}px) translate(-50%,-100%)`;
+    const p = a1.copy(B.bean.position); p.y += lob ? 1.75 : 1.85; const far = p.distanceTo(camera.position); p.project(camera);
+    B.tag.hidden = p.z > 1 || far > 70; B.tag.className = B === me ? 'me' : ''; B.tag.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px,${(1 - p.y) / 2 * innerHeight}px) translate(-50%,-100%)`;
   }
 }
 
@@ -1021,7 +1023,8 @@ function playerInput() {
   let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
   let iz = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) + stick.y;
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
-  if (ended() || !race.on) { ix = iz = 0; wantDive = false; P.jumpBuf = 0; }
+  if (still() || !race.on) { ix = iz = 0; wantDive = false; P.jumpBuf = 0; }
+  if (spying && (ix || iz || wantDive || P.jumpBuf > 0 || !roams(me))) spying = null; // any move brings you back to yourself
   P.ix = ix;
   const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
   me.in.wish.set(ix * c + iz * s, 0, -ix * s + iz * c); me.in.hold = jumpHeld(); me.in.dive = wantDive; me.in.grab = !ended() && ['KeyE', 'mouse2', 'touchgrab'].some(k => keys.has(k)); wantDive = false;
@@ -1036,7 +1039,7 @@ const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(sa
 const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist: 8.5, idle: 9, at: new V3(0, 2, 1) };
 let wantDive = false;
 const jumpHeld = () => keys.has('Space') || keys.has('touchjump');
-const pressJump = () => { if (P.out) { const l = alive(); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
+const pressJump = () => { if (P.out) { const l = friendsFirst(alive()); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
 const RUDE = 0, LAUGH = 1, LAUGHING = 2.1;
 function emote(B, kind) { const { P } = B; P.emote = P.laugh = 0; if (kind === LAUGH) { P.laugh = LAUGHING; sfx('laugh', B); } else P.emote = 1.8; }
 const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
@@ -1053,7 +1056,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') pressJump();
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressDive();
   if (e.code === 'KeyF') pressEmote(); if (e.code === 'KeyG') pressEmote(LAUGH);
-  if (e.code === 'KeyR') ended() ? show || restart() : survival() || respawn();
+  if (e.code === 'KeyC') spy();
+  if (e.code === 'KeyR') roams(me) ? respawn() : ended() ? show || restart() : survival() || respawn();
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; });
@@ -1467,7 +1471,7 @@ function control(B) {
       v.y = T.jump * (P.slow < 1 ? .75 : 1) + Math.max(0, P.ground ? P.groundV.y : 0); P.jumped = true; P.jumpBuf = 0; P.squashV += 7; sfx('jump', B);
     }
     if (P.jumped && !hold && v.y > 4) v.y -= 40 * STEP;
-    if (dive && !P.done) {
+    if (dive && (!P.done || roams(B))) {
       if (wish.lengthSq() > .02) P.yaw = Math.atan2(-wish.x, -wish.z);
       // A lunge up to a top speed, not a flat boost, so a running dive does not sail off
       const fwd = new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), along = v.dot(fwd), vy = v.y;
@@ -1528,6 +1532,7 @@ function step() {
   for (const { P } of live) if (P.grab) { P.slow = Math.min(P.slow, T.holdSlow); P.grab.P.slow = T.heldSlow; P.grab.P.held = true; }
   for (const B of live) if (own(B) || !B.net) control(B); else steer(B);
   for (const B of live) tug(B);
+  for (const B of live) if (own(B) && roams(B)) { const v = vel(B), past = pos(B).z - (level.finish.z - 1); if (past > -.4 && v.z > -past * 6) { v.z = -Math.max(past, 0) * 6; B.pBody.setLinvel(v, true); } } // no way back over the line
   for (const { o, fn, home } of movers) { const q = new Q(), p = home.clone(); fn(simTime, q, p); o.body.setNextKinematicRotation(q); o.body.setNextKinematicTranslation(p); }
   const before = live.map(vel);
   world.step();
@@ -1589,9 +1594,13 @@ function progress(B) {
 }
 
 // Once out, you watch somebody who is left. Jump switches to the next one.
+// Behind the finish line C does the same for whoever is still running. Friends come first.
+let spying = null;
+const friendsFirst = l => [...l.filter(B => B.peer), ...l.filter(B => !B.peer)], running = () => friendsFirst(show.field.filter(B => B !== me && !B.P.done && !B.P.out && !B.P.lost));
+function spy() { if (!roams(me)) return; const l = running(); spying = l[l.indexOf(spying) + 1] || null; }
 function watched() {
-  if (!P.out) return me;
-  if (!watching || watching.P.out) watching = alive()[0];
+  if (!P.out) { if (spying && (!roams(me) || !running().includes(spying))) spying = roams(me) && running()[0] || null; return spying || me; }
+  if (!watching || watching.P.out) watching = friendsFirst(alive())[0];
   return watching || me;
 }
 
@@ -1620,7 +1629,7 @@ function animateBean(B, dt) {
   if (B === me && run > .3 && P.state === 'run' && (P.phase / Math.PI | 0) !== stride) sfx('step', B, .35 + run * .3);
   P.squashV += ((1 - P.squash) * 320 - P.squashV * 13) * dt; P.squash = clamp(P.squash + P.squashV * dt, .6, 1.4);
   // Standing still: breathe and shift about, and every few seconds do your own little move
-  const still = P.ground && P.state === 'run' && run < .06 && !P.done && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
+  const still = P.ground && P.state === 'run' && run < .06 && (!P.done || roams(B) && P.cheer > 2.2 && (B === me || B.peer)) && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
   const it = P.idleT + (B === me ? 0 : (B.slot[0] * 1.7 + B.slot[1] * 1.1 + 30) % 6.5), mt = it % 6.5 - 1.6, e = P.still * clamp(Math.min(mt, 2.8 - mt) * 4, 0, 1);
   const o = { x: 0, y: 0, z: Math.sin(it * 1.7) * .045 * P.still, s: 1 + Math.sin(it * 3.1) * .022 * P.still, up: 0, arms: null };
   if (e > 0) IDLE[SKINS[B.skin].idle](o, e, mt);
@@ -1640,7 +1649,7 @@ function animateBean(B, dt) {
   const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; 
   if (mouth.jaws) for (const m of mouth.jaws) m.morphTargetInfluences[0] = 1 - clamp(B.calm ? (B.mood - .72) * 3 : B.mood, 0, 1);
   else { mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp; }
-  P.emote = limp ? 0 : Math.max(0, P.emote - dt); const rude = P.emote > 0 && P.state !== 'dive';
+  P.cheer = P.done ? (P.cheer || 0) + dt : 0; P.emote = limp ? 0 : Math.max(0, P.emote - dt); const rude = P.emote > 0 && P.state !== 'dive';
   for (const l of limbs) {
     const root = a1.copy(l.root); if (l.pose === 'leg') root.y += o.up; else { root.y = (root.y + .5) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
     root.applyQuaternion(bean.quaternion).add(bean.position);
@@ -1651,14 +1660,14 @@ function animateBean(B, dt) {
     else if (B.in.grab && !paused && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
     else if (rude && l.side > 0) d.set(.42 + B.wide, 1 + Math.sin(P.emote * 14) * .16, -.12);
     else if (ha > .1 && P.state === 'run') d.set(l.side * .9, giggle * .8 - .55, -.55);
-    else if (P.done) d.set(l.side * (.5 + B.wide), 1, 0);
+    else if (P.done && !(roams(B) && P.cheer > 2.2 && (B === me || B.peer))) d.set(l.side * (.5 + B.wide), 1, 0);
     else if (P.state === 'dive') d.set(l.side * (.25 + B.wide), 1, -.1);
     else if (!P.ground) d.set(l.side * (1 + B.wide), .75, 0);
     else {
       d.set(l.side * .75, -.8, -sw * 1.2 * run);
       if (o.arms) { const [ox, oy, oz] = o.arms[l.side < 0 ? 0 : 1]; d.normalize().lerp(a3.set(l.side * ox, oy, -oz).normalize(), e).applyQuaternion(idleQ); }
     }
-    d.normalize().multiplyScalar(l.len).applyQuaternion(bean.quaternion).add(root);
+    d.normalize().multiplyScalar(l.len * (rude && l.side > 0 && l.pose === 'arm' ? 1.25 : 1)).applyQuaternion(bean.quaternion).add(root);
     const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? 7 : 20;
     const n = Math.max(1, Math.ceil(dt / (B === me ? .006 : .012))), h = dt / n;
     for (let i = 0; i < n; i++) {
@@ -1668,7 +1677,7 @@ function animateBean(B, dt) {
     if (l.pose === 'leg' && o.up) l.tip.y = Math.max(l.tip.y, P.groundY + .12 + o.up);
     if (P.ground && l.tip.y < P.groundY + .12) { l.tip.y = P.groundY + .12; l.vel.y = Math.max(0, l.vel.y); }
     a3.subVectors(l.tip, root); if (a3.lengthSq() < 1e-6) a3.copy(down);
-    const len = clamp(a3.length(), l.len * .7, l.len * 1.15); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
+    const len = clamp(a3.length(), l.len * .7, l.len * (rude && l.side > 0 && l.pose === 'arm' ? 1.3 : 1.15)); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
     l.g.position.copy(root);
     if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(idleQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); }
     else if (l.pose === 'arm') { // palms keep facing the way the body does, whichever way the arm points
@@ -1692,7 +1701,7 @@ function render(dt, alpha) {
     B.face.visible = B === me || B.bean.position.distanceTo(eye) < 45;
     if (B.root.visible) animateBean(B, dt);
   }
-  marker.visible = !paused && (P.out || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
+  marker.visible = !paused && !(party?.k && seen === me) && (P.out || seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
   shaderTime.value += dt; star.rotation.y += dt * 1.6;
   for (let i = 0; i < N; i++) {
     const b = parts[i]; if (b.life > 0) { b.life -= dt; b.v.y += b.g * dt; b.p.addScaledVector(b.v, dt); b.v.multiplyScalar(Math.exp(-1.5 * dt)); }
@@ -1725,7 +1734,7 @@ function render(dt, alpha) {
   put('place', race1 ? `${P.out ? 'Watching' : `${nth(place(me))} of ${show.field.length}`}\n${race.finished} of ${cut()} through` : survival() ? (P.rank ? `${nth(P.rank)} of ${show ? show.finalists : beans.length}` : `${alive().length} left`) : `${nth(place(me))} of ${show && stage() ? beans.length : alive().length}`);
   $('place').className = race1 && !P.out && place(me) <= cut() ? 'safe' : '';
   const tell = !show ? (survival() && race.time < 3 ? GOAL : '') : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round over!')
-    : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press Space'} to switch.` : P.done ? P.rank ? `You’re through in ${nth(P.rank)}! Waiting for the rest.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! ' + GOAL : `Round ${show.round + 1}: the first ${cut()} go through.`;
+    : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press Space'} to switch.` : P.done ? P.rank ? spying ? `Watching ${called(spying)}. C for the next one, move to go back.` : `You’re through in ${nth(P.rank)}! Run around, or press C to watch the others.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! ' + GOAL : `Round ${show.round + 1}: the first ${cut()} go through.`;
   put('goal', tell); $('goal').hidden = paused || !tell;
   put('count', race.on ? 'Go!' : String(Math.max(1, Math.ceil(race.count)))); if (!paused) countSound($('count').textContent); $('count').hidden = paused || (race.on && race.time > .8);
   $('hint').style.opacity = race.time > 9 || P.out ? 0 : 1;
@@ -1746,7 +1755,7 @@ function advance(dt) {
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
 // A party goes on while your tab is in the background and the browser has stopped drawing it
 setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
-window.game = { get party() { return party; }, folk, emote, net, gather, advance, drawTags, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, TUNES, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, renderer, loadLevel, setSkin, openMenu, closeMenu, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
+window.game = { get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, TUNES, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, spy, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
 $('load').hidden = true;
 } catch (e) { fail(e); }
 </script>

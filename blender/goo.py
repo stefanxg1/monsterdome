@@ -18,4 +18,4 @@ for i, (x, y, z, L1, r) in enumerate([(-.28, 0, .52, .2, .075), (.24, .02, .56, 
     build('stalk', lambda p: su(cone(p, (0, 0, -.06), (0, 0, L1), .06, .028), ball(p, (0, 0, L1 + r * .8), r), .03), (-.2, -.2, -.15), (.2, .2, .5), .024, lambda p, n: mix(flat(G)(p, n), rgb(L), step(.1, .3, p[:, 2])), ('skin', .16), top(i))
 build('drop', lambda p: ball(p, (.0, 0, .56), .085), (-.12, -.12, .44), (.12, .12, .68), .022, flat(L), ('skin', .16), 'top1')
 limbs(G, G, G, G, .1)
-finish('goo', [eye(solid, s * .185, .22, .155, open=.12) for s in (-1, 1)], [tops_at((-.28, 0, .52), (-.35, 0, 1), .3, 60), tops_at((.2, .02, .58), (.25, 0, 1), .4, 45)], lid='#5fc21a', warm='#1f7a2a')
+finish('goo', [eye(solid, s * .185, .22, .155, open=.12) for s in (-1, 1)], [tops_at((-.28, 0, .52), (-.35, 0, 1), .3, 60), tops_at((.2, .02, .58), (.25, 0, 1), .4, 45)], lid='#5fc21a', warm='#1f7a2a', wide=0.25)

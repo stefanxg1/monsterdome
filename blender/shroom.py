@@ -17,4 +17,4 @@ build('flap', lambda p: rbox(p, (-.24, by + .012, -.33), (.18, .08, .075), .04),
 build('badge', lambda p: np.maximum(ell(p, (-.24, by + .085, -.37), (.062, .03, .055)), -(p[..., 2] + .38)), (-.35, by, -.45), (-.15, by + .15, -.28), .013, flat(R), TOY)
 build('stem', lambda p: ell(p, (-.24, by + .08, -.4), (.032, .03, .04)), (-.35, by, -.47), (-.15, by + .15, -.33), .013, flat('#fff8ee'), TOY)
 limbs(C, C, C, C, .1)
-finish('shroom', [eye(solid, s * .15, .07, .078, dot=True, out=.45) for s in (-1, 1)], [tops_at((0, 0, .5), (0, 0, 1), .22, 240)], wide=.8, warm='#8a4a5a')
+finish('shroom', [eye(solid, s * .15, .07, .078, dot=True, out=.45) for s in (-1, 1)], [tops_at((0, 0, .5), (0, 0, 1), .22, 240)], warm='#8a4a5a', wide=0.95)

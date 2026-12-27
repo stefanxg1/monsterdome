@@ -80,4 +80,4 @@ for s, nm in ((1, 'R'), (-1, 'L')):
         plate = -su(-(-su(-(np.abs(x) - w), -(np.abs(y - .3) - .3 + .9 * x * x), .09)), -(np.abs(p[..., 2] + .425 + .014 * np.cos(x / w * 8) * step(.15, .45, y)) - .03), .03)
         cup = np.maximum(np.abs(ell(p, (0, .06, -.355), (.165, .215, .115))) - .018, p[..., 2] + .33); return su(plate * .8, cup, .03)
     build('fin' + nm, fin, (-.5, -.3, -.55), (.55, .75, -.2), .03, lambda p, n: mix(np.broadcast_to(beak, p.shape), yellow, step(.3, .62, p[:, 1]) * .8), TOY, 'leg' + nm)
-finish('chomp', [dict(p=[x, y, z], r=r, open=.95, tilt=0, dot=False) for x, y, z, r in EYES], [tops_at((0, -.42, -.06), (0, -1, .35), .5, 60)], lid='#3273d2')
+finish('chomp', [dict(p=[x, y, z], r=r, open=.95, tilt=0, dot=False) for x, y, z, r in EYES], [tops_at((0, -.42, -.06), (0, -1, .35), .5, 60)], lid='#3273d2', wide=0.35)

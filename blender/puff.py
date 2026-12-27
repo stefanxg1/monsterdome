@@ -27,4 +27,4 @@ for i in (0, 1): build('fin', fan(.72, .38), (-.4, -.1, -.15), (.4, .1, .4), .02
 build('tail', lambda p: fan(.62, .42)(p[..., [1, 0, 2]]), (-.1, -.4, -.15), (.1, .4, .45), .026, lambda p, n: mix(flat(Y)(p, n), rgb('#ff9f1f'), step(.15, .0, p[:, 2])), SKIN, 'top2')
 for (x, z, r) in ((-.03, .2, .11), (.13, .0, .07)): build('bubble', lambda p: ball(p, (x, 0, z), r), (x - .15, -.15, z - .15), (x + .15, .15, z + .15), .026, flat('#bff0ff'), GLASS, 'top3')
 limbs(T, T, Y, Y, .09)
-finish('puff', [eye(solid, s * .31, .24, .185, open=1.15, out=.6) for s in (-1, 1)], [tops_at((s * .58, -.05, .02), (s, -.3, .15), .3, 70) for s in (-1, 1)] + [tops_at((0, -.55, -.02), (0, -1, .3), .3, 70), tops_at((-.52, .1, .62), (-.3, 0, 1), .3, 30)], lid='#2499ab', armat=(.56, -.08), warm='#2a6a8a')
+finish('puff', [eye(solid, s * .31, .24, .185, open=1.15, out=.6) for s in (-1, 1)], [tops_at((s * .58, -.05, .02), (s, -.3, .15), .3, 70) for s in (-1, 1)] + [tops_at((0, -.55, -.02), (0, -1, .3), .3, 70), tops_at((-.52, .1, .62), (-.3, 0, 1), .3, 30)], lid='#2499ab', armat=(.56, -.08), warm='#2a6a8a', wide=0.45)
