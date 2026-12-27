@@ -1659,8 +1659,8 @@ function advance(dt) {
   while (acc >= STEP) { acc -= STEP; step(); tickShow(); }
 }
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
-// A party goes on while your tab is in the background
-setInterval(() => { if (!document.hidden || !party) return; const now = performance.now(), dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
+// A party goes on while your tab is in the background and the browser has stopped drawing it
+setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
 window.game = { get party() { return party; }, advance, drawTags, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, TUNES, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, renderer, loadLevel, setSkin, openMenu, closeMenu, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
 $('load').hidden = true;
 } catch (e) { fail(e); }
