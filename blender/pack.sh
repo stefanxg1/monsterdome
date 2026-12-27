@@ -1,5 +1,5 @@
 #!/bin/bash
-# thin out and compress the built models, detailed and light, and copy them into the game: pack.sh <game folder> <folder with node_modules>
+# thin out and compress the monsters found in out/ (the others in the game stay as they are), detailed and light, and copy them into the game: pack.sh <game folder> <folder with node_modules>
 D="$(cd "$(dirname "$0")" && pwd)"; G="$1"; T="${2:-$D/../pack}"; mkdir -p "$G/models/lite" "$G/images/monsters"
 names() { ls "$D"/out/*.parts.json | xargs -n1 basename | sed 's/.parts.json//'; }
 LIB="$(cygpath -m "$T" 2>/dev/null || echo "$T")/node_modules/meshoptimizer"; cd "$D"
@@ -7,5 +7,5 @@ names | xargs -P 4 -n 3 node light.mjs out out/fine ${FINE:-0.0009} "$LIB" & nam
 cd "$T"; names | xargs -P 4 -I{} npx gltfpack -i "$D/out/fine/{}.glb" -o "$G/models/{}.glb" -kn -km -vpf -vn 10 -vc 10 -cc
 names | xargs -P 4 -I{} npx gltfpack -i "$D/out/lite/{}.glb" -o "$G/models/lite/{}.glb" -kn -km -vpf -vn 8 -cc
 cp "$D"/out/*_icon.webp "$G/images/monsters/"; cd "$G/images/monsters" && for f in *_icon.webp; do mv -f "$f" "${f%_icon.webp}.webp"; done
-cd "$D/out" && node -e "const fs=require('fs'),o={};for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.json')&&!f.includes('.parts')))o[f.slice(0,-5)]=JSON.parse(fs.readFileSync(f));fs.writeFileSync(process.argv[1],JSON.stringify(o))" "$G/models/monsters.json"
+cd "$D/out" && node -e "const fs=require('fs'),o=fs.existsSync(process.argv[1])?JSON.parse(fs.readFileSync(process.argv[1])):{};for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.json')&&!f.includes('.parts')))o[f.slice(0,-5)]=JSON.parse(fs.readFileSync(f));fs.writeFileSync(process.argv[1],JSON.stringify(o))" "$G/models/monsters.json"
 bash "$D/stamp.sh" "$G"

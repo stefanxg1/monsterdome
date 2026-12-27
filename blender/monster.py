@@ -58,10 +58,10 @@ class Mouth: # an open mouth that a shape key can close; teeth and tongue move w
     def inside(m, lip=.012): return lambda p: np.maximum(m.solid(p) + lip, m.cut(p) - .05) # everything past the lips
     def dark(m, near='#6b1540', far='#2c0a22'): return lambda p, n: mix(flat(near)(p, n), rgb(far), step(.02, .2, m.y - p[:, 1] - .04))
     def paint(m, lip=.012, **k): return (m.inside(lip), m.dark(**k))
-    def fit(m, ups=(), downs=(), tongue=True, out=False, bone='#fff6e2', red='#ff6f8f'):
+    def fit(m, ups=(), downs=(), tongue=True, out=False, back=.05, bone='#fff6e2', red='#ff6f8f'):
         edge = lambda x: m.h * math.sqrt(max(.05, 1 - ((x - m.x) / m.w) ** 2)); T = []
         for s, group in ((1, ups), (-1, downs)):
-            for x, L, r in group: x += m.x; T.append(((x, front(m.solid, x, m.mid(x)) - .05, m.mid(x) + s * (edge(x) + .02)), -s * (L + .02), r))
+            for x, L, r in group: x += m.x; T.append(((x, front(m.solid, x, m.mid(x)) - back, m.mid(x) + s * (edge(x) + .02)), -s * (L + .02), r))
         if T: build('teeth', lambda p: np.min([cone(p, a, (a[0], a[1] + .012, a[2] + L), r, r * .38) for a, L, r in T], 0), (m.x - m.w - .1, m.y - .35, m.z - .3), (m.x + m.w + .1, m.y + .2, m.z + .35), .02, flat(bone), ('teeth', .25), shut=m.shut)
         if tongue: build('tongue', lambda p: ell(p, (m.x, m.y - .12, m.z - m.h * .72), (m.w * .66, .16, m.h * .5)) + .007 * np.exp(-((p[..., 0] - m.x) / .013) ** 2), (m.x - m.w, m.y - .4, m.z - m.h * 2), (m.x + m.w, m.y + .15, m.z + m.h), .022, flat(red), ('teeth', .25), shut=m.shut)
         if out is not False: # sticking out, with a groove down the middle
@@ -102,7 +102,7 @@ LB = ((-.36, -.36, -.52), (.36, .46, .4)) # room for a leg
 def top(i): return f'top{i}'
 def tops_at(at, d, length, k): return dict(at=at, dir=d, len=length, k=k)
 def eye(solid, x, z, r, open=.9, out=.55, tilt=0, dot=False, y=None): return dict(p=[x, (front(solid, x, z) if y is None else y) - r * (1 - out), z], r=r, open=open, tilt=tilt, dot=dot)
-def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54), hover=0, calm=False, wide=0, idle='jiggle', colours=('#888888', '#cccccc'), warm='#5a2a6a', shift=0):
+def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54), hover=0, calm=False, wide=0, idle='jiggle', colours=('#888888', '#cccccc'), warm='#5a2a6a', pic=(.16, 1)):
     shade(warm=warm, eyes=eyes); dump(f'{HERE}/out/{name}'); keys(); tris = sum(len(q['q']) for q in PARTS); groups = list(dict.fromkeys(q['group'] for q in PARTS)); O = {g: join(g, g) for g in groups}; gl = lambda v: [round(float(v[0]), 3), round(float(v[2]), 3), round(-float(v[1]), 3)]
     json.dump(dict(eyes=[dict(at=gl(e['p']), r=e['r'], open=e['open'], tilt=e['tilt'], dot=e['dot']) for e in eyes], lid=lid, arm=list(armat), leg=list(legat), calm=calm, wide=wide, hover=hover, tops=[dict(at=gl(t['at']), dir=gl(t['dir']), len=t['len'], k=t['k']) for t in tops]), open(f'{HERE}/out/{name}.json', 'w'))
     for s, n in ((1, 'R'), (-1, 'L')):
@@ -120,6 +120,6 @@ def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54),
         if e['dot']:
             x, y, z = e['p']; r = e['r']
             for c, k, col in (((x, y, z), (.82, .5, 1), '#23102b'), ((x + r * .28, y + r * .42, z + r * .36), (.24, .16, .26), '#ffffff')): bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=c); o = bpy.context.object; o.scale = [r * q for q in k]; bpy.ops.object.shade_smooth(); m = bpy.data.materials.new('d'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*rgb(col), 1); o.data.materials.append(m)
-    stage(f'{HERE}/out/{name}_', [((1.7, 5.2, .9), (0, 0, -.03)), ((-2.6, -4.7, 1.6), (0, 0, 0))], ey, 600)
-    cam = sc.camera; cam.data.lens = 96; sc.render.resolution_x = sc.render.resolution_y = 256; cam.location = (1.3, 4.6, .75); cam.rotation_euler = (Vector((0, 0, .16)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{HERE}/out/{name}_icon.webp'; bpy.ops.render.render(write_still=True)
+    stage(f'{HERE}/out/{name}_', [((1.7, 5.2, .9), (0, 0, -.03)), ((-2.6, -4.7, 1.6), (0, 0, 0))], ey, int(os.environ.get("PX", 600)))
+    cam = sc.camera; cam.data.lens = 96; sc.render.resolution_x = sc.render.resolution_y = 256; cam.location = Vector((1.3, 4.6, .59)) * pic[1] + Vector((0, 0, pic[0])); cam.rotation_euler = (Vector((0, 0, pic[0])) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = f'{HERE}/out/{name}_icon.webp'; bpy.ops.render.render(write_still=True)
     print('PROBE', name, tris, 'triangles', {q: 0 for q in groups}.keys())

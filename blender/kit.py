@@ -1,6 +1,6 @@
 """MONSTERDOME modelling kit. Shapes are distance fields, meshed and shaded in Blender.
 x right, y forward (the way the monster faces), z up; origin at the middle of the body."""
-import bpy, math, numpy as np, openvdb
+import bpy, math, os, numpy as np, openvdb
 from mathutils import Vector, Quaternion
 from mathutils.bvhtree import BVHTree
 V = lambda *a: np.array(a, float)
@@ -36,7 +36,7 @@ def material(name, rough, metal=0, alpha=1, coat=0):
     if alpha < 1: b.inputs['Alpha'].default_value = alpha; m.surface_render_method = 'BLENDED'
     MATS[key] = m; return m
 PARTS = []
-FINE = .5 # how much finer than the sizes written in the monster files
+FINE = float(os.environ.get('FINE', .5)) # how much finer than the sizes written in the monster files
 def sample(f, lo, n, vox, C=4): # distances on a grid, worked out only near the surface
     cn = -(-n // C); at = lambda i: lo[i] + (np.arange(cn[i]) * C + (C - 1) / 2) * vox
     G = np.stack(np.meshgrid(*[at(i) for i in range(3)], indexing='ij'), -1).reshape(-1, 3); c = np.concatenate([f(q) for q in np.array_split(G, len(G) // 200000 + 1)]).reshape(cn) / vox
