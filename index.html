@@ -137,29 +137,29 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <div id="goal" hidden></div>
 <div id="hint" hidden></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
-<div id="win" hidden><div class="card"><h2 id="title">You made it!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next level</button><button id="again" class="soft">Run it again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
+<div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
 <button id="open" class="icon pink" aria-label="Menu" title="Menu (M)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
 <div id="menu" hidden>
 <h1 id="logo"><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1>
 <nav id="tabs" aria-label="Pages"><button id="tabplay" aria-label="Play" title="Play"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M9 6l17 10L9 26z"/></svg></button><button id="tablocker" aria-label="Locker" title="Locker"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.300v.8L3.6 24.200c-1.6 1.1-.8 3.3 1 3.300h22.800c1.8 0 2.6-2.2 1-3.300L16 16.3"/></svg></button></nav>
 <div id="top"><span id="crowns" role="img"></span><button id="music" class="icon blue" aria-label="Music"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/><path class="off" d="M3 3l18 18" stroke="#ff2d6f" stroke-width="4"/></svg></button><button id="sfx" class="icon blue" aria-label="Sounds"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5v5h4l5 4.5v-14l-5 4.5z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12" fill="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff2d6f" stroke-width="3.5"/></svg></button></div>
-<p id="note" role="status" hidden><span id="words"></span><button id="bots" hidden>Play with bots</button></p>
+<p id="note" role="status" hidden><span id="words"></span><button id="bots" hidden>Play With Bots</button></p>
 <button id="play" class="shiny"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l19 11L8 27z"/></svg>Play!</button>
-<p id="waiting" hidden><i></i><i></i><i></i>Waiting for the host</p>
+<p id="waiting" hidden><i></i><i></i><i></i>Waiting For The Host</p>
 <section id="choose" hidden><div class="head"><h2>Play Game</h2><p>Choose how you want to play</p></div><div class="deals">
 <button id="host" class="deal gold"><span class="rays"></span><img class="a" src="images/cards/host.webp" alt=""><img class="b" src="images/cards/host-hover.webp" alt=""><svg class="doodle" viewBox="0 0 86 86"><path d="M16 66L10 28l20 14 13-26 13 26 20-14-6 38z"/></svg><span class="tell"><b><svg viewBox="0 0 52 44" fill="currentColor"><circle cx="19" cy="12" r="10"/><path d="M1 42c0-12 7-18 18-18s18 6 18 18z"/><path d="M42 11v16M34 19h16" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></svg>Host Party</b><small>Create a party and invite your friends</small></span></button>
 <button id="join" class="deal rose"><span class="rays"></span><img class="a" src="images/cards/join.webp" alt=""><img class="b" src="images/cards/join-hover.webp" alt=""><svg class="doodle" viewBox="0 0 86 86"><path d="M20 34l-8-18M43 26V6M66 34l9-18"/></svg><span class="tell"><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M20 28a9.5 9.5 0 0 0 13.5 0l7-7A9.5 9.5 0 0 0 27 7.500l-4 4"/><path d="M28 20a9.5 9.5 0 0 0-13.5 0l-7 7A9.5 9.5 0 0 0 21 40.500l4-4"/></svg>Join Party</b><small>Enter a party code to join your friends</small></span></button>
-<button id="train" class="deal sea"><span class="rays"></span><img class="a" src="images/cards/level.webp" alt=""><img class="b" src="images/cards/level-hover.webp" alt=""><svg class="doodle" viewBox="0 0 86 86"><path d="M24 26h38c10 0 14 8 14 18s-2 20-9 20-8-9-14-9H33c-6 0-7 9-14 9s-9-10-9-20 4-18 14-18z"/><path d="M28 36v13M21.5 42.500h13M56 38v.1M62 46v.1" stroke-width="6"/></svg><span class="tell"><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/><path d="M24 3v11M24 34v11M3 24h11M34 24h11"/></svg>Practice a Level</b><small>Pick any level and sharpen your skills</small></span></button>
+<button id="train" class="deal sea"><span class="rays"></span><img class="a" src="images/cards/level.webp" alt=""><img class="b" src="images/cards/level-hover.webp" alt=""><svg class="doodle" viewBox="0 0 86 86"><path d="M24 26h38c10 0 14 8 14 18s-2 20-9 20-8-9-14-9H33c-6 0-7 9-14 9s-9-10-9-20 4-18 14-18z"/><path d="M28 36v13M21.5 42.500h13M56 38v.1M62 46v.1" stroke-width="6"/></svg><span class="tell"><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/><path d="M24 3v11M24 34v11M3 24h11M34 24h11"/></svg>Practice A Level</b><small>Pick any level and sharpen your skills</small></span></button>
 </div><button class="back soft" data-to="home"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
-<section id="practice" hidden><div class="head"><h2>Practice a Level</h2><p>Just you and the bots, as often as you like</p></div><div id="levels" class="deals"></div><button class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
-<form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your name<input id="myname" autocomplete="nickname" maxlength="12"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
-<section id="locker" class="card" hidden><h2>Pick your monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your name</label><input id="hostname" autocomplete="nickname" maxlength="12"></div></section>
-<section id="lobby" class="card" hidden><p id="codebox"><span>Party code</span><b id="shown"></b></p><button id="copy" class="blue">Copy code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
-<div id="moods" hidden><button id="ha" class="blue"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3"/><path d="M9 17q3.5-5 7 0M24 17q3.5-5 7 0" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round"/><path d="M10 22h20q-1 11-10 11t-10-11z" fill="#7a0f3c" stroke="#2a0d5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 31q5-5 10 0-5 3-10 0z" fill="#ff6f9f"/></svg>Laugh<kbd>G</kbd></button><button id="rude" class="pink"><svg viewBox="0 0 40 40" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><rect x="15.5" y="3" width="9" height="22" rx="4.5"/><path d="M7 21q0-5 4.5-5t4.5 4h8q0-4 4.5-4t4.5 5v6q0 10-13 10t-13-10z"/><path d="M16 20v5M24 20v5" stroke-linecap="round"/></svg>Be rude<kbd>F</kbd></button></div>
-<section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep going</button><button id="regroup" class="blue">Everyone to the lobby</button><button id="quit" class="soft">Leave</button></section>
+<section id="practice" hidden><div class="head"><h2>Practice A Level</h2><p>Just you and the bots, as often as you like</p></div><div id="levels" class="deals"></div><button class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
+<form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your Name<input id="myname" autocomplete="nickname" maxlength="12"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
+<section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="12"></div></section>
+<section id="lobby" class="card" hidden><p id="codebox"><span>Party Code</span><b id="shown"></b></p><button id="copy" class="blue">Copy Code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
+<div id="moods" hidden><button id="ha" class="blue"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3"/><path d="M9 17q3.5-5 7 0M24 17q3.5-5 7 0" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round"/><path d="M10 22h20q-1 11-10 11t-10-11z" fill="#7a0f3c" stroke="#2a0d5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 31q5-5 10 0-5 3-10 0z" fill="#ff6f9f"/></svg>Laugh<kbd>G</kbd></button><button id="rude" class="pink"><svg viewBox="0 0 40 40" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><rect x="15.5" y="3" width="9" height="22" rx="4.5"/><path d="M7 21q0-5 4.5-5t4.5 4h8q0-4 4.5-4t4.5 5v6q0 10-13 10t-13-10z"/><path d="M16 20v5M24 20v5" stroke-linecap="round"/></svg>Be Rude<kbd>F</kbd></button></div>
+<section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
-<div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking up the monsters</p>
-<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=db9f8560" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=db9f8560" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=db9f8560" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=db9f8560" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
+<div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
+<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=6f67c60a" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=6f67c60a" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=6f67c60a" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=6f67c60a" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -271,7 +271,7 @@ const box = (w, h, d, mat, o = {}) => ({ geo: new RoundedBoxGeometry(w, h, d, 3,
 const ball = (r, mat, o = {}) => ({ geo: new THREE.SphereGeometry(r, 32, 20), mat, col: R.ColliderDesc.ball(r), ...o });
 const cyl = (r, h, mat, o = {}) => ({ geo: new THREE.CylinderGeometry(r, r, h, 48), mat, col: R.ColliderDesc.cylinder(h / 2, r), ...o });
 
-function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, density = 1, damp = 0 } = {}) {
+function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, density = 1, damp = 0, art } = {}) {
   const desc = { fixed: R.RigidBodyDesc.fixed, kin: R.RigidBodyDesc.kinematicPositionBased, dyn: R.RigidBodyDesc.dynamic }[kind]();
   desc.setTranslation(...pos).setRotation(quat).setLinearDamping(damp).setAngularDamping(damp);
   const body = world.createRigidBody(desc), group = new THREE.Group();
@@ -282,10 +282,17 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
       .setRestitution(bounce).setRestitutionCombineRule(R.CoefficientCombineRule.Max), body);
   }
   group.position.set(...pos); group.quaternion.copy(quat); course.add(group);
-  const o = { body, group, p0: group.position.clone(), p1: group.position.clone(), q0: quat.clone(), q1: quat.clone() };
+  const o = { body, group, p0: group.position.clone(), p1: group.position.clone(), q0: quat.clone(), q1: quat.clone(), art: LEVELS[level.i].candy && art }; wear(o);
   if (kind !== 'fixed') moving.push(o);
   level.objs.push(o);
   return o;
+}
+/* Candy Sprint is modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
+   Only what hits you is striped. Everything else is one plain colour with a fine sugar grain that shows where light grazes it. */
+const SWEETS = {}, sweets = new THREE.Group();
+function wear(o) {
+  if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = false;
+  if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.mat); m.castShadow = m.receiveShadow = true; o.group.add(m); }
 }
 // Kinematic obstacles follow a function of time, so they are the same every run
 const mover = (o, fn) => (movers.push({ o, fn, home: o.group.position.clone() }), o);
@@ -306,6 +313,7 @@ const M = {
   drum: paint('#ffcf33', '#ff7a45', 'edge(sin(atan(p.z,p.x)*8.))'), tile: paint('#fff0d2', '#36b5f0', 'edge(.75-length(p.xz))'), tileHot: paint('#ff3d8b', '#ffffff', 'edge(.75-length(p.xz))'),
   punch: paint('#ff3d8b', '#ffd43b', 'edge(.6-length(p.yz))'), pad: paint('#24c9b0', '#ffffff', 'edge(.5-fract(length(p.xz)*1.5))'),
 };
+const TINT = new Map([[M.blueF, 'blue'], [M.blue, 'blue'], [M.yellowF, 'yellow'], [M.bridge, 'yellow'], [M.orange, 'orange'], [M.gold, 'gold']]);
 const lieX = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.PI / 2), Z = new V3(0, 0, 1);
 let level = null; // what the loaded level owns: { objs, steps, resets, checkpoints, finish }
 const onStep = f => level.steps.push(f), onReset = f => level.resets.push(f);
@@ -314,16 +322,16 @@ const checkpoint = (z, y = 0) => level.checkpoints.push([z, y, z - 1.5]); // rea
 // What rivals can stand on, front edge a to back edge b, and advice on how to get past things
 const walk = (a, b, half, y = 0, x = 0, moves = false) => level.pads.push({ a, b, half, y, x: typeof x === 'function' ? x : () => x, moves });
 const hint = f => level.hints.push(f);
-const floor = (z0, z1, w, mat, top = 0, x = 0) => (walk(z0, z1, w / 2, top, x), 0) || add('fixed', [x, top - .75, (z0 + z1) / 2], [box(w, 1.5, Math.abs(z1 - z0), mat)]);
+const floor = (z0, z1, w, mat, top = 0, x = 0) => (walk(z0, z1, w / 2, top, x), 0) || add('fixed', [x, top - .75, (z0 + z1) / 2], [box(w, 1.5, Math.abs(z1 - z0), mat)], { art: `${TINT.get(mat)}_${w}x${+Math.abs(z1 - z0).toFixed(1)}`.replaceAll('.', '') }); // names in the file have no dots
 const bar = (len, r, y, mat, yaw = 0) => ({ geo: new THREE.CapsuleGeometry(r, len, 8, 20).rotateZ(Math.PI / 2), mat, p: [0, y, 0], q: new Q().setFromAxisAngle(UP, yaw), len, r });
 const barCol = b => ({ ...b, geo: new THREE.BufferGeometry(), col: R.ColliderDesc.capsule(b.len / 2, b.r), q: b.q.clone().multiply(lieX) });
 function gate(z, top, colour, w = 13) {
-  add('fixed', [0, top, z], [cyl(.45, 6, M.pole, { p: [-w / 2, 3, 0] }), cyl(.45, 6, M.pole, { p: [w / 2, 3, 0] }), box(w + 1.6, 1.3, 1, colour, { p: [0, 6.2, 0] })]);
+  add('fixed', [0, top, z], [cyl(.45, 6, M.pole, { p: [-w / 2, 3, 0] }), cyl(.45, 6, M.pole, { p: [w / 2, 3, 0] }), box(w + 1.6, 1.3, 1, colour, { p: [0, 6.2, 0] })], { art: `gate_${w}_${TINT.get(colour)}` });
 }
 function spinner(z, speed, arms = 1, { x = 0, y = 0, h = .55, len = 12.4, hub = true, carry = 0 } = {}) {
   const parts = hub ? [cyl(.75, h + .95, M.white, { p: [0, (h + .95) / 2, 0] })] : [];
   for (let i = 0; i < arms; i++) { const b = bar(len, .3, h, M.hazard, i * Math.PI / arms); parts.push(b, barCol(b)); }
-  spinY(add('kin', [x, y, z], parts, { bounce: .35 }), speed);
+  spinY(add('kin', [x, y, z], parts, { bounce: .35, art: 'spinner' + arms }), speed);
   if (h > 1.5) return;
   hint((B, p, I) => {
     const dx = p.x - x, dz = p.z - z, r = Math.hypot(dx, dz); if (r > len / 2 + 1.2 || Math.abs(p.y - y) > 4) return;
@@ -335,22 +343,22 @@ function spinner(z, speed, arms = 1, { x = 0, y = 0, h = .55, len = 12.4, hub = 
 // Real hinged board that tips under your weight
 function seesaw(z, x) {
   walk(z + 3, z - 3, 1.7, 0, x);
-  const post = add('fixed', [x, -3.6, z], [cyl(.5, 6, M.pole)]);
-  const board = add('dyn', [x, -.2, z], [box(12, .4, 6, M.board)], { density: .75, damp: .4 });
+  const post = add('fixed', [x, -3.6, z], [cyl(.5, 6, M.pole)], { art: 'post' });
+  const board = add('dyn', [x, -.2, z], [box(12, .4, 6, M.board)], { density: .75, damp: .4, art: 'board' });
   const joint = world.createImpulseJoint(R.JointData.revolute({ x: 0, y: 3.4, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }), post.body, board.body, true);
   joint.setContactsEnabled(false); joint.setLimits(-.42, .42); joint.configureMotorModel(R.MotorModel.ForceBased); joint.configureMotorPosition(0, 1000, 260);
 }
 function hammer(z, phase, speed = 1.55, y = 0) {
-  add('fixed', [0, y, z], [cyl(.35, 16, M.pole, { p: [-8.4, 1.5, 0] }), cyl(.35, 16, M.pole, { p: [8.4, 1.5, 0] }), box(18, .7, .7, M.orange, { p: [0, 9.4, 0] })]);
-  const h = add('kin', [0, y + 9.4, z], [cyl(.16, 7, M.white, { p: [0, -3.5, 0] }), ball(1.25, M.hazard, { p: [0, -7.9, 0] })], { bounce: .4 });
+  add('fixed', [0, y, z], [cyl(.35, 16, M.pole, { p: [-8.4, 1.5, 0] }), cyl(.35, 16, M.pole, { p: [8.4, 1.5, 0] }), box(18, .7, .7, M.orange, { p: [0, 9.4, 0] })], { art: 'frame' });
+  const h = add('kin', [0, y + 9.4, z], [cyl(.16, 7, M.white, { p: [0, -3.5, 0] }), ball(1.25, M.hazard, { p: [0, -7.9, 0] })], { bounce: .4, art: 'hammer' });
   mover(h, (t, q) => q.setFromAxisAngle(Z, Math.sin(t * speed + phase) * .95));
   hint((B, p, I) => { if (!B.ai.skip && p.z < z + 3.6 && p.z > z + 2 && [.25, .42, .6].some(d => Math.abs(7.9 * Math.sin(Math.sin((simTime + d) * speed + phase) * .95) - p.x) < 2.2)) I.go = 0; });
 }
 // A row of four: two fall over, two are solid, reshuffled each run
 function doorRow(z) {
-  for (let i = 0; i < 5; i++) add('fixed', [-7.6 + i * 3.8, 2.3, z], [box(.8, 4.6, .5, M.white)]);
-  add('fixed', [0, 4.6, z], [box(16, 1.2, .8, M.blue)]);
-  const row = [0, 1, 2, 3].map(i => { const pos = [-5.7 + i * 3.8, 1.92, z]; return { pos, o: add('dyn', pos, [box(2.86, 3.8, .4, M.door)], { density: .35, friction: .5 }) }; });
+  for (let i = 0; i < 5; i++) add('fixed', [-7.6 + i * 3.8, 2.3, z], [box(.8, 4.6, .5, M.white)], { art: 'none' });
+  add('fixed', [0, 4.6, z], [box(16, 1.2, .8, M.blue)], { art: 'wall' });
+  const row = [0, 1, 2, 3].map(i => { const pos = [-5.7 + i * 3.8, 1.92, z]; return { pos, o: add('dyn', pos, [box(2.86, 3.8, .4, M.door)], { density: .35, friction: .5, art: 'door' }) }; });
   level.doors.push(...row);
   const open = d => { const q = d.o.body.translation(); return q.y < 1.6 || Math.abs(q.z - z) > .7; };
   hint((B, p, I) => {
@@ -372,10 +380,10 @@ function ballRamp(z0, every, push) {
   hint((B, p, I) => { if (p.z < z0 + 1 && p.z > z0 - 29) I.x = B.ai.side * 1.65; });
   const len = Math.hypot(30, 9), q = new Q().setFromAxisAngle(new V3(1, 0, 0), Math.atan2(9, 30));
   const at = (x, along, up) => new V3(x, up, along).applyQuaternion(q).add(new V3(0, 4.5, z0 - 15)).toArray();
-  add('fixed', at(0, 0, -.75), [box(13, 1.5, len + .6, M.mint), box(.7, 1.4, len, M.white, { p: [-6.5, 1.2, 0] }), box(.7, 1.4, len, M.white, { p: [6.5, 1.2, 0] })], { quat: q });
+  add('fixed', at(0, 0, -.75), [box(13, 1.5, len + .6, M.mint), box(.7, 1.4, len, M.white, { p: [-6.5, 1.2, 0] }), box(.7, 1.4, len, M.white, { p: [6.5, 1.2, 0] })], { quat: q, art: 'ramp' });
   for (const [x, a] of [[-3.2, 6], [3.2, 6], [0, -2], [-3.6, -9], [3.6, -9]])
-    add('fixed', at(x, a, .7), [cyl(.8, 1.6, M.hazard), cyl(.95, .3, M.gold, { p: [0, .85, 0] })], { quat: q, bounce: .6 });
-  const balls = Array.from({ length: 9 }, (_, i) => add('dyn', [0, -40 - i * 4, z0 - 15], [ball(1.15, M.ball)], { density: .45, bounce: .35, damp: .5 }));
+    add('fixed', at(x, a, .7), [cyl(.8, 1.6, M.hazard), cyl(.95, .3, M.gold, { p: [0, .85, 0] })], { quat: q, bounce: .6, art: 'bumper' });
+  const balls = Array.from({ length: 9 }, (_, i) => add('dyn', [0, -40 - i * 4, z0 - 15], [ball(1.15, M.ball)], { density: .45, bounce: .35, damp: .5, art: 'gumball' }));
   const hide = b => { b.body.setEnabled(false); b.group.visible = false; };
   balls.forEach(hide);
   let timer = 0, next = 0;
@@ -389,7 +397,7 @@ function ballRamp(z0, every, push) {
     b.body.setLinvel({ x: dice(z0 - next - .5) * 2 - 1, y: 0, z: push }, true); b.body.setAngvel({ x: 4, y: 0, z: 0 }, true); sync(b, true);
   });
 }
-const turntable = (x, z, speed, y = 0, hub = M.white) => (walk(z + 3.7, z - 3.5, 1.8, y, x), hint((B, p, I) => { if (p.z < z + 5.6 && p.z > z - 1.4) I.x = x + B.ai.side * 2.1; }), 0) || spinY(add('kin', [x, y - .4, z], [cyl(4.2, .8, M.swirl), ...(hub ? [cyl(.7, 1.8, hub, { p: [0, 1.1, 0] })] : [])]), speed);
+const turntable = (x, z, speed, y = 0, hub = M.white) => (walk(z + 3.7, z - 3.5, 1.8, y, x), hint((B, p, I) => { if (p.z < z + 5.6 && p.z > z - 1.4) I.x = x + B.ai.side * 2.1; }), 0) || spinY(add('kin', [x, y - .4, z], [cyl(4.2, .8, M.swirl), ...(hub ? [cyl(.7, 1.8, hub, { p: [0, 1.1, 0] })] : [])], { art: hub === M.hazard ? 'table_pink' : 'table_white' }), speed);
 // Tiles that shake, then drop out from under you, and grow back
 function dropTiles(z0, rows, cols, y = 0) {
   const grid = [], w = 3, pitch = 3.2, geo = new RoundedBoxGeometry(w, .6, w, 3, .18);
@@ -485,7 +493,7 @@ function wind(z0, z1, strength) {
 const starShape = new THREE.Shape();
 for (let i = 0; i < 10; i++) { const r = i % 2 ? .75 : 1.6, a = i * Math.PI / 5; starShape[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
 const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth: .5, bevelSize: .15, bevelThickness: .15 }).center(), M.gold);
-star.castShadow = true; course.add(star);
+star.castShadow = true; course.add(star); const starGeo = star.geometry, starMat = star.material;
 function finish(z, y, mat) { floor(z, z - 17.4, 16, mat, y); gate(z - 3.4, y, M.gold); star.position.set(0, y + 3, z - 11.4); level.finish = { z: z - 3.4, y }; }
 
 /* ───────── The Last Drop: floors of tiles that drop for good, with a lake of slime below ─────────
@@ -585,7 +593,7 @@ function arena() {
 
 /* ───────── The levels, each running along -Z ───────── */
 const LEVELS = [
-  { name: 'Candy sprint', note: 'Warm-up', sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
+  { name: 'Candy Sprint', note: 'Warm-Up', candy: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
     floor(8, -46, 14, M.blueF); gate(-8, 0, M.blue);
     spinner(-19, 1.35); spinner(-32, -1.15, 2);
     gate(-42, 0, M.orange); checkpoint(-43);
@@ -599,7 +607,7 @@ const LEVELS = [
     turntable(0, -179.6, .8, 9); turntable(2.2, -189.2, -1, 9, M.hazard); turntable(-1, -198.8, 1.25, 9);
     finish(-204.6, 9, M.blueF);
   } },
-  { name: 'Punch alley', note: 'Hard', sky: ['#ffe3b8', '#ff9d7a'], cloud: '#fff3e2', light: [1.9, 2.6], build() {
+  { name: 'Punch Alley', note: 'Hard', sky: ['#ffe3b8', '#ff9d7a'], cloud: '#fff3e2', light: [1.9, 2.6], build() {
     floor(8, -12, 14, M.coralF); gate(-8, 0, M.blue);
     dropTiles(-12, 7, 4);
     floor(-34.9, -42, 14, M.coralF); gate(-38, 0, M.orange); checkpoint(-37);
@@ -614,7 +622,7 @@ const LEVELS = [
     floor(-136, -152, 4.2, M.creamF, 6); hammer(-140, 0, 1.9, 6); hammer(-144, 1.6, 1.9, 6); hammer(-148, 3.2, 1.9, 6);
     finish(-152, 6, M.coralF);
   } },
-  { name: 'Midnight mayhem', note: 'Brutal', sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
+  { name: 'Midnight Mayhem', note: 'Brutal', sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
     floor(8, -10, 14, M.nightF); gate(-7, 0, M.orange);
     drum(-10.3, -26, 1.05); drum(-26.4, -42, -1.2, 2);
     floor(-42.4, -50, 14, M.nightF); gate(-46, 0, M.blue); checkpoint(-45);
@@ -645,7 +653,7 @@ course.add(stars);
 
 function loadLevel(i) {
   if (level) for (const o of level.objs) {
-    o.group.removeFromParent(); o.group.traverse(m => m.geometry?.dispose()); world.removeRigidBody(o.body);
+    o.group.removeFromParent(); o.group.traverse(m => { if (!m.geometry?.userData.keep) m.geometry?.dispose(); }); world.removeRigidBody(o.body);
   }
   moving.length = movers.length = 0; moving.push(...beans.map(B => B.pObj)); simTime = 0;
   level = { i, objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], finish: null };
@@ -658,7 +666,7 @@ function loadLevel(i) {
 }
 
 // Scenery: clouds and candy balloons, shared by every level
-const cloudMat = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 }), scenery = new THREE.Group(); course.add(scenery);
+const cloudMat = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 }), scenery = new THREE.Group(); course.add(scenery, sweets);
 {
   const cloud = cloudMat, puff = new THREE.SphereGeometry(1, 20, 14);
   for (let i = 0; i < 26; i++) {
@@ -818,7 +826,7 @@ function tickShow() {
     if (!survival() && show.clock > ROUND_LIMIT) race.over = true; // whoever is furthest along goes through
     if (race.over) endRound();
   } else if (show.phase === 'after') { if ((show.t -= STEP) <= 0) survival() ? podium() : scoreboard(); }
-  else if (show.phase === 'board' && show.auto) { if ((show.t -= STEP) <= 0) nextRound(); else { const s = `Next round (${Math.ceil(show.t)})`; if ($('next').textContent !== s) $('next').textContent = s; } }
+  else if (show.phase === 'board' && show.auto) { if ((show.t -= STEP) <= 0) nextRound(); else { const s = `Next Round (${Math.ceil(show.t)})`; if ($('next').textContent !== s) $('next').textContent = s; } }
 }
 // show.order fills from the back: last place first knocked out, the winner in front
 function endRound() {
@@ -834,14 +842,14 @@ function scoreboard() {
   show.phase = 'board'; const next = LEVELS[show.round + 1], through = show.field.includes(me), out = show.wasIn && !through;
   show.auto = !out || !!party; show.t = 8;
   const coming = next.survival ? `Next is the final: ${next.name}.` : `Next: ${next.name}. The first ${cuts()[show.round + 1]} go through.`;
-  panel(through ? 'You’re through!' : out ? 'Knocked out!' : `Round ${show.round + 1} is over`,
-    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You came ${ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next round (8)' : '' : out ? 'Keep watching' : 'Next round (8)', !party && (out || !through) ? 'New show' : '');
+  panel(through ? 'You’re Through!' : out ? 'Knocked Out!' : `Round ${show.round + 1} Is Over`,
+    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You came ${ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next Round (8)' : '' : out ? 'Keep Watching' : 'Next Round (8)', !party && (out || !through) ? 'New Show' : '');
 }
 function podium() {
   const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); }
   show.phase = 'end'; loadLevel(STAGE); champ.shape.add(crown); crown.position.y = SKINS[champ.skin].crown;
   sfx(won ? 'win' : 'finish');
-  panel(won ? 'You won the crown!' : `${called(champ)} wins the crown!`, won ? save.crowns === 1 ? 'Your very first one.' : `You have ${save.crowns} now.` : `You finished ${ordinal(me)} of ${beans.length}.`, '', party && !party.host ? '' : 'New show');
+  panel(won ? 'You Won The Crown!' : `${called(champ)} Wins The Crown!`, won ? save.crowns === 1 ? 'Your very first one.' : `You have ${save.crowns} now.` : `You finished ${ordinal(me)} of ${beans.length}.`, '', party && !party.host ? '' : 'New Show');
   if (party && !party.host) $('result').textContent += ' Waiting for the host to start another show.';
 }
 function panel(title, text, next, again) {
@@ -850,7 +858,7 @@ function panel(title, text, next, again) {
   $('roster').innerHTML = show && show.phase === 'board' ? [...show.field, ...show.order].map(B => `<i class="${B === me ? 'me ' : ''}${show.field.includes(B) ? '' : 'lost'}" style="background:${faceIcon(B.skin, B.hue)}"></i>`).join('') : '';
   if ($('roster').innerHTML) $('roster').ariaLabel = `${show.field.length} of ${beans.length} still in the show`;
   $('tomenu').textContent = party?.host && show?.phase === 'end' ? 'Lobby' : 'Menu';
-  $('win').hidden = false; document.exitPointerLock?.(); (next && again !== 'New show' ? $('next') : again ? $('again') : next ? $('next') : canvas).focus();
+  $('win').hidden = false; document.exitPointerLock?.(); (next && again !== 'New Show' ? $('next') : again ? $('again') : next ? $('next') : canvas).focus();
 }
 const crown = new THREE.Group();
 {
@@ -1069,7 +1077,7 @@ async function peerRoom(code, hosting) {
 }
 const TROUBLE = { full: `That party is full. It holds ${MOST} players.`, timeout: 'Couldn’t reach the host. Some work or school networks block this, so try another network.', 'browser-incompatible': 'This browser can’t connect to other players. Try Chrome, Edge, Firefox or Safari.' };
 async function enterRoom(name, hosting = false) {
-  tell(hosting ? 'Opening your party' : 'Looking for the party');
+  tell(hosting ? 'Opening Your Party' : 'Looking For The Party');
   if (!onClaude) try { return await peerRoom(name, hosting); } catch (e) {
     if (e?.code === 'unavailable-id') return 'taken';
     tell(e?.code === 'peer-unavailable' ? `No party found with the code ${name}. Check it with the host.` : TROUBLE[e?.code] || 'That didn’t connect. Check your internet and try again.'); return null;
@@ -1108,14 +1116,14 @@ function leaveParty(why = '') {
 function drawParty(list = others()) {
   const all = [{ n: 'You', s: save.skin }, ...list.slice(0, MOST - 1).map(p => ({ n: nick(p.presence.n) || 'Someone', s: clamp(p.presence.s | 0, 0, SKINS.length - 1), boss: p.peer === party.boss }))], key = JSON.stringify([all, party.k, party.missed]);
   if (key === party.drawn) return; party.drawn = key;
-  $('count2').textContent = all.length === 1 ? 'Just you so far' : `${all.length} players`;
+  $('count2').textContent = all.length === 1 ? 'Just You So Far' : `${all.length} Players`;
   $('who').replaceChildren(...all.map(({ n, s, boss }) => { const li = document.createElement('li'), i = document.createElement('i'); i.style.background = faceIcon(s); const t = document.createElement('span'); t.textContent = n; li.append(i, t); if (boss) { li.className = 'boss'; li.title = 'Host'; } return li; }));
   $('how').textContent = party.k ? '' : party.host ? (onClaude ? 'Share this page with your friends, then give them the code. They press Join Party and type it in.' : 'Send your friends the link or the code.') + ' Bots fill the empty places' : party.missed ? 'A show is already running. You’ll be in the next one' : 'You’re in! The host starts the show';
 }
 function drawTags() {
   const show1 = party?.k && !inHall(), lob = inLobby() && !DEEP.includes(page), box = $('tags'), set = [];
   for (const B of beans) {
-    const name = B === me ? lob ? nick(save.name) || 'Add your name' : show1 && !P.out && (nick(save.name) || SKINS[me.skin].name) : lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
+    const name = B === me ? lob ? nick(save.name) || 'Add Your Name' : show1 && !P.out && (nick(save.name) || SKINS[me.skin].name) : lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
     if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== name) B.tag.textContent = name;
     const p = a1.copy(B.bean.position); p.y += lob ? 1.5 : 1.85; const far = p.distanceTo(camera.position); p.project(camera);
     B.tag.hidden = p.z > 1 || far > 70; B.tag.className = (B === me ? 'me' : '') + (lob ? B === me ? ' lobby edit' : ' lobby' : ''); const x = (p.x + 1) / 2 * innerWidth, y = (1 - p.y) / 2 * innerHeight; if (lob && !B.tag.hidden) set.push({ B, x, y, far }); else B.tag.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
@@ -1251,7 +1259,7 @@ const cap = k => `<kbd>${k}</kbd>`, KEYS = { wasd: `<i class="wasd" style="font-
   space: '<kbd style="width:86px" aria-label="Space"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v8h34V4"/></svg></kbd>',
   shift: '<kbd style="width:52px" aria-label="Shift"><svg viewBox="0 0 20 18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2l8 8h-4v6H6v-6H2z"/></svg></kbd>',
   mouse: '<svg viewBox="0 0 44 40" height="40" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Mouse"><rect x="11" y="3" width="22" height="34" rx="11" fill="#fff7fd"/><path d="M22 10v6" stroke-width="4"/><path d="M6 15l-4 5 4 5M38 15l4 5-4 5" stroke="#fff"/></svg>' };
-$('hint').innerHTML = (touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.space, 'Jump'], [KEYS.shift, 'Dive'], [cap('E'), 'Hold to grab'], [KEYS.mouse, 'Click to look'], [cap('R'), 'Respawn'], [cap('F'), 'Be rude'], [cap('G'), 'Laugh'], [cap('M'), 'Menu']]).map(([k, v]) => `<span><span class="key">${k}</span>${v}</span>`).join('');
+$('hint').innerHTML = (touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.space, 'Jump'], [KEYS.shift, 'Dive'], [cap('E'), 'Hold To Grab'], [KEYS.mouse, 'Click To Look'], [cap('R'), 'Respawn'], [cap('F'), 'Be Rude'], [cap('G'), 'Laugh'], [cap('M'), 'Menu']]).map(([k, v]) => `<span><span class="key">${k}</span>${v}</span>`).join('');
 if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
 
 /* ───────── The monsters ─────────
@@ -1283,7 +1291,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'db9f8560'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '6f67c60a'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
@@ -1303,9 +1311,29 @@ async function loadModels() {
       await Promise.all([['', parts], ['lite/', parts.lite]].map(async ([dir, to]) => { const { scene: found } = await grab(`models/${dir}${s.file}.glb`); for (const o of [...found.children]) to[o.name] = o; found.traverse(dress); }));
       MODELS[i] = parts; for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
     };
-    const arena = loadArena(loader).catch(e => console.warn('Using the simple arena', e));
+    const arena = Promise.all([loadArena(loader).catch(e => console.warn('Using the simple arena', e)), loadCandy(loader).catch(e => console.warn('Using the simple candy', e))]);
     await load(me.skin); await Promise.all(SKINS.map((s, i) => MODELS[i] || load(i).catch(e => console.warn('Using the simple ' + s.name, e)))); await arena;
   } catch (e) { console.warn('Using the simple monsters', e); }
+}
+async function loadCandy(loader) {
+  const from = f => 'models/candy/' + f + '?v=' + ART, [{ scene: found }, sugar] = await Promise.all([loader.loadAsync(from('candy.glb')), new THREE.TextureLoader().loadAsync(from('sugar.webp'))]);
+  sugar.wrapS = sugar.wrapT = THREE.RepeatWrapping; sugar.anisotropy = 8;
+  found.updateMatrixWorld(true); found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
+  const mat = SWEETS.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .44, envMap: studio, envMapIntensity: .35 });
+  mat.onBeforeCompile = s => { // the grain is laid on from three sides, so it never stretches
+    s.uniforms.sugar = { value: sugar }; const both = 'varying vec3 vP,vO;\n';
+    s.vertexShader = both + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vO=normal;');
+    s.fragmentShader = both + 'uniform sampler2D sugar;uniform mat3 normalMatrix;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+vec3 on=normalize(vO),wt=pow(abs(on),vec3(6.));wt/=wt.x+wt.y+wt.z;vec3 gx=texture2D(sugar,vP.zy*.36).xyz,gy=texture2D(sugar,vP.xz*.36).xyz,gz=texture2D(sugar,vP.xy*.36).xyz;
+float rough=gx.z*wt.x+gy.z*wt.y+gz.z*wt.z-.5;roughnessFactor+=rough*.6;diffuseColor.rgb*=1.+rough*.22;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+normal=normalize(normalMatrix*(on+(vec3(0.,gx.yx-.5)*wt.x+vec3(gy.x-.5,0.,gy.y-.5)*wt.y+vec3(gz.xy-.5,0.)*wt.z)*.55));`);
+  };
+  // Far out in the slime: a few big gumdrops, lollipops and clouds
+  const puffs = new THREE.MeshStandardMaterial({ roughness: 1, emissive: '#ffe3f0', emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade) => { const im = new THREE.InstancedMesh(SWEETS[name], shade ? puffs : mat, list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, z))); im.computeBoundingSphere(); im.castShadow = false; sweets.add(im); };
+  set('drop_rose', [[-30, -7.6, -30, 9], [34, -7.6, -112, 11], [-44, -7.6, -196, 15], [27, -7.6, -224, 8]]); set('drop_lilac', [[38, -7.6, -48, 12], [-34, -7.6, -92, 10], [40, -7.6, -178, 12]]); set('drop_cream', [[-23, -7.6, -40, 5], [29, -7.6, -126, 5.5], [-30, -7.6, -150, 7], [-20, -7.6, -236, 8]]);
+  set('lolly_rose', [[24, -9, -26, 1, -.35], [-25, -9, -118, 1.15, .4], [23, -7, -200, 1.2, -.3]]); set('lolly_lilac', [[-22, -9, -66, .95, .35], [26, -9, -152, 1.1, -.4], [-24, -6, -222, 1.25, .3]]);
+  for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), true);
+  if (level) { for (const o of level.objs) wear(o); weather(); }
 }
 async function loadArena(loader) {
   const from = f => 'models/arena/' + f + '?v=' + ART, tex = new THREE.TextureLoader();
@@ -1468,7 +1496,8 @@ function showDome(on) { // the level and the lobby are never on screen together
 function weather() {
   if (dome.visible) { hemi.color.set('#f3eaff'); hemi.groundColor.set('#c4ef8a'); hemi.intensity = 2; sun.color.set('#fff1dc'); sun.intensity = 2.5; return; }
   const L = LEVELS[level.i]; scene.fog.color.set(L.sky[0]); sky.material.uniforms.lo.value.set(L.sky[0]); sky.material.uniforms.hi.value.set(L.sky[1]);
-  slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); scenery.visible = !L.survival; sky.visible = !(pit.visible = !!L.survival);
+  slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); const candy = !!(L.candy && SWEETS.mat); sweets.visible = candy; star.geometry = candy ? SWEETS.star : starGeo; star.material = candy ? SWEETS.mat : starMat;
+  scenery.visible = !L.survival && !candy; sky.visible = !(pit.visible = !!L.survival);
   hemi.color.set(L.sky[1]).lerp(tmpC.set('#ffffff'), .75); hemi.groundColor.set(GREEN[0]).lerp(tmpC.set('#ffffff'), .35);
   hemi.intensity = L.light[0]; sun.intensity = L.light[1]; cloudMat.color.set(L.cloud); stars.visible = !!L.stars;
 }
@@ -1509,7 +1538,7 @@ function drawMenu() {
   for (const id in on) $(id).hidden = !on[id];
   $('tabplay').ariaCurrent = page === 'locker' ? null : 'page'; $('tablocker').ariaCurrent = page === 'locker' ? 'page' : null;
   if (party) { $('shown').textContent = party.code; party.drawn = ''; drawParty(); }
-  const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Paused'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back to the game' : 'Back to the podium' : 'Keep going'; $('quit').textContent = party?.k ? 'Leave the party' : show ? 'Leave the show' : 'Leave the level';
+  const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Paused'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back To The Game' : 'Back To The Podium' : 'Keep Going'; $('quit').textContent = party?.k ? 'Leave The Party' : show ? 'Leave The Show' : 'Leave The Level';
   if (document.activeElement !== $('hostname')) { $('hostname').value = save.name; $('hostname').placeholder = SKINS[save.skin].name; }
   if (!$('skins').children.length) $('skins').innerHTML = SKINS.map((s, i) => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${s.name}</b></button>`).join('');
   [...$('skins').children].forEach((b, i) => b.setAttribute('aria-pressed', i === save.skin));
@@ -1532,8 +1561,8 @@ $('joining').onsubmit = e => { e.preventDefault(); joinParty(); };
 $('hostname').oninput = () => { save.name = nick($('hostname').value); store(); if (party) party.send = 0; };
 $('hostname').onkeydown = e => { if (e.code === 'Enter') go('home'); };
 $('tags').onclick = e => { if (e.target.classList.contains('edit')) { go('locker'); $('hostname').select(); } }; // your own name, in the lobby
-const copyLabel = onClaude ? 'Copy code' : 'Copy link'; $('copy').textContent = copyLabel;
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(onClaude ? party.code : `${location.origin}${location.pathname}#${party.code}`); $('copy').textContent = 'Copied!'; } catch { $('copy').textContent = 'Can’t copy'; } setTimeout(() => { $('copy').textContent = copyLabel; }, 1800); };
+const copyLabel = onClaude ? 'Copy Code' : 'Copy Link'; $('copy').textContent = copyLabel;
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(onClaude ? party.code : `${location.origin}${location.pathname}#${party.code}`); $('copy').textContent = 'Copied!'; } catch { $('copy').textContent = 'Can’t Copy'; } setTimeout(() => { $('copy').textContent = copyLabel; }, 1800); };
 $('ha').onclick = () => pressEmote(LAUGH); $('rude').onclick = () => pressEmote();
 $('resume').onclick = closeMenu; $('leave').onclick = () => leaveParty(); $('quit').onclick = () => { if (party) return leaveParty(); startShow(); openMenu(); }; $('regroup').onclick = regroup;
 $('skins').onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = save.skin; save.skin = +b.dataset.i; store(); setSkin(me, save.skin); P.squashV += 6; puff(myself);
@@ -1887,10 +1916,10 @@ function eliminate(B) {
 function survived() {
   if (show) return sfx(P.rank === 1 ? 'win' : 'finish');
   const best = save.best[level.i]; if (!best || race.time > best) { save.best[level.i] = race.time; store(); }
-  showResult(P.rank === 1 ? 'Last one standing!' : 'Splat!', `${nth(P.rank)} of ${beans.length}. You lasted ${race.time.toFixed(1)} seconds.`);
+  showResult(P.rank === 1 ? 'Last One Standing!' : 'Splat!', `${nth(P.rank)} of ${beans.length}. You lasted ${race.time.toFixed(1)} seconds.`);
 }
 function showResult(title, text) {
-  sfx(P.rank === 1 ? 'win' : 'finish'); panel(title, text, level.i < STAGE - 1 ? 'Next level' : '', 'Run it again');
+  sfx(P.rank === 1 ? 'win' : 'finish'); panel(title, text, level.i < STAGE - 1 ? 'Next Level' : '', 'Run It Again');
 }
 function crossed({ P }) {
   P.done = true; P.time = race.time; if (party?.k && !party.host) return;
@@ -1905,7 +1934,7 @@ function progress(B) {
   if (B !== me) return;
   const best = save.best[level.i]; if (!best || race.time < best) { save.best[level.i] = race.time; store(); }
   if (show) return sfx(P.rank === 1 ? 'win' : 'finish');
-  showResult(P.rank === 1 ? 'You won!' : 'You made it!', `${nth(P.rank)} of ${beans.length} in ${race.time.toFixed(1)} seconds, with ${P.falls} ${P.falls === 1 ? 'knockdown' : 'knockdowns'}.`);
+  showResult(P.rank === 1 ? 'You Won!' : 'You Made It!', `${nth(P.rank)} of ${beans.length} in ${race.time.toFixed(1)} seconds, with ${P.falls} ${P.falls === 1 ? 'knockdown' : 'knockdowns'}.`);
 }
 
 // Once out, you watch somebody who is left. Jump switches to the next one.
@@ -2075,9 +2104,9 @@ function render(dt, alpha) {
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
   const F = show && !stage() && show.phase === 'play', race1 = F && !survival();
   put('time', ((ended() && !(show && P.out) && P.time) || race.time).toFixed(1)); $('time').hidden = $('place').hidden = paused || stage() || (show && show.phase === 'board');
-  html('place', race1 ? `${P.out ? '' : big(place(me))}<span>${race.finished}/${cut()} through</span>` : survival() ? (P.rank ? `${big(P.rank)}<span>of ${show ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>still in</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
+  html('place', race1 ? `${P.out ? '' : big(place(me))}<span>${race.finished}/${cut()} Through</span>` : survival() ? (P.rank ? `${big(P.rank)}<span>of ${show ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>Still In</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
   $('place').className = race1 && !P.out && place(me) <= cut() ? 'safe' : '';
-  const tell = !show ? (survival() && race.time < 3 ? GOAL : '') : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round over!')
+  const tell = !show ? (survival() && race.time < 3 ? GOAL : '') : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round Over!')
     : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press {Space}'} to switch.` : P.done ? P.rank ? spying ? `Watching ${called(spying)}. {C} for the next one, move to go back.` : `You’re through in ${nth(P.rank)}! Run around, or press {C} to watch the others.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! ' + GOAL : `Round ${show.round + 1}: the first ${cut()} go through.`;
   if ($('goal').now !== tell) { $('goal').now = tell; $('goal').replaceChildren(...tell.replace(/\.$/, '').split(/(\{C\}|\{Space\})/).map(t => { if (t[0] !== '{') return t; const k = document.createElement('kbd'); if (t === '{C}') k.textContent = 'C'; else k.innerHTML = '<svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 4v8h34V4"/></svg>'; return k; })); } $('goal').hidden = paused || !tell;
   html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused) countSound($('count').textContent); $('count').hidden = paused || (race.on && race.time > .8);
