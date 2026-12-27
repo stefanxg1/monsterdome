@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Little Monsters</title>
+<title>MONSTERDOME</title>
+<link rel="icon" type="image/png" href="images/icon.png"><link rel="apple-touch-icon" href="images/icon.png">
+<meta property="og:type" content="website"><meta property="og:title" content="MONSTERDOME"><meta property="og:description" content="A silly 3D party platformer in the browser. Host a party, share the code, race for the crown."><meta property="og:url" content="https://stefanxg1.github.io/monsterdome/"><meta property="og:image" content="https://stefanxg1.github.io/monsterdome/images/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A silly 3D party platformer in your browser. Host a party, share the code and race your friends for the crown.">
 <meta name="claude:search" content="A 3D physics obstacle course you play in the browser, a party platformer. You pick a jelly monster called a monster, then survive a show of three knockout races against computer-controlled rivals with spinning bars, seesaws, hammers, punching blocks, falling tiles, rolling logs, windmills and wind, then a last-one-standing final on falling tiles for the crown. Host a party and share its code to play the same show with friends, or play alone against bots. Bright candy colours over slime, with bouncy cartoon sounds and music. Keyboard and mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,7 +25,7 @@ h1,h2,#time,#place,#count{font-family:"Lilita One",Nunito,sans-serif;font-weight
 #hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;width:max-content;max-width:calc(100% - 32px);background:#fff;border-radius:20px;padding:10px 20px;pointer-events:none;box-shadow:0 4px 0 #3a123833;transition:opacity .6s}
 #hint b{color:#c4115a}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:#ff3d8b;color:#fff;padding:24px}
-#load h1{font-size:clamp(40px,9vw,52px)}#load p{margin:0;max-width:44ch}
+#load h1{font-size:clamp(40px,9vw,52px)}#load h1 img{display:block;width:min(440px,84vw);height:auto;margin:0 auto 8px}#load p{margin:0;max-width:44ch}
 #win{position:fixed;inset:72px 16px auto;display:grid;justify-items:center;gap:14px;text-align:center;pointer-events:none}
 #win>div{background:#fff;border-radius:28px;padding:26px 36px;box-shadow:0 6px 0 #3a123833;pointer-events:auto}
 #win h2{font-size:44px}#win p{margin:6px 0 16px;font-size:18px}
@@ -34,7 +36,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #open{position:fixed;top:14px;left:16px;font-size:18px}
 #menu{position:fixed;left:24px;top:50%;transform:translateY(-50%);width:min(420px,46vw);max-height:calc(100% - 32px);overflow:auto;background:#fff;border-radius:28px;padding:24px;box-shadow:0 8px 0 #3a123833}
-#menu h1{font-size:40px}#menu h2{font-size:20px;margin:16px 0 8px}
+#menu h1{font-size:40px;text-align:center}#menu h1 img{display:block;width:min(250px,100%);height:auto;margin:-8px auto 0}#menu:has(#home[hidden]) h1 img{width:150px}#menu h2{font-size:20px;margin:16px 0 8px}
 #menu .tiles button{box-shadow:none;background:#f7edf3;font:800 15px/1.2 Nunito,system-ui,sans-serif;border-radius:16px;border:3px solid transparent}
 #menu .tiles button[aria-pressed=true]{border-color:var(--pink);background:#ffe3ee}
 #home,#joining,#lobby{display:grid;gap:10px;margin-top:14px}#home button,#joining button,#lobby button{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#play{font-size:28px;min-height:60px}
@@ -49,17 +51,18 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#skins button{display:grid;justify-items:center;gap:4px;padding:8px 0;font-size:13px}
 #skins i{width:38px;height:36px;border-radius:50% 50% 40% 40%/78% 78% 26% 26%}
 #sound{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-@media(max-width:760px){#menu{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:none;max-height:64%;padding:16px}#menu h1{font-size:32px}#menu h2{font-size:17px;margin:8px 0 6px}#levels{grid-template-columns:repeat(2,minmax(0,1fr))}#levels button{flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;padding:8px}#levels small{font-size:13px}#levels i{width:100%;height:16px}}
+@media(max-width:760px){#menu{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:none;max-height:64%;padding:16px}#menu h1{font-size:32px}#menu h1 img{width:150px!important}#menu h2{font-size:17px;margin:8px 0 6px}#levels{grid-template-columns:repeat(2,minmax(0,1fr))}#levels button{flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;padding:8px}#levels small{font-size:13px}#levels i{width:100%;height:16px}}
 @media(max-width:480px){#place{font-size:15px;padding:8px 14px;border-radius:20px}#time{font-size:22px;padding:8px 14px}#win>div{padding:22px 16px}#roster{grid-template-columns:repeat(6,40px)}#roster i{width:40px;height:38px}}
 [hidden]{display:none!important}
 #touch button{position:fixed;width:84px;height:84px;padding:0;border-radius:50%;touch-action:none}
 #jump{right:20px;bottom:104px}#dive{right:112px;bottom:32px;background:#fff!important;box-shadow:0 5px 0 #3a123844!important}
 #touch #grab{right:116px;bottom:132px;width:72px;height:72px;font-size:18px;background:#fff;box-shadow:0 5px 0 #3a123844}
 #touch #emote{right:24px;bottom:206px;width:68px;height:68px;font-size:16px;background:#fff;box-shadow:0 5px 0 #3a123844}
+#touch #laugh{right:102px;bottom:216px;width:68px;height:68px;font-size:16px;background:#fff;box-shadow:0 5px 0 #3a123844}
 #stick{position:fixed;left:24px;bottom:32px;width:128px;height:128px;border-radius:50%;background:#ffffff66;touch-action:none}
 #stick i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #3a123833}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","rounded":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js","rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","gltf":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js","rounded":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js","rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas>
@@ -69,16 +72,16 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 <div id="tags"></div>
 <div id="goal" hidden>Tiles drop after you step on them, and the slime rises. Be the last one left.</div>
 <div id="hint" hidden></div>
-<div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Emote</button><button id="grab">Grab</button></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
 <div id="win" hidden><div><h2 id="title">You made it!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next level</button><button id="again" class="soft">Run it again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
 <button id="open" class="soft" hidden>Menu</button>
-<div id="menu" hidden><h1>Little Monsters</h1><p id="note" role="status" hidden></p>
+<div id="menu" hidden><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="note" role="status" hidden></p>
 <section id="home"><button id="play">Play</button><button id="fresh" class="soft" hidden>Start a new show</button><span class="two"><button id="host" class="soft">Host party</button><button id="join" class="soft">Join party</button></span></section>
 <form id="joining" hidden><label for="code">Party code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your name</label><input id="myname" autocomplete="nickname" maxlength="12"><button>Join</button><button type="button" id="back" class="soft">Back</button></form>
-<section id="lobby" hidden><p id="codebox">Party code<b id="shown"></b></p><button id="begin">Start the show</button><button id="resume">Back to the game</button><button id="copy" class="soft">Copy code</button><p id="how"></p><h2 id="count2"></h2><ul id="who"></ul><label for="hostname">Your name</label><input id="hostname" autocomplete="nickname" maxlength="12"><button id="leave" class="soft">Leave party</button></section>
+<section id="lobby" hidden><p id="codebox">Party code<b id="shown"></b></p><button id="begin">Start the show</button><button id="resume">Back to the game</button><button id="copy" class="soft">Copy code</button><p id="how"></p><span class="two" id="moods"><button id="ha" class="soft">Laugh</button><button id="rude" class="soft">Be rude</button></span><h2 id="count2"></h2><ul id="who"></ul><label for="hostname">Your name</label><input id="hostname" autocomplete="nickname" maxlength="12"><button id="leave" class="soft">Leave party</button></section>
 <div id="pick"><h2>Monster</h2><div id="skins" class="tiles"></div></div>
 <details id="practice"><summary>Practise one level</summary><div id="levels" class="tiles"></div></details><div id="sound" class="tiles"><button id="music"></button><button id="sfx"></button></div></div>
-<div id="load"><h1>Little Monsters</h1><p id="msg">Loading the physics engine, about 1 MB…</p></div>
+<div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg">Loading the physics engine, about 1 MB…</p></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -577,7 +580,7 @@ function makeBean() {
   const pCol = world.createCollider(R.ColliderDesc.capsule(HALF, RAD).setMass(MASS).setFriction(0).setFrictionCombineRule(R.CoefficientCombineRule.Min), pBody);
   const root = new THREE.Group(), bean = new THREE.Group(), torso = new THREE.Group(), shape = new THREE.Group(), face = new THREE.Group(), extras = new THREE.Group();
   scene.add(root); root.add(bean); bean.add(torso); torso.add(shape); shape.add(face, extras); torso.position.y = -.5; shape.position.y = .72;
-  const limbMat = soft('#ffffff'), footMat = limbMat.clone();
+  const limbMat = soft('#ffffff'), footMat = limbMat.clone(), handMat = keep(limbMat.clone()); handMat.vertexColors = true;
   const bodyMesh = mesh(bodyGeo, limbMat.clone(), shape);
   // Arms and legs: weighted tips on springs, dragged about by the body's motion
   const limbs = LIMBS.map(({ x, y, len, pose, k, rodGeo }) => {
@@ -591,8 +594,8 @@ function makeBean() {
     }
     return { g, finger, root: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
   });
-  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
-  const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, eyes: [], mouth: null, mood: .4, limbs, slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
+  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: 0, laugh: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
+  const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, handMat, eyes: [], mouth: null, mood: .4, limbs, slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
   beans.push(B); return B;
 }
 const me = makeBean(), { P, pBody, bean } = me;
@@ -630,7 +633,7 @@ function restart() {
   const slots = shuffle(GRID.slice(1, here.length + 1));
   beans.forEach((B, i) => {
     const inIt = here.includes(B);
-    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: 0 }); B.pBody.setEnabled(inIt);
+    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: 0, laugh: 0 }); B.pBody.setEnabled(inIt);
     if (!i) B.slot = GRID[0]; else if (inIt) B.slot = slots.pop();
     if (party?.k && inIt && !cheer) B.slot = shuffle(GRID.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
     B.net = null;
@@ -718,7 +721,7 @@ const cent = x => Math.round(x * 100) / 100, wait = ms => new Promise(ok => setT
 const seated = list => (Array.isArray(list) ? list : []).map(i => party.seats[i]).filter(Boolean);
 function pack(B) {
   const { P, pBody } = B, p = pBody.translation(), v = pBody.linvel(), q = pBody.rotation();
-  const flags = (P.done ? 1 : 0) | (P.out ? 2 : 0) | (P.emote > 0 ? 4 : 0) | (B.in.grab ? 8 : 0) | (P.hang ? 16 : 0) | (P.jumpBuf > 0 ? 32 : 0);
+  const flags = (P.done ? 1 : 0) | (P.out ? 2 : 0) | (P.emote > 0 ? 4 : 0) | (B.in.grab ? 8 : 0) | (P.hang ? 16 : 0) | (P.jumpBuf > 0 ? 32 : 0) | (P.laugh > 0 ? 64 : 0);
   return [p.x, p.y, p.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, P.yaw % (Math.PI * 2), STATES.indexOf(P.state), flags, P.grab ? party.seats.indexOf(P.grab) : -1].map(cent);
 }
 // News about somebody another player controls
@@ -731,7 +734,7 @@ function hear(B, a, t) {
     if (state === 'knock') { sfx('bonk', B); burst(pos(B), 14, ['#ffd43b', '#ffffff', '#ff3d8b'], { spread: 5, up: 5, size: .14, life: .55, g: -9 }); } else if (state === 'dive') sfx('dive', B);
     setState(B, state);
   } else if (P.ground && a[4] > 7 && !P.jumped) { P.jumped = true; P.squashV += 7; sfx('jump', B); }
-  P.yaw = a[10]; B.in.grab = !!(f & 8); if (f & 4) P.emote = Math.max(P.emote, .3); P.jumpBuf = f & 32 ? STEP * 2 : 0; P.hang = f & 16 ? {} : null;
+  P.yaw = a[10]; B.in.grab = !!(f & 8); if (f & 4) P.emote = Math.max(P.emote, .3); if (f & 64) { if (!(P.laugh > 0)) sfx('laugh', B); P.laugh = Math.max(P.laugh, .3); } P.jumpBuf = f & 32 ? STEP * 2 : 0; P.hang = f & 16 ? {} : null;
   const held = party.seats[a[13]]; P.grab = held && held !== B && !held.P.out ? held : null;
   if (stage() || show.phase !== 'play') return;
   if (f & 1 && !P.done && !survival() && !race.over) crossed(B);
@@ -748,7 +751,7 @@ function steer(B) {
 }
 const others = () => party.room.peers().filter(p => !p.sameTab && p.kind === 'viewer' && p.presence.j);
 function news() { // what we tell the room
-  const me1 = { j: 1, n: nick(save.name) || SKINS[save.skin].name, s: save.skin };
+  const me1 = { j: 1, n: nick(save.name) || SKINS[save.skin].name, s: save.skin, e: party.e || [0, 0] };
   if (party.k) me1.p = { k: party.k, r: party.r, t: cent(simTime), a: pack(me) };
   if (party.host) me1.h = !party.k ? { k: 0 } : {
     k: party.k, r: party.r = show.phase === 'end' ? STAGE : show.round, f: PHASES.indexOf(show.phase), t: cent(simTime), s: party.seed,
@@ -776,13 +779,51 @@ function net(dt) {
     if (P1.host && (now - B.seen > 4000 || now - B.heard > 12000)) { B.peer = B.name = B.net = null; } // a bot takes over from whoever left
   }
   if (paused) drawParty(list);
+  if (inLobby()) gather(list);
+}
+
+/* The lobby: before the show, everyone in the party stands together on the start line. It is only for show, so no physics. */
+const inLobby = () => paused && !!party && !party.k, folk = new Map(); // player id -> { B, spot, y, v, name, e }
+const SPOTS = [[0, 0], [-2.3, -.4], [2.3, -.4], [-1.2, -2.3], [1.2, -2.3], [-3.5, -2.5], [3.5, -2.5], [0, -4.3], [-2.4, -4.5], [2.4, -4.5]]; // x, z: yours is in front
+const SPOTS_TALL = [[0, 0], [-2, -.5], [2, -.5], [-1.05, -2.2], [1.05, -2.2], [0, -4], [-2.1, -4.1], [2.1, -4.1], [-1.05, -5.8], [1.05, -5.8]];
+const spotOf = f => (innerWidth > 760 ? SPOTS : SPOTS_TALL)[f.spot], puff = f => burst(a1.copy(f.B.bean.position), 16, ['#ffffff', '#ffd43b', '#ff3d8b'], { spread: 3, up: 3.5, size: .16, life: .6, g: -5 }), LOBBY_Z = 4.5;
+function gather(list) {
+  const here = list.filter(p => !party.missed || !p.presence.p).slice(0, MOST - 1); if (here.length > rivals.length) grow();
+  for (const [id, f] of folk) if (!here.some(p => p.peer === id)) { puff(f); f.B.lob = null; folk.delete(id); }
+  for (const { peer, presence: { n, s, e } } of here) {
+    const skin = clamp(s | 0, 0, SKINS.length - 1); let f = folk.get(peer);
+    if (!f) { // drop in
+      const used = [...folk.values()].map(o => o.spot), B = rivals.find(o => !o.lob);
+      f = B.lob = { B, spot: SPOTS.findIndex((_, i) => i && !used.includes(i)), y: 7, v: 0, e: e?.[0] ?? 0 }; folk.set(peer, f);
+      if (B.skin !== skin || B.hue) setSkin(B, skin); standLobby(f, 0); for (const l of B.limbs) { l.tip.copy(B.bean.position).add(l.root); l.vel.set(0, 0, 0); }
+    } else if (f.B.skin !== skin || f.B.hue) { setSkin(f.B, skin); puff(f); f.B.P.squashV += 6; }
+    f.name = nick(n) || 'Someone';
+    if (Array.isArray(e) && Number.isFinite(e[0]) && e[0] !== f.e) { f.e = e[0]; emote(f.B, e[1] === LAUGH ? LAUGH : RUDE); }
+  }
+}
+function standLobby(f, dt) {
+  const { B } = f, { P } = B, [x, z] = spotOf(f);
+  f.v -= 26 * dt; f.y += f.v * dt; if (f.y <= 0) { if (f.v < -4) { P.squashV -= 7; sfx('land', B); } f.y = f.v = 0; }
+  P.yaw = Math.PI + Math.atan2(x, 14); P.state = 'run'; P.ground = !f.y; P.groundY = 0; P.groundV.set(0, 0, 0); P.done = P.lost = false; P.grab = P.hang = null; B.in.wish.set(0, 0, 0); B.in.grab = false;
+  B.bean.position.set(x, HALF + RAD + f.y, LOBBY_Z + z); B.bean.quaternion.setFromAxisAngle(UP, P.yaw); B.pObj.p0.copy(B.bean.position); B.pObj.p1.copy(B.bean.position); B.pObj.q0.copy(B.bean.quaternion); B.pObj.q1.copy(B.bean.quaternion);
+}
+function poseLobby(dt) {
+  if (!inLobby()) { if (folk.size) { for (const f of folk.values()) f.B.lob = null; folk.clear(); } return false; }
+  standLobby(party.mine ||= { B: me, spot: 0, y: 0, v: 0 }, dt); for (const f of folk.values()) standLobby(f, dt);
+  cam.yaw = 0; return true;
+}
+// Step back far enough to get everyone in, beside the panel or above it
+function lobbyView(dt) {
+  const w = innerWidth, h = innerHeight, wide = w > 760, panel = wide ? Math.min(420, w * .46) + 24 : 0, spots = [...folk.values()].map(spotOf), across = Math.max(0, ...spots.map(([x]) => Math.abs(x))) + 1.35, deep = Math.max(0, ...spots.map(([, z]) => -z));
+  const far = Math.max(wide ? 5.4 : 6.6, across * h / 2 / Math.tan(camera.fov * Math.PI / 360) / ((w - panel) / 2 - 10)) + deep * .25, d = party.far = party.far ? party.far + (far - party.far) * (1 - Math.exp(-5 * dt)) : far;
+  cam.at.set(0, 1.1 + deep * .1, LOBBY_Z - deep * .35); camera.position.set(0, cam.at.y + d * (.1 + deep * .055), cam.at.z + d); camera.lookAt(cam.at); camera.setViewOffset(w, h, -panel / 2, wide ? 0 : h * .31, w, h);
 }
 // Guests: do what the host says
 function follow(h, now) {
   if (!h.k) { P0(); return; }
   if (h.k === party.missed) return;
   const seat = h.q.findIndex(q => q[0] === party.id);
-  if (seat < 0) { party.missed = h.k; if (party.k) { P0(); openMenu(); } return; } // joined too late, or was away too long
+  if (seat < 0) { party.missed = h.k; if (party.k) { P0(); startShow(); openMenu(); } return; } // joined too late, or was away too long
   if (h.k !== party.k) {
     grow(); const rest = [...rivals]; party.k = h.k; party.r = -1; party.seed = h.s | 0;
     party.seats = h.q.slice(0, 12).map(([peer, skin, hue], i) => { if (i === seat) return me; const B = rest.shift(); B.peer = peer || null; B.name = null; B.seen = B.heard = now; setSkin(B, clamp(skin | 0, 0, SKINS.length - 1), +hue || 0); return B; });
@@ -829,7 +870,7 @@ const loadPeer = () => library ||= new Promise((ok, no) => {
 });
 // A room without claude.ai: guests connect to the host, who passes everybody's news around
 async function peerRoom(code, hosting) {
-  const Peer = await loadPeer(), address = 'little-monsters-party-' + code.toLowerCase(), peer = hosting ? new Peer(address) : new Peer();
+  const Peer = await loadPeer(), address = 'monsterdome-party-' + code.toLowerCase(), peer = hosting ? new Peer(address) : new Peer();
   const known = new Map(), lines = new Map(); // id -> { n, at, view } and id -> connection
   let mine = {}, id = hosting ? 'host' : null, line = null, count = 0, n = 0, open = false;
   const view = (who, presence, at) => ({ peer: who, sameTab: who === id, kind: 'viewer', presence, updatedAt: at });
@@ -898,7 +939,7 @@ const hostParty = once(async () => {
     const code = Array.from({ length: 4 }, () => CODE[Math.random() * CODE.length | 0]).join(''), room = await enterRoom(code, true); if (!room) return; if (room === 'taken') continue;
     const id = await idOf(room); if (!id) { room.leave(); return tell('That didn’t connect. Try again in a moment.'); }
     await wait(700); if (room.peers().some(p => !p.sameTab)) { room.leave(); continue; } // somebody already uses this code
-    party = { room, code, id, host: true, k: 0, r: 0, seats: [], cut: performance.now() }; tell(''); news(); return drawMenu();
+    startShow(); party = { room, code, id, host: true, k: 0, r: 0, seats: [], cut: performance.now() }; tell(''); news(); return drawMenu();
   }
   tell('Couldn’t find a free code. Try again.');
 });
@@ -909,7 +950,7 @@ const joinParty = once(async () => {
   const id = await idOf(room); let boss;
   for (let i = 0; id && i < 60 && !boss; i++) { boss = room.peers().find(p => !p.sameTab && p.presence.h); if (!boss) await wait(100); }
   if (!boss) { room.leave(); return tell(`No party found with the code ${code}. Check it with the host.`); }
-  party = { room, code, id, host: false, boss: boss.peer, k: 0, r: -1, seats: [], off: null, cut: performance.now(), seen: performance.now() }; tell(''); news(); drawMenu();
+  startShow(); party = { room, code, id, host: false, boss: boss.peer, k: 0, r: -1, seats: [], off: null, cut: performance.now(), seen: performance.now() }; tell(''); news(); drawMenu();
 });
 function leaveParty(why = '') {
   party?.room.leave().catch(() => {}); party = null; for (const B of beans) B.peer = B.name = B.net = null;
@@ -924,11 +965,11 @@ function drawParty(list = others()) {
   $('begin').hidden = !party.host || !!party.k; $('resume').hidden = !party.k; $('pick').hidden = !!party.k;
 }
 function drawTags() {
-  const show1 = party?.k && !paused, box = $('tags');
+  const show1 = party?.k && !paused, lob = inLobby(), box = $('tags');
   for (const B of rivals) {
-    const on = show1 && B.name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
-    if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== B.name) B.tag.textContent = B.name;
-    const p = a1.copy(B.bean.position); p.y += 1.75; const far = p.distanceTo(camera.position); p.project(camera);
+    const name = lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
+    if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== name) B.tag.textContent = name;
+    const p = a1.copy(B.bean.position); p.y += lob ? 1.4 : 1.75; const far = p.distanceTo(camera.position); p.project(camera);
     B.tag.hidden = p.z > 1 || far > 45; B.tag.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px,${(1 - p.y) / 2 * innerHeight}px) translate(-50%,-100%)`;
   }
 }
@@ -995,7 +1036,9 @@ const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(sa
 const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist: 8.5, idle: 9, at: new V3(0, 2, 1) };
 let wantDive = false;
 const jumpHeld = () => keys.has('Space') || keys.has('touchjump');
-const pressJump = () => { if (P.out) { const l = alive(); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = () => { P.emote = 1.8; };
+const pressJump = () => { if (P.out) { const l = alive(); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
+const RUDE = 0, LAUGH = 1, LAUGHING = 2.1;
+function emote(B, kind) { const { P } = B; P.emote = P.laugh = 0; if (kind === LAUGH) { P.laugh = LAUGHING; sfx('laugh', B); } else P.emote = 1.8; }
 const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -1003,12 +1046,13 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (e.repeat) return e.preventDefault();
   if (e.code === 'KeyM' || e.code === 'Escape') return !paused ? openMenu() : party && !party.k ? undefined : $('joining').hidden ? $(party ? 'resume' : 'play').click() : $('back').click();
+  if (inLobby() && (e.code === 'KeyF' || e.code === 'KeyG')) return pressEmote(e.code === 'KeyG' ? LAUGH : RUDE);
   if (paused) return;
   if (GAME.includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.code === 'Space') pressJump();
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressDive();
-  if (e.code === 'KeyF') pressEmote();
+  if (e.code === 'KeyF') pressEmote(); if (e.code === 'KeyG') pressEmote(LAUGH);
   if (e.code === 'KeyR') ended() ? show || restart() : survival() || respawn();
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -1044,10 +1088,10 @@ const touch = matchMedia('(pointer:coarse)').matches;
   s.onpointerup = s.onpointercancel = () => { id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
   $('jump').onpointerdown = () => { keys.add('touchjump'); pressJump(); };
   $('jump').onpointerup = $('jump').onpointercancel = () => keys.delete('touchjump');
-  $('dive').onpointerdown = pressDive; $('emote').onpointerdown = pressEmote;
+  $('dive').onpointerdown = pressDive; $('emote').onpointerdown = () => pressEmote(); $('laugh').onpointerdown = () => pressEmote(LAUGH);
   $('grab').onpointerdown = () => keys.add('touchgrab'); $('grab').onpointerup = $('grab').onpointercancel = () => keys.delete('touchgrab');
 }
-$('hint').innerHTML = (touch ? [['Left stick', 'run'], ['Drag', 'look']] : [['WASD', 'run'], ['Space', 'jump'], ['Shift', 'dive'], ['Hold E', 'grab'], ['Mouse', 'look (click first)'], ['R', 'respawn'], ['M', 'menu'], ['F', 'be rude']]).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('');
+$('hint').innerHTML = (touch ? [['Left stick', 'run'], ['Drag', 'look']] : [['WASD', 'run'], ['Space', 'jump'], ['Shift', 'dive'], ['Hold E', 'grab'], ['Mouse', 'look (click first)'], ['R', 'respawn'], ['M', 'menu'], ['F', 'be rude'], ['G', 'laugh']]).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('');
 if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
 
 /* ───────── The monsters ─────────
@@ -1076,7 +1120,7 @@ const SKINS = [
       const cap = bit(new THREE.SphereGeometry(.68, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), '#e23d3d', 0, -.06, 0, g); cap.scale.y = .78; bit(new THREE.CylinderGeometry(.68, .5, .1, 32), '#fff4e4', 0, -.1, 0, g);
       [[.5, 0], [.62, 1.3], [.45, 2.5], [.65, 3.6], [.5, 4.9], [0, 0]].forEach(([r, a]) => { const h = Math.sqrt(1 - (r / .68) ** 2) * .53, m = mesh(ballGeo, soft('#fff4e4'), g, Math.sin(a) * r * .97, h - .055, Math.cos(a) * r * .97); m.scale.set(.12, .05, .12); m.quaternion.setFromUnitVectors(UP, new V3(Math.sin(a) * r, h * 1.4, Math.cos(a) * r).normalize()); });
     } }] },
-  { name: 'Chomp', idle: 'roar', a: '#3d86f0', b: '#cfe8ff', pat: BELLY, limb: '#3d86f0', shape: [1.08, .92], eyes: [.17, .42, .13, .85], mouth: [.32, .2, 'zig'],
+  { name: 'Chomp', idle: 'roar', model: { file: 'models/chomp.glb', eyes: [.205, .36, -.4, .165, .85], tail: { at: [0, -.06, .42], dir: [0, .35, 1], len: .5, k: 60 } }, a: '#3d86f0', b: '#cfe8ff', pat: BELLY, limb: '#3d86f0', shape: [1.08, .92], eyes: [.17, .42, .13, .85], mouth: [.32, .2, 'zig'],
     extra() { [[.5, .3, .5], [.22, .52, .9], [-.1, .6, 1.4]].forEach(([y, z, r]) => cone(.12, .3, '#ffb52e', 0, y, z, r)); },
     tops: [{ at: [0, -.4, .5], dir: [0, .15, 1], len: .5, k: 60, make(g) { cone(.2, .62, '#3d86f0', 0, .2, 0, 0, 0, g); cone(.09, .2, '#ffb52e', 0, .5, 0, 0, 0, g); } }] },
   { name: 'Peep', idle: 'scan', a: '#a45be0', b: '#ffd24a', pat: `edge(.17-length(vec2(fract(${AROUND(1)}*1.11408+floor(p.y*2.6)*.5)-.5,fract(p.y*2.6)-.5)))`, limb: '#a45be0', foot: '#ffd24a', shape: [1.12, .82], eyes: null, mouth: [.24, .16, 'one'],
@@ -1094,14 +1138,56 @@ function makeEye(B, to, x, y, z, r, open) {
   B.eyes.push({ g, look, lid, r, open });
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
+// Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
+const MODELS = {}, MODELLED = {};
+const loadParts = async file => {
+  const { GLTFLoader } = await import('gltf'), { scene: found } = await new GLTFLoader().loadAsync(file), parts = {};
+  for (const o of [...found.children]) { parts[o.name] = o; o.position.set(0, 0, 0); o.quaternion.identity(); }
+  found.traverse(m => { if (m.isMesh) { keep(m.geometry); keep(m.material); m.material.side = THREE.FrontSide; } });
+  return parts;
+};
+function loadModels() {
+  loadParts('models/hands.glb').then(parts => { MODELLED.hands = parts; for (const B of beans) if (!MODELS[B.skin]) setSkin(B, B.skin, B.hue); }).catch(e => console.warn('Using the simple hands', e));
+  SKINS.forEach(async (s, i) => {
+    if (!s.model) return;
+    try {
+      MODELS[i] = await loadParts(s.model.file); for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
+    } catch (e) { console.warn('Using the simple ' + s.name, e); }
+  });
+}
+function putPart(from, to, hue, mat) { // a rival in another colour gets its skin recoloured, not its costume
+  const jaws = [];
+  from.traverse(m => {
+    if (!m.isMesh) return;
+    let geo = m.geometry;
+    if (hue && m.material.name === 'skin') { geo = geo.clone(); geo.userData = {}; const c = geo.attributes.color, k = new THREE.Color(); for (let i = 0; i < c.count; i++) { k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).offsetHSL(hue, 0, 0); c.setXYZ(i, k.r, k.g, k.b); } }
+    const n = mesh(geo, mat || m.material, to); n.castShadow = m.material.name !== 'glass'; if (n.morphTargetInfluences) jaws.push(n);
+  });
+  return jaws;
+}
+function setModel(B, s, parts, hue) {
+  B.shape.scale.set(1, 1, 1); const [x, y, z, r, open] = s.model.eyes, t = s.model.tail;
+  for (const k of [-1, 1]) makeEye(B, B.face, k * x, y, z, r, open);
+  B.mouth = { jaws: putPart(parts.body, B.extras, hue) };
+  B.limbs.forEach(l => { l.own = new THREE.Group(); l.g.add(l.own); const jaws = putPart(parts[l.pose + (l.side < 0 ? 'L' : 'R')], l.own, hue); if (l.pose === 'arm') l.hand = jaws; });
+  const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(parts.tail, g, hue);
+  B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
+}
 function setSkin(B, i, hue = 0) {
   const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i;
   for (const l of B.limbs.splice(4)) drop(l.g);
   for (const o of [...B.face.children, ...extras.children]) drop(o);
   const old = B.bodyMesh.material; B.bodyMesh.material = soft(tint(s.a), tint(s.b), s.pat); old.dispose();
-  B.limbMat.color.set(tint(s.limb)); B.footMat.color.set(tint(s.foot || s.limb));
+  B.limbMat.color.set(tint(s.limb)); B.handMat.color.set(tint(s.limb)); B.footMat.color.set(tint(s.foot || s.limb));
+  const parts = MODELS[i]; B.bodyMesh.visible = !parts;
+  for (const l of B.limbs) {
+    if (l.own) { drop(l.own); l.own = null; } l.hand = null;
+    const hands = !parts && l.pose === 'arm' && MODELLED.hands; for (const m of l.g.children) m.visible = !parts && !hands && m !== l.finger;
+    if (hands) { l.g.add(l.own = new THREE.Group()); l.hand = putPart(hands['arm' + (l.side < 0 ? 'L' : 'R')], l.own, 0, B.handMat); }
+  }
   B.shape.scale.set(s.shape[0], s.shape[1], s.shape[0]);
   B.eyes = []; B.bodyMesh.userData.lid = soft(new THREE.Color(tint(s.a)).multiplyScalar(.82).getStyle());
+  if (parts) return setModel(B, s, parts, hue);
   if (s.eyes) { const [x, y, r, open] = s.eyes; for (const k of x ? [-1, 1] : [0]) makeEye(B, B.face, k * x, y, front(x, y) + r * .25, r, open); }
   // Mouth, tongue and teeth
   const [w, h, teeth] = s.mouth, my = s.eyes && s.eyes[1] > .3 ? .06 : -.1, mz = front(0, my) - .05, m = new THREE.Group(); m.position.set(0, my, mz); B.face.add(m);
@@ -1144,9 +1230,10 @@ $('back').onclick = () => { tell(''); drawMenu(); $('join').focus(); }; $('joini
 $('hostname').oninput = () => { save.name = nick($('hostname').value); store(); };
 const copyLabel = onClaude ? 'Copy code' : 'Copy invite link'; $('copy').textContent = copyLabel;
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(onClaude ? party.code : `${location.origin}${location.pathname}#${party.code}`); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Couldn’t copy, share the code'; } setTimeout(() => { $('copy').textContent = copyLabel; }, 1800); };
+$('ha').onclick = () => pressEmote(LAUGH); $('rude').onclick = () => pressEmote();
 $('begin').onclick = () => startParty(); $('resume').onclick = closeMenu; $('leave').onclick = () => leaveParty(); $('fresh').onclick = () => { startShow(); closeMenu(); };
 $('skins').onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = save.skin; save.skin = +b.dataset.i; store(); setSkin(me, save.skin);
-  if (show) rivals.forEach(B => { if (B.skin === save.skin) setSkin(B, was, B.hue); }); else dressRivals(); drawMenu(); $('skins').children[save.skin].focus({ preventScroll: true }); };
+  if (party) { party.send = 0; P.squashV += 6; } else if (show) rivals.forEach(B => { if (B.skin === save.skin) setSkin(B, was, B.hue); }); else dressRivals(); drawMenu(); $('skins').children[save.skin].focus({ preventScroll: true }); };
 for (const id of ['music', 'sfx']) $(id).onclick = () => { save[id] = !save[id]; store(); startAudio(); mixAudio(); drawMenu(); };
 $('play').onclick = () => { if (!inPlay() && (!show || show.phase === 'end' || !stillIn())) startShow(); closeMenu(); }; $('open').onclick = openMenu; $('tomenu').onclick = openMenu;
 $('next').onclick = () => { if (show) nextRound(); else loadLevel(level.i + 1); if (!touch) $('hint').children[5].hidden = survival(); canvas.focus(); };
@@ -1207,6 +1294,7 @@ function makeAudio(ctx) {
     grab: (g, t, k) => { rubber(g, t, 240 * k, 360 * k, .24, .45, { rate: 18, depth: .2 }); bloop(g, t, 420 * k, .06, .4, .6); },
     bonk: (g, t, k) => { bloop(g, t, 520 * k, .06, .7, .5); rubber(g, t + .02, 330 * k, 120 * k, .75, .75, { rate: 12, depth: .5, slow: .6, q: 9 }); squeak(g, t + .05, 620 * k, 330 * k, .42, .5, [800, 1600], [450, 900], .12); },
     splash: (g, t, k) => { rubber(g, t, 260 * k, 60 * k, .4, .7, { rate: 9, depth: .4 }); hiss(g, t, 'lowpass', 1500, 250, .5, .45, 1, .02); for (let i = 0; i < 6; i++) bloop(g, t + .14 + i * .085 + any(0, .03), any(190, 420) * k, any(.07, .13), .38 - i * .035, 2.3); },
+    laugh: (g, t, k) => { for (let i = 0; i < 9; i++) { const f = (i < 4 ? 500 - i * 34 : 520 - (i - 4) * 38) * k, at = t + i * .19 + (i > 3 ? .09 : 0); squeak(g, at, f, f * .72, .15, .62 - i * .035, [780, 1350], [700, 1150]); bloop(g, at, f * .5, .07, .22, .7); } },
     beep: (g, t) => { rubber(g, t, 290, 392, .32, .55, { rate: 11, depth: .16 }); bloop(g, t, 392, .09, .35, 1.6); },
     go: (g, t) => { rubber(g, t, 260, 784, .8, .5, { rate: 11, depth: .22 }); rubber(g, t, 330, 988, .7, .22, { rate: 11, depth: .22 }); squeak(g, t + .03, 420, 860, .4, .4); },
     check: (g, t) => jelly(g, t, [72, 76, 79, 84], .08, .3, .4),
@@ -1548,18 +1636,22 @@ function animateBean(B, dt) {
   const it = P.idleT + (B === me ? 0 : (B.slot[0] * 1.7 + B.slot[1] * 1.1 + 30) % 6.5), mt = it % 6.5 - 1.6, e = P.still * clamp(Math.min(mt, 2.8 - mt) * 4, 0, 1);
   const o = { x: 0, y: 0, z: Math.sin(it * 1.7) * .045 * P.still, s: 1 + Math.sin(it * 3.1) * .022 * P.still, up: 0, arms: null };
   if (e > 0) IDLE[SKINS[B.skin].idle](o, e, mt);
+  const lt = shaderTime.value; P.laugh = limp ? 0 : Math.max(0, P.laugh - dt); const ha = P.state === 'dive' ? 0 : clamp(Math.min(P.laugh * 4, (LAUGHING - P.laugh) * 7), 0, 1), giggle = Math.abs(Math.sin(lt * 11));
+  if (ha) { P.idleT = 0; o.x += .3 * ha; o.z += Math.sin(lt * 5.5) * .13 * ha; o.s += (giggle - .5) * .15 * ha; o.up += giggle * .1 * ha * +P.ground; }
   const S = P.squash * o.s; torso.quaternion.copy(idleQ.setFromEuler(idleE.set(o.x, o.y, o.z)));
   const sq = 1 / Math.sqrt(S); torso.scale.set(sq, S, sq);
   const bob = Math.abs(Math.sin(P.phase)) * .07 * run + o.up; torso.position.y = -.5 + bob;
-  const dozing = e > .5, { eyes, mouth } = B, t = simTime + B.slot[0] * 3, blink = t % 3.4 < .12;
+  const dozing = e > .5, { eyes, mouth } = B, t = (paused ? lt : simTime) + B.slot[0] * 3, blink = t % 3.4 < .12;
   // Eyes follow where we want to go; dizzy when knocked. Mouths open with excitement and flip when hurt.
   const w = B.in.wish, turn = paused || w.lengthSq() < .02 ? Math.sin(t * .7) * .25 : clamp(Math.sin(Math.atan2(-w.x, -w.z) - P.yaw) * 1.2, -.6, .6);
   for (const e of eyes) {
     e.look.rotation.set(limp ? Math.sin(t * 15) * .5 : P.ground ? 0 : clamp(v.y * .06, -.4, .4), limp ? Math.cos(t * 15) * .5 : e.look.rotation.y + (turn - e.look.rotation.y) * .2, 0);
-    e.lid.rotation.x += ((blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1));
+    e.lid.rotation.x += ((ha > .3 ? -.62 : blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1));
   }
-  B.mood += ((limp ? -.7 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : paused ? .75 : .45 + run * .25) - B.mood) * .25;
-  const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp;
+  B.mood += ((limp ? -.7 : ha > .3 ? .25 + giggle * 1.1 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : paused ? .75 : .45 + run * .25) - B.mood) * .25;
+  const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; 
+  if (mouth.jaws) for (const m of mouth.jaws) m.morphTargetInfluences[0] = 1 - clamp(B.mood, 0, 1);
+  else { mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp; }
   P.emote = limp ? 0 : Math.max(0, P.emote - dt); const rude = P.emote > 0 && P.state !== 'dive';
   for (const l of limbs) {
     const root = a1.copy(l.root); if (l.pose === 'leg') root.y += o.up; else { root.y = (root.y + .5) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
@@ -1570,6 +1662,7 @@ function animateBean(B, dt) {
     else if (P.hang) d.set(l.side * .15, 1, -.55);
     else if (B.in.grab && !paused && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
     else if (rude && l.side > 0) d.set(.42, 1 + Math.sin(P.emote * 14) * .16, -.12);
+    else if (ha > .1 && P.state === 'run') d.set(l.side * .9, giggle * .8 - .55, -.55);
     else if (P.done) d.set(l.side * .5, 1, 0);
     else if (P.state === 'dive') d.set(l.side * .25, 1, -.1);
     else if (!P.ground) d.set(l.side, .75, 0);
@@ -1593,7 +1686,10 @@ function animateBean(B, dt) {
     else if (l.pose === 'arm') { // palms keep facing the way the body does, whichever way the arm points
       ay.copy(a3).negate(); az.set(0, 0, 1).applyQuaternion(bean.quaternion); ax.crossVectors(ay, az);
       if (ax.lengthSq() > .001) { ax.normalize(); az.crossVectors(ax, ay); l.g.quaternion.setFromRotationMatrix(armM.makeBasis(ax, ay, az)); }
-      if (l.finger) { const f = l.finger; f.scale.setScalar(f.scale.x + ((rude ? 1 : .01) - f.scale.x) * (1 - Math.exp(-20 * dt))); f.visible = f.scale.x > .05; }
+      if (l.hand) { // fingers: the rude one, and a grip for holding on
+        const ease = 1 - Math.exp(-16 * dt), up = rude && l.side > 0 ? 1 : 0, hold = up ? 0 : P.hang || P.grab ? .9 : limp || P.state === 'dive' || !P.ground ? 0 : run * .75;
+        for (const m of l.hand) { const f = m.morphTargetInfluences; f[0] += (up - f[0]) * ease; f[1] += (hold - f[1]) * ease; }
+      } else if (l.finger) { const f = l.finger; f.scale.setScalar(f.scale.x + ((rude ? 1 : .01) - f.scale.x) * (1 - Math.exp(-20 * dt))); f.visible = f.scale.x > .05; }
     }
     else l.g.quaternion.setFromUnitVectors(down, a3);
     if (l.pose === 'leg') l.g.quaternion.multiply(qa.setFromAxisAngle(UP, P.yaw)); l.g.scale.set(1, len / l.len, 1);
@@ -1602,9 +1698,9 @@ function animateBean(B, dt) {
 
 function render(dt, alpha) {
   for (const o of moving) { o.group.position.lerpVectors(o.p0, o.p1, alpha); o.group.quaternion.slerpQuaternions(o.q0, o.q1, alpha); }
-  const seen = paused ? me : watched(), eye = seen.bean.position;
+  const lob = poseLobby(dt), seen = paused ? me : watched(), eye = seen.bean.position;
   for (const B of beans) {
-    B.root.visible = B === me && paused || !B.P.out && (B === me || (!paused && B.bean.position.distanceTo(eye) < 130));
+    B.root.visible = B === me && paused || lob && !!B.lob || !B.P.out && (B === me || (!paused && B.bean.position.distanceTo(eye) < 130));
     B.face.visible = B === me || B.bean.position.distanceTo(eye) < 45;
     if (B.root.visible) animateBean(B, dt);
   }
@@ -1623,7 +1719,8 @@ function render(dt, alpha) {
   const hit = world.castRay(new R.Ray(cam.at, dir), cam.dist, true, R.QueryFilterFlags.ONLY_FIXED);
   const want = hit ? Math.max(2.5, hit.timeOfImpact - .4) : cam.dist;
   cam.d = cam.d === undefined ? want : cam.d + (want - cam.d) * (1 - Math.exp(-(want < cam.d ? 18 : 4) * dt));
-  if (paused) { // turn to face the bean, and slide it clear of the panel
+  if (lob) lobbyView(dt);
+  else if (paused) { // turn to face the bean, and slide it clear of the panel
     const w = innerWidth, h = innerHeight, wide = w > 760;
     dir.set(Math.sin(P.yaw + Math.PI + .35), .12, Math.cos(P.yaw + Math.PI + .35)); cam.at.copy(bean.position); cam.at.y += .15;
     camera.position.copy(cam.at).addScaledVector(dir, wide ? 4.6 : 6.4); camera.lookAt(cam.at);
@@ -1632,7 +1729,7 @@ function render(dt, alpha) {
     const h = innerHeight; camera.position.set(0, 4.2, innerWidth < h ? 11 : 8); camera.lookAt(0, 2, -4); camera.setViewOffset(innerWidth, h, 0, -h * .17, innerWidth, h);
   } else { if (camera.view?.enabled) camera.clearViewOffset(); camera.position.copy(cam.at).addScaledVector(dir, cam.d); camera.lookAt(cam.at); }
   sky.position.copy(camera.position);
-  sun.target.position.copy(eye).setZ(eye.z - 8); sun.position.copy(sun.target.position).add(paused ? a2.set(14, 26, -24) : a2.set(16, 34, 14));
+  sun.target.position.copy(eye).setZ(eye.z - 8); sun.position.copy(sun.target.position).add(paused && !lob ? a2.set(14, 26, -24) : a2.set(16, 34, 14));
 
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
   const F = show && !stage() && show.phase === 'play', race1 = F && !survival();
@@ -1649,7 +1746,7 @@ function render(dt, alpha) {
 
 function resize() { const w = innerWidth, h = innerHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 58; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-setSkin(me, save.skin); startShow(); openMenu();
+setSkin(me, save.skin); startShow(); openMenu(); loadModels();
 const invited = () => { const m = /^#([a-z0-9]{4})$/i.exec(location.hash); if (m && !onClaude && !party) { if (!paused) openMenu(); $('join').click(); $('code').value = m[1].toUpperCase(); $('myname').focus(); } }; // opened from an invite link
 invited(); addEventListener('hashchange', invited);
 let last = performance.now(), acc = 0;
@@ -1661,7 +1758,7 @@ function advance(dt) {
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
 // A party goes on while your tab is in the background and the browser has stopped drawing it
 setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
-window.game = { get party() { return party; }, advance, drawTags, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, TUNES, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, renderer, loadLevel, setSkin, openMenu, closeMenu, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
+window.game = { get party() { return party; }, folk, emote, net, gather, advance, drawTags, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, TUNES, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, renderer, loadLevel, setSkin, openMenu, closeMenu, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
 $('load').hidden = true;
 } catch (e) { fail(e); }
 </script>
