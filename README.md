@@ -1,4 +1,4 @@
-<p align="center"><img src="images/logo.webp" alt="MONSTERDOME" width="480"></p>
+<p align="center"><img src="images/keyart.webp" alt="MONSTERDOME"></p>
 
 # MONSTERDOME
 
