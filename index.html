@@ -98,6 +98,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #goal{position:fixed;top:82px;left:50%;transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:min(680px,calc(100% - 420px));text-align:center;background:var(--sun);border:var(--line);border-radius:18px;padding:8px 22px 13px;font:400 21px/1.25 var(--show);box-shadow:inset 0 -6px 0 #e08a00,0 5px 0 #2a0d5e55;pointer-events:none}#goal kbd{height:28px;min-width:28px;margin:0 3px;vertical-align:middle}
 #hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:end;gap:18px;width:max-content;padding:10px 20px 14px;pointer-events:none;transition:opacity .6s;background:var(--violet);border:var(--line);border-radius:24px;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;color:#fff}
 #hint>span{display:grid;justify-items:center;gap:4px;font:400 15px/1 var(--show)}#hint>span>:first-child{min-height:42px;align-content:center}#hint kbd{align-self:center}#hint .key{display:grid;place-items:center}
+#grip{position:fixed;left:0;top:0;pointer-events:none}#grip i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:var(--line);background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(#a4f02c calc(var(--left)*1turn),var(--deep) 0);animation:gripped .28s cubic-bezier(.3,1.9,.5,1)}#grip svg{width:40px}#grip.low i{background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(var(--pink) calc(var(--left)*1turn),var(--deep) 0)}@keyframes gripped{from{transform:scale(.2)}}
 #tags b{position:fixed;left:0;top:0;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:1px 10px 3px;font:400 16px/1.2 var(--show);white-space:nowrap;pointer-events:none}#tags .me{background:var(--sun)}#tags .edit{pointer-events:auto;cursor:pointer;font-size:19px;transition:background .15s}#tags .edit::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17l1-5L14 2l4 4L8 16z' fill='%23fff' stroke='%232a0d5e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#tags .edit:hover{background:#ffe07a;box-shadow:0 0 0 3px #fff}#tags .lobby{font-size:19px;padding:2px 13px 4px;border-width:4px;border-radius:15px;box-shadow:0 4px 0 #2a0d5e55}
 
 /* Results */
@@ -131,6 +132,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas>
 <div id="tags"></div>
+<div id="grip" hidden role="img" aria-label="Holding On"><i><svg viewBox="0 0 40 40" fill="#fff7fd" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><path d="M9 21c0-3 24-3 24 0v5c0 6-5 9-12 9S9 32 9 26z"/><rect x="8" y="8" width="9" height="17" rx="4.5"/><rect x="17" y="6" width="9" height="19" rx="4.5"/><rect x="26" y="8" width="9" height="17" rx="4.5"/><rect x="5" y="21" width="20" height="8.5" rx="4.2"/></svg></i></div>
 <div id="time" hidden>0.0</div>
 <div id="place" hidden></div>
 <div id="count" hidden></div>
@@ -819,7 +821,7 @@ function startShow() {
   show = { round: 0, field: [...beans], order: [], skill: beans.map(() => Math.random()), phase: 'play', clock: 0, t: 0, auto: false, finalists: cuts()[2] };
   crown.removeFromParent(); $('win').hidden = true; dressRivals(); loadLevel(0);
 }
-function nextRound() { show.round++; show.phase = 'play'; show.clock = 0; loadLevel(show.round); canvas.focus(); }
+function nextRound() { show.round++; show.phase = 'play'; show.clock = 0; loadLevel(show.round); canvas.focus(); catchMouse(); }
 function tickShow() {
   if (!show || party?.k && !party.host) return; // guests follow the host
   if (show.phase === 'play') {
@@ -1188,7 +1190,7 @@ function playerInput() {
   if (spying && (ix || iz || wantDive || P.jumpBuf > 0 || !roams(me))) spying = null; // any move brings you back to yourself
   P.ix = ix;
   const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
-  me.in.wish.set(ix * c + iz * s, 0, -ix * s + iz * c); me.in.hold = jumpHeld(); me.in.dive = wantDive; me.in.grab = !ended() && ['KeyE', 'mouse2', 'touchgrab'].some(k => keys.has(k)); wantDive = false;
+  me.in.wish.set(ix * c + iz * s, 0, -ix * s + iz * c); me.in.hold = jumpHeld(); me.in.dive = wantDive; me.in.grab = !ended() && (keys.has('grab') || keys.has('touchgrab')); wantDive = false;
 }
 
 // Remembered on this device only
@@ -1215,7 +1217,6 @@ addEventListener('keydown', e => {
   if (GAME.includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.code === 'Space') pressJump();
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') pressDive();
   if (e.code === 'KeyF') pressEmote(); if (e.code === 'KeyG') pressEmote(LAUGH);
   if (e.code === 'KeyC') spy();
   if (e.code === 'KeyR') roams(me) ? respawn() : ended() ? show || restart() : survival() || respawn();
@@ -1225,15 +1226,14 @@ addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; });
 const look = (dx, dy, s = .0028) => { cam.yaw -= dx * s; cam.pitch = clamp(cam.pitch + dy * s, -.1, 1.2); cam.idle = 0; };
 let drag = null;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('mousedown', e => { if (e.button === 2 && !paused) keys.add('mouse2'); });
-addEventListener('mouseup', e => { if (e.button === 2) keys.delete('mouse2'); });
+// The mouse looks around without a click. Left button holds on to somebody, right button dashes, also while the left one is down.
+const catchMouse = () => { if (!touch && !paused && $('win').hidden && document.pointerLockElement !== canvas) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && (paused || !$('win').hidden)) document.exitPointerLock(); });
+canvas.addEventListener('mousedown', e => { if (paused) return; if (e.button === 0) keys.add('grab'); if (e.button === 2) pressDive(); catchMouse(); });
+addEventListener('mouseup', e => { if (e.button === 0) keys.delete('grab'); });
 canvas.addEventListener('pointerdown', e => {
-  if (paused || e.button === 2) return;
-  canvas.focus();
-  if (e.pointerType === 'mouse') {
-    if (document.pointerLockElement === canvas) return pressDive();
-    try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
-  }
+  if (paused) return;
+  canvas.focus(); if (document.pointerLockElement === canvas) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
 });
 addEventListener('pointermove', e => {
@@ -1242,7 +1242,7 @@ addEventListener('pointermove', e => {
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag?.id === e.pointerId) drag = null; });
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = clamp(cam.dist + e.deltaY * .006, 5, 14); }, { passive: false });
-$('again').onclick = () => { party ? startParty() : show ? startShow() : restart(); canvas.focus(); };
+$('again').onclick = () => { party ? startParty() : show ? startShow() : restart(); canvas.focus(); catchMouse(); };
 
 const touch = matchMedia('(pointer:coarse)').matches;
 {
@@ -1258,9 +1258,8 @@ const touch = matchMedia('(pointer:coarse)').matches;
 }
 const cap = k => `<kbd>${k}</kbd>`, KEYS = { wasd: `<i class="wasd" style="font-style:normal">${[...'WASD'].map(cap).join('')}</i>`,
   space: '<kbd style="width:86px" aria-label="Space"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v8h34V4"/></svg></kbd>',
-  shift: '<kbd style="width:52px" aria-label="Shift"><svg viewBox="0 0 20 18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2l8 8h-4v6H6v-6H2z"/></svg></kbd>',
-  mouse: '<svg viewBox="0 0 44 40" height="40" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Mouse"><rect x="11" y="3" width="22" height="34" rx="11" fill="#fff7fd"/><path d="M22 10v6" stroke-width="4"/><path d="M6 15l-4 5 4 5M38 15l4 5-4 5" stroke="#fff"/></svg>' };
-$('hint').innerHTML = (touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.space, 'Jump'], [KEYS.shift, 'Dive'], [cap('E'), 'Hold To Grab'], [KEYS.mouse, 'Click To Look'], [cap('R'), 'Respawn'], [cap('F'), 'Be Rude'], [cap('G'), 'Laugh'], [cap('M'), 'Menu']]).map(([k, v]) => `<span><span class="key">${k}</span>${v}</span>`).join('');
+  ...Object.fromEntries([['look', 'Mouse', '<path d="M22 10v6" stroke-width="4"/><path d="M6 15l-4 5 4 5M38 15l4 5-4 5" stroke="#fff"/>'], ['left', 'Left Click', '<path d="M22 3v15H11v-4A11 11 0 0 1 22 3z" fill="#ff4fae"/>'], ['right', 'Right Click', '<path d="M22 3v15h11v-4A11 11 0 0 0 22 3z" fill="#ff4fae"/>']].map(([k, label, bit]) => [k, `<svg viewBox="0 0 44 40" height="40" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="${label}"><rect x="11" y="3" width="22" height="34" rx="11" fill="#fff7fd"/>${bit}</svg>`])) };
+$('hint').innerHTML = (touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.space, 'Jump'], [KEYS.left, 'Hold To Grab'], [KEYS.right, 'Dash'], [KEYS.look, 'Look'], [cap('R'), 'Respawn'], [cap('F'), 'Be Rude'], [cap('G'), 'Laugh'], [cap('M'), 'Menu']]).map(([k, v]) => `<span><span class="key">${k}</span>${v}</span>`).join('');
 if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
 
 /* ───────── The monsters ─────────
@@ -1568,7 +1567,7 @@ function openMenu() {
   $('win').hidden = $('hint').hidden = $('touch').hidden = $('open').hidden = $('time').hidden = $('place').hidden = $('count').hidden = true;
   const live = party ? !!party.k : inPlay(); go(live ? 'pause' : 'home'); if (live) aim($('resume')); mixAudio();
 }
-function closeMenu() { paused = false; $('menu').hidden = true; document.body.dataset.at = ''; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) restart(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); startAudio(); mixAudio(); }
+function closeMenu() { paused = false; $('menu').hidden = true; document.body.dataset.at = ''; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) restart(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); catchMouse(); startAudio(); mixAudio(); }
 $('tabplay').onclick = () => go('home'); $('tablocker').onclick = () => go('locker');
 $('play').onclick = () => { startAudio(); party ? startParty() : go('choose'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => go(b.dataset.to);
@@ -1587,7 +1586,7 @@ $('skins').onclick = e => { const b = e.target.closest('button'); if (!b) return
   if (party) party.send = 0; else if (show) rivals.forEach(B => { if (B.skin === save.skin) setSkin(B, was, B.hue); }); else dressRivals(); drawMenu(); };
 for (const id of ['music', 'sfx']) $(id).onclick = () => { save[id] = !save[id]; store(); startAudio(); mixAudio(); drawMenu(); };
 $('open').onclick = openMenu; $('tomenu').onclick = () => party?.k && party.host && show?.phase === 'end' ? regroup() : openMenu();
-$('next').onclick = () => { if (show) nextRound(); else loadLevel(level.i + 1); canvas.focus(); };
+$('next').onclick = () => { if (show) nextRound(); else loadLevel(level.i + 1); canvas.focus(); catchMouse(); };
 
 /* ───────── Sound: all synthesised, and it only listens to the game ───────── */
 // Melodies are eighth notes as scale steps, a bar per word; '.' rests, letters continue past 9 (a = 10)
@@ -1642,7 +1641,9 @@ function makeAudio(ctx) {
     pad: (g, t, k) => { rubber(g, t, 85 * k, 400 * k, 1, .7, { rate: 10, depth: .5, slow: .7, q: 9 }); rubber(g, t, 170 * k, 800 * k, .7, .2, { rate: 10, depth: .5, slow: .7 }); squeak(g, t + .08, 330 * k, 720 * k, .34, .35); },
     dive: (g, t, k) => { squeak(g, t, 560 * k, 300 * k, .32, .6, [850, 1500], [380, 850]); rubber(g, t, 480 * k, 170 * k, .36, .35, { rate: 16, depth: .15 }); hiss(g, t, 'bandpass', 500, 1500, .25, .2, 1.2, .08); },
     land: (g, t, k) => { rubber(g, t, 210 * k, 85 * k, .26, .75, { rate: 17, depth: .35, q: 5 }); bloop(g, t + .05, 150 * k, .08, .35, 1.7); },
-    grab: (g, t, k) => { rubber(g, t, 240 * k, 360 * k, .24, .45, { rate: 18, depth: .2 }); bloop(g, t, 420 * k, .06, .4, .6); },
+    grab: (g, t, k) => { hiss(g, t, 'bandpass', 1100, 320, .09, .75, 1.4); bloop(g, t, 330 * k, .07, .75, .5); rubber(g, t + .03, 150 * k, 430 * k, .5, .7, { rate: 15, depth: .3, q: 9 }); squeak(g, t + .07, 520 * k, 900 * k, .22, .42, [600, 1300], [900, 1700]); },
+    letgo: (g, t, k) => { rubber(g, t, 520 * k, 150 * k, .3, .6, { rate: 20, depth: .3 }); bloop(g, t, 260 * k, .07, .5, 2.6); },
+    ledge: (g, t, k) => { rubber(g, t, 240 * k, 360 * k, .24, .45, { rate: 18, depth: .2 }); bloop(g, t, 420 * k, .06, .4, .6); },
     bonk: (g, t, k) => { bloop(g, t, 520 * k, .06, .7, .5); rubber(g, t + .02, 330 * k, 120 * k, .75, .75, { rate: 12, depth: .5, slow: .6, q: 9 }); squeak(g, t + .05, 620 * k, 330 * k, .42, .5, [800, 1600], [450, 900], .12); },
     splash: (g, t, k) => { rubber(g, t, 260 * k, 60 * k, .4, .7, { rate: 9, depth: .4 }); hiss(g, t, 'lowpass', 1500, 250, .5, .45, 1, .02); for (let i = 0; i < 6; i++) bloop(g, t + .14 + i * .085 + any(0, .03), any(190, 420) * k, any(.07, .13), .38 - i * .035, 2.3); },
     laugh: (g, t, k) => { for (let i = 0; i < 9; i++) { const f = (i < 4 ? 500 - i * 34 : 520 - (i - 4) * 38) * k, at = t + i * .19 + (i > 3 ? .09 : 0); squeak(g, at, f, f * .72, .15, .62 - i * .035, [780, 1350], [700, 1150]); bloop(g, at, f * .5, .07, .22, .7); } },
@@ -1781,14 +1782,14 @@ function reach(B, live) {
   }
   if (P.grabWait > 0) return;
   if (!P.ground && !P.hung && P.mantle <= 0 && vel(B).y < 2) {
-    const h = findLedge(B, -.3, .95); if (h) { P.hang = h; P.hung = true; P.grabT = 0; P.jumpBuf = 0; P.squashV += 3; sfx('grab', B); return; }
+    const h = findLedge(B, -.3, .95); if (h) { P.hang = h; P.hung = true; P.grabT = 0; P.jumpBuf = 0; P.squashV += 3; sfx('ledge', B); return; }
   }
   const f = facing(P); let best = null, near = T.grabReach;
   for (const O of live) {
     if (O === B || O.P.state !== 'run' || O.P.done || O.P.grab === B) continue;
     const d = pos(O).sub(pos(B)); if (Math.abs(d.y) > .8) continue; const l = d.setY(0).length(); if (l < near && d.dot(f) > l * .6) { near = l; best = O; }
   }
-  if (best) { P.grab = best; P.grabT = 0; best.P.squashV -= 4; sfx('grab', B); }
+  if (best) { P.grab = best; P.grabT = 0; best.P.squashV -= 4; }
 }
 // Holder and held pull on each other equally, like two people joined by a short stretchy arm
 function tug(B) {
@@ -1796,6 +1797,27 @@ function tug(B) {
   const d = pos(O).sub(pos(B)).setY(0), l = d.length() || 1; d.divideScalar(l);
   const a = vel(B), b = vel(O), j = clamp((1.15 - l) * 1.6 - b.clone().sub(a).dot(d) * .22, -.7, .7);
   a.addScaledVector(d, -j / 2); b.addScaledVector(d, j / 2); B.pBody.setLinvel(a, true); O.pBody.setLinvel(b, true);
+}
+// Seen and heard by everyone: slime stretched from the hands around whoever is held. The one you hold also gets a badge that runs down with your grip.
+const goo = new THREE.MeshStandardMaterial({ color: '#a4f02c', roughness: .12, envMap: studio, envMapIntensity: .8, emissive: '#4fa800', emissiveIntensity: .45 }), hoopGeo = new THREE.TorusGeometry(.6, .1, 14, 44).rotateX(Math.PI / 2);
+const strandGeo = new THREE.LatheGeometry(Array.from({ length: 13 }, (_, i) => new THREE.Vector2(.05 + .09 * (i / 6 - 1) ** 2, i / 12)), 14);
+function showGrips(dt, hall) {
+  for (const B of beans) {
+    const O = !hall && B.P.grab || null, loud = O === me || B.grip === me ? 1.7 : 1;
+    if (O !== (B.grip || null)) {
+      if (O) { sfx('grab', B, loud); burst(a1.copy(O.bean.position).lerp(B.bean.position, .3), 12, GREEN, { spread: 3.5, up: 3.5, size: .12, life: .5, g: -9 }); } else if (race.on) sfx('letgo', B, loud);
+      if (O && !B.goo) { B.goo = new THREE.Group(); for (const g of [hoopGeo, strandGeo, strandGeo]) mesh(g, goo, B.goo); scene.add(B.goo); }
+      if (O) B.goo.pop = B.goo.popV = 0; B.grip = O;
+    }
+    if (!B.goo) continue; B.goo.visible = !!O && O.root.visible && B.root.visible; if (!B.goo.visible) continue;
+    const [hoop, ...strands] = B.goo.children, G = B.goo, lt = shaderTime.value; G.popV += ((1 - G.pop) * 420 - G.popV * 15) * Math.min(dt, .03); G.pop += G.popV * Math.min(dt, .03);
+    const s = Math.max(.05, G.pop) * (1 + Math.sin(lt * 13) * .03); hoop.position.copy(O.bean.position); hoop.position.y += .1; hoop.quaternion.copy(O.bean.quaternion); hoop.scale.set(s, 1 + Math.sin(lt * 17) * .15, s);
+    const to = a1.subVectors(O.bean.position, B.bean.position).setY(0).normalize(), hands = B.limbs.filter(l => l.pose === 'arm');
+    strands.forEach((m, i) => { const l = hands[i]; if (!(m.visible = !!l)) return; const end = a2.copy(hoop.position).addScaledVector(to, -.28); end.x -= to.z * l.side * .52 * s; end.z += to.x * l.side * .52 * s; m.position.copy(l.tip); end.sub(l.tip); const len = end.length(); m.scale.set(1, len || .01, 1); m.quaternion.setFromUnitVectors(UP, end.divideScalar(len || 1)); });
+  }
+  const O = me.grip, on = O && !paused && !P.out, el = $('grip'); if (!on) { el.hidden = true; return; }
+  const p = a1.copy(O.bean.position); p.y += 1.75; p.project(camera); const left = clamp(1 - P.grabT / T.grabTime, 0, 1);
+  el.hidden = p.z > 1; el.classList.toggle('low', left < .35); el.style.setProperty('--left', left.toFixed(3)); el.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px,${(1 - p.y) / 2 * innerHeight - (O.tag && !O.tag.hidden ? 30 : 0)}px) translate(-50%,-100%)`;
 }
 // Rivals now and then grab whoever is in the way, and the sharper ones catch ledges
 function rivalGrab(B, live) {
@@ -2092,7 +2114,7 @@ function render(dt, alpha) {
   // Full detail for the closest few, the light version for the rest
   const seenBy = beans.filter(B => B.root.visible && B.fine).map(B => [B, B.bean.position.distanceTo(camera.position) - (B.near ? 1 : 0)]).sort((a, b) => a[1] - b[1]);
   seenBy.forEach(([B, far], i) => { const near = i < (hall ? 10 : 4) && far < (hall ? 99 : 14); if (near !== B.near) { B.near = near; for (const g of B.fine) g.visible = near; for (const g of B.lite) g.visible = !near; } });
-  marker.visible = !hall && !(party?.k && seen === me) && (P.out || seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
+  marker.visible = !hall && !(seen === me && me.P.grab) && !(party?.k && seen === me) && (P.out || seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
   shaderTime.value += dt; star.rotation.y += dt * 1.6; if (pit.visible && !hall) livePit(dt);
   for (let i = 0; i < N; i++) {
     const b = parts[i]; if (b.life > 0) { b.life -= dt; b.v.y += b.g * dt; b.p.addScaledVector(b.v, dt); b.v.multiplyScalar(Math.exp(-1.5 * dt)); }
@@ -2129,6 +2151,7 @@ function render(dt, alpha) {
   if ($('goal').now !== tell) { $('goal').now = tell; $('goal').replaceChildren(...tell.replace(/\.$/, '').split(/(\{C\}|\{Space\})/).map(t => { if (t[0] !== '{') return t; const k = document.createElement('kbd'); if (t === '{C}') k.textContent = 'C'; else k.innerHTML = '<svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 4v8h34V4"/></svg>'; return k; })); } $('goal').hidden = paused || !tell;
   html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused) countSound($('count').textContent); $('count').hidden = paused || (race.on && race.time > .8);
   $('hint').style.opacity = race.time > 9 || P.out || !$('win').hidden ? 0 : 1;
+  showGrips(dt, hall);
   renderer.render(scene, camera);
 }
 
