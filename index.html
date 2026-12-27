@@ -96,6 +96,20 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #count{position:fixed;inset:16% 0 auto;text-align:center;font:400 clamp(120px,26vh,210px)/1 var(--show);color:var(--sun);-webkit-text-stroke:20px var(--ink);paint-order:stroke fill;pointer-events:none}
 #count i{display:inline-block;font-style:normal;animation:pop .45s cubic-bezier(.2,1.9,.4,1)}@keyframes pop{from{transform:scale(.2) rotate(-14deg)}to{transform:rotate(-3deg)}}
 #goal{position:fixed;top:82px;left:50%;transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:min(680px,calc(100% - 420px));text-align:center;background:var(--sun);border:var(--line);border-radius:18px;padding:8px 22px 13px;font:400 21px/1.25 var(--show);box-shadow:inset 0 -6px 0 #e08a00,0 5px 0 #2a0d5e55;pointer-events:none}#goal kbd{height:28px;min-width:28px;margin:0 3px;vertical-align:middle}
+/* Loading screen before a level. The key panels stay where they are in the game and lie on top of it */
+#intro{position:fixed;inset:0;color:#fff;text-align:center;pointer-events:none;background:var(--violet)}#intro.gone{transform:translateY(-125%);transition:transform .75s cubic-bezier(.6,0,.75,.5)}
+#introart{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;animation:near 9s linear forwards}@keyframes near{from{transform:scale(1.04)}to{transform:scale(1.13)}}
+#intro::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#43149cc0,#43149c00 46%,#43149c00 64%,#43149cb3)}
+#introhead{position:absolute;z-index:2;left:0;right:0;top:3.2vh;display:grid;justify-items:center}
+#introround{display:flex;gap:10px;animation:drop1 .45s cubic-bezier(.2,1.5,.4,1) backwards}#introround b{font:400 22px/1.1 var(--show);padding:5px 18px 9px;border:var(--line);border-radius:18px;background:var(--pink);box-shadow:inset 0 -5px 0 #d61f86}#introround b+b{background:var(--violet);box-shadow:inset 0 -5px 0 var(--deep)}@keyframes drop1{from{transform:translateY(-140%)}}
+#introname{font-size:clamp(64px,min(8.4vw,15.5vh),150px);line-height:1;margin:.06em 0 .1em;padding:0 .2em;color:var(--sun);-webkit-text-stroke:.17em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink);transform:rotate(-1.5deg);animation:slam .5s .08s cubic-bezier(.2,1.7,.4,1) backwards}@keyframes slam{from{transform:scale(.3) rotate(-9deg);opacity:0}}
+#introhow{font:400 26px/1.2 var(--show);max-width:min(900px,86vw);padding:9px 26px 14px;color:var(--ink);background:var(--cream);border:var(--line);border-radius:20px;box-shadow:inset 0 -6px 0 #d5bff5,0 5px 0 #2a0d5e55;animation:slam .45s .22s cubic-bezier(.2,1.5,.4,1) backwards}
+#introcard{position:absolute;z-index:2;left:calc(50% + 64px);bottom:16px;translate:-50%;width:min(430px,calc(100vw - 985px));display:grid;gap:8px;text-wrap:balance;padding:11px 20px 15px;background:var(--violet);border:var(--line);border-radius:24px;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;justify-items:center;font:400 19px/1.35 var(--show);}#introcard kbd{height:26px;min-width:26px;margin:0 2px;font-size:15px;vertical-align:middle}#introcard svg{display:inline-block;height:30px;width:auto;margin:0 -3px;vertical-align:middle}
+#introcard .bar{width:100%;height:24px;padding:3px;border:var(--line);border-radius:14px;background:var(--deep);overflow:hidden}#introbar{display:block;height:100%;min-width:12px;border-radius:7px;background:linear-gradient(#d9ff73 0 30%,#8ade1f 30%);box-shadow:0 0 0 2px #4c9a08}#introskip{font-size:15px;opacity:.85}#introcard #introskip kbd{height:22px;font-size:13px}
+.drip{position:absolute;left:0;right:0;top:calc(100% - 3px);height:21vh;overflow:hidden;transform:scaleY(-1);background:linear-gradient(#0000 64px,#6cc413 64px)}.drip .wave{top:0;animation-duration:1.4s}
+@media(max-width:1290px){#introcard{left:50%;bottom:152px;width:min(520px,80vw)}#intro::before{background:linear-gradient(#43149cc0,#43149c00 46%,#43149c00 52%,#43149cd9 80%)}}
+@media(max-height:620px){#introhow{font-size:21px;padding:6px 20px 11px}#introround b{font-size:18px}}
+@media(min-width:1650px) and (min-height:820px){#introhow,#introround,#introcard{zoom:1.22}#introcard{width:340px}}
 #hint{position:fixed;inset:auto 16px 16px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 #hint section{position:relative;display:flex;align-items:end;gap:18px;padding:22px 20px 15px;background:var(--violet);border:var(--line);border-radius:24px;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;color:#fff;transition:opacity .5s,transform .5s cubic-bezier(.3,1.3,.5,1),padding .3s,gap .3s}#hint .off{opacity:0;transform:translateY(130%)}
 #hint h3{position:absolute;top:-19px;left:18px;margin:0;padding:3px 14px 6px;font:400 18px/1.1 var(--show);color:var(--ink);background:var(--sun);border:var(--line);border-radius:14px;box-shadow:inset 0 -4px 0 #e08a00;transition:opacity .3s}#feels h3{left:auto;right:18px;color:#fff;background:var(--pink);box-shadow:inset 0 -4px 0 #d61f86}
@@ -142,6 +156,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <div id="place" hidden></div>
 <div id="count" hidden></div>
 <div id="goal" hidden></div>
+<div id="intro" hidden><img id="introart" alt=""><div id="introhead"><p id="introround"></p><h2 id="introname"></h2><p id="introhow"></p></div><div id="introcard"><p id="introtip"></p><div class="bar"><i id="introbar"></i></div><p id="introskip">Press <kbd>Space</kbd> to skip</p></div><div class="drip"><span class="wave"></span></div></div>
 <div id="hint" hidden></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
 <div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
@@ -166,7 +181,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
-<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=ba0b9ce0" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=ba0b9ce0" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=ba0b9ce0" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=ba0b9ce0" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
+<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=b0db5fac" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=b0db5fac" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=b0db5fac" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=b0db5fac" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -601,7 +616,7 @@ function arena() {
 
 /* ───────── The levels, each running along -Z ───────── */
 const LEVELS = [
-  { name: 'Candy Sprint', note: 'Warm-Up', soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
+  { name: 'Candy Sprint', note: 'Warm-Up', how: 'Dodge the spinning candy canes and race to the finish', soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
     floor(8, -46, 14, M.blueF); gate(-8, 0, M.blue);
     spinner(-19, 1.35); spinner(-32, -1.15, 2);
     gate(-42, 0, M.orange); checkpoint(-43);
@@ -615,7 +630,7 @@ const LEVELS = [
     turntable(0, -179.6, .8, 9); turntable(2.2, -189.2, -1, 9, M.hazard); turntable(-1, -198.8, 1.25, 9);
     finish(-204.6, 9, M.blueF);
   } },
-  { name: 'Punch Alley', note: 'Hard', soft: true, sky: ['#ffe3b8', '#ff9d7a'], cloud: '#fff3e2', light: [1.9, 2.6], build() {
+  { name: 'Punch Alley', note: 'Hard', how: 'Slip past the punching gloves and race to the finish', soft: true, sky: ['#ffe3b8', '#ff9d7a'], cloud: '#fff3e2', light: [1.9, 2.6], build() {
     floor(8, -12, 14, M.coralF); gate(-8, 0, M.blue);
     dropTiles(-12, 7, 4);
     floor(-34.9, -42, 14, M.coralF); gate(-38, 0, M.orange); checkpoint(-37);
@@ -630,7 +645,7 @@ const LEVELS = [
     floor(-136, -152, 4.2, M.creamF, 6); hammer(-140, 0, 1.9, 6); hammer(-144, 1.6, 1.9, 6); hammer(-148, 3.2, 1.9, 6);
     finish(-152, 6, M.coralF);
   } },
-  { name: 'Midnight Mayhem', note: 'Brutal', soft: true, sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
+  { name: 'Midnight Mayhem', note: 'Brutal', how: 'Keep your balance on the rolling drums and race to the finish', soft: true, sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
     floor(8, -10, 14, M.nightF); gate(-7, 0, M.orange);
     drum(-10.3, -26, 1.05); drum(-26.4, -42, -1.2, 2);
     floor(-42.4, -50, 14, M.nightF); gate(-46, 0, M.blue); checkpoint(-45);
@@ -645,7 +660,7 @@ const LEVELS = [
     dropTiles(-190, 6, 2, 9);
     finish(-209.6, 9, M.nightF);
   } },
-  { name: 'The Last Drop', note: 'Survival', survival: true, sky: ['#ff9fce', '#4a35dc'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
+  { name: 'The Last Drop', note: 'Survival', how: 'Tiles break once you step on them. Be the last one left', survival: true, sky: ['#ff9fce', '#4a35dc'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
   { name: 'Podium', stage: true, soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
     add('fixed', [0, -.75, -2], [cyl(12, 1.5, M.blueF)], { art: 'stage' });
     PODIUM.forEach(([x, h], i) => add('fixed', [x, h / 2, -4], [box(3, h, 3, [M.gold, M.hazard, M.orange][i])], { art: 'step_' + i }));
@@ -653,7 +668,7 @@ const LEVELS = [
     onStep(() => { if (Math.random() < .3) burst(new V3(rand(-8, 8), 9, rand(-7, 1)), 6, ['#ffd43b', '#36b5f0', '#ff3d8b', '#24c9b0'], { spread: 2, up: 1, size: .13, life: 2.6, g: -5 }); });
   } },
 ];
-const GOAL = 'Tiles break once you step on them. Be the last one left.';
+const INTRO = 6; // seconds the loading screen stays before the countdown
 const PODIUM = [[0, 2.4], [-3.2, 1.5], [3.2, .9]], STAGE = 4;
 
 const stars = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 350 }, () => { const v = new V3().randomDirection(); v.y = Math.abs(v.y) * .9 + .12; return v.normalize().multiplyScalar(280); })), new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, fog: false }));
@@ -669,7 +684,7 @@ function loadLevel(i) {
   const L = LEVELS[i]; L.build(); level.pads.sort((a, b) => b.a - a.a);
   weather();
   quiet = true; restart(); for (let n = 0; n < 70; n++) step(); // settle on the start grid
-  race.count = 3; quiet = false; if (!touch) $('moves').lastChild.hidden = survival(); // nowhere to respawn to in the final
+  race.count = 3 + INTRO; quiet = false; if (!touch) $('moves').lastChild.hidden = survival(); // nowhere to respawn to in the final
   if (L.stage) Object.assign(race, { on: true, time: 10 }); // no countdown on the podium
 }
 
@@ -1207,7 +1222,7 @@ const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(sa
 const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist: 8.5, idle: 9, at: new V3(0, 2, 1) };
 let wantDive = false;
 const jumpHeld = () => keys.has('Space') || keys.has('touchjump');
-const pressJump = () => { if (P.out) { const l = friendsFirst(alive()); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
+const pressJump = () => { if (introOn) { if (!party?.k) race.count = Math.min(race.count, 3); } else if (P.out) { const l = friendsFirst(alive()); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
 const RUDE = 0, LAUGH = 1, WAVE = 2, HAPPY = 3, HOP = .48;
 const EMOTES = [ // the order is what travels between players, FEELS is the order on the keys 1 to 4
   { name: 'Be Rude', bit: 4, time: 1.8, look: 'pink', sound: 'rude', icon: '<g fill="#ffc81f"><rect x="15.5" y="3" width="9" height="22" rx="4.5"/><path d="M7 21q0-5 4.5-5t4.5 4h8q0-4 4.5-4t4.5 5v6q0 10-13 10t-13-10z"/><path d="M16 20v5M24 20v5"/></g>' },
@@ -1272,6 +1287,32 @@ const touch = matchMedia('(pointer:coarse)').matches;
 const cap = k => `<kbd>${k}</kbd>`, KEYS = { wasd: `<i class="wasd" style="font-style:normal">${[...'WASD'].map(cap).join('')}</i>`,
   space: '<kbd style="width:86px" aria-label="Space"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v8h34V4"/></svg></kbd>',
   ...Object.fromEntries([['look', 'Mouse', '<path d="M22 10v6" stroke-width="4"/><path d="M6 15l-4 5 4 5M38 15l4 5-4 5" stroke="#fff"/>'], ['left', 'Left Click', '<path d="M22 3v15H11v-4A11 11 0 0 1 22 3z" fill="#ff4fae"/>'], ['right', 'Right Click', '<path d="M22 3v15h11v-4A11 11 0 0 0 22 3z" fill="#ff4fae"/>']].map(([k, label, bit]) => [k, `<svg viewBox="0 0 44 40" height="40" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="${label}"><rect x="11" y="3" width="22" height="34" rx="11" fill="#fff7fd"/>${bit}</svg>`])) };
+// The loading screen before a level: its picture, name, what to do, and one thing worth knowing
+const TIPS = [
+  ['Hold {left} to grab a rival and slow them down', 'Somebody holding you? Press {space} to break free', 'Press {1} to {4} to wave, celebrate, laugh or be rude'],
+  ['Use {right} to dash through small gaps', 'Stuck? Press {R} to go back to the last checkpoint', 'Slipped off an edge? Hold {left} to catch it, then {space} to climb up'],
+  ['Hold {left} to grab a rival and slow them down', 'Use {right} in the air to reach a little further', 'Stuck? Press {R} to go back to the last checkpoint'],
+  ['Keep moving, a tile breaks soon after you touch it', 'Use {right} in the air to reach the next tile', 'Hold {left} to keep a rival on a breaking tile'],
+], tipKeys = { left: KEYS.left, right: KEYS.right, space: cap('Space') };
+let introOn = false, introFor = null, tipNo = Math.random() * 3 | 0;
+function showIntro() {
+  const on = !paused && !race.on && race.count > 3 && !stage(), el = $('intro');
+  if (on) $('introbar').style.width = clamp((3 + INTRO - race.count) / (INTRO - .3), 0, 1) * 100 + '%';
+  if (on === introOn && (!on || introFor === level)) return on; introOn = on;
+  if (on) {
+    if (introFor !== level) {
+      introFor = level; const L = LEVELS[level.i], tips = TIPS[level.i];
+      $('introart').src = `images/levels/${level.i}-wide.webp?v=${ART}`; $('introname').textContent = L.name; $('introhow').textContent = L.how;
+      $('introround').innerHTML = (show ? survival() ? ['The Final', 'Last One Wins'] : [`Round ${show.round + 1}`, `First ${cut()} Go Through`] : ['Practice', L.note]).map(s => `<b>${s}</b>`).join('');
+      $('introtip').innerHTML = tips[tipNo++ % tips.length].replace(/\{(\w+)\}/g, (_, k) => tipKeys[k] || cap(k)); $('introskip').hidden = touch || !!party?.k;
+    }
+    el.className = ''; el.hidden = false; document.body.classList.add('intro');
+  } else {
+    document.body.classList.remove('intro');
+    if (paused || stage()) el.hidden = true; else { el.className = 'gone'; setTimeout(() => { if (!introOn) el.hidden = true; }, 800); }
+  }
+  return on;
+}
 const keyed = list => list.map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('');
 $('hint').innerHTML = `<section id="moves"><h3>Movement</h3>${keyed(touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.look, 'Look'], [KEYS.space, 'Jump'], [KEYS.right, 'Dash'], [KEYS.left, 'Hold To Grab'], [cap('R'), 'Respawn']])}</section>` + (touch ? '' : `<section id="feels"><h3>Emotes</h3>${FEELS.map((k, i) => `<span data-kind="${k}"><i>${face(k)}${cap(i + 1)}</i><em>${EMOTES[k].name}</em></span>`).join('')}</section>`);
 if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
@@ -1305,7 +1346,8 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'ba0b9ce0'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = 'b0db5fac'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+for (let i = 0; i < STAGE; i++) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
@@ -1551,7 +1593,7 @@ function domeView(dt) {
 /* ───────── Menu ───────── */
 let paused = true;
 const faceIcon = i => `url(images/monsters/${SKINS[i].file}.webp?v=${ART}) center/contain no-repeat`;
-const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3) : !ended();
+const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3 + INTRO) : !ended();
 let page = 'home'; // home, locker, choose, join, practice; or pause, in the middle of a game
 const BACK = { locker: 'home', choose: 'home', join: 'choose', practice: 'choose' }, DEEP = ['choose', 'join', 'practice'], inHall = () => paused && page !== 'pause';
 const FOV = 36, wideView = () => innerWidth < innerHeight ? 72 : 58, lens = f => { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } };
@@ -2148,17 +2190,17 @@ function render(dt, alpha) {
 
   const html = (id, t) => { if ($(id).now !== t) $(id).innerHTML = $(id).now = t; }, big = n => nth(n).replace(/(\d+)(\D+)/, '<b>$1<sup>$2</sup></b>'); // our own words only, never a player's name
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
-  const F = show && !stage() && show.phase === 'play', race1 = F && !survival();
+  const intro = showIntro(), F = show && !stage() && show.phase === 'play', race1 = F && !survival();
   put('time', ((ended() && !(show && P.out) && P.time) || race.time).toFixed(1)); $('time').hidden = $('place').hidden = paused || stage() || (show && show.phase === 'board');
   html('place', race1 ? `${P.out ? '' : big(place(me))}<span>${race.finished}/${cut()} Through</span>` : survival() ? (P.rank ? `${big(P.rank)}<span>of ${show ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>Still In</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
   $('place').className = race1 && !P.out && place(me) <= cut() ? 'safe' : '';
-  const tell = !show ? (survival() && race.time < 3 ? GOAL : '') : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round Over!')
-    : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press {Space}'} to switch.` : P.done ? P.rank ? spying ? `Watching ${called(spying)}. {C} for the next one, move to go back.` : `You’re through in ${nth(P.rank)}! Run around, or press {C} to watch the others.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! ' + GOAL : `Round ${show.round + 1}: the first ${cut()} go through.`;
-  if ($('goal').now !== tell) { $('goal').now = tell; $('goal').replaceChildren(...tell.replace(/\.$/, '').split(/(\{C\}|\{Space\})/).map(t => { if (t[0] !== '{') return t; const k = document.createElement('kbd'); if (t === '{C}') k.textContent = 'C'; else k.innerHTML = '<svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 4v8h34V4"/></svg>'; return k; })); } $('goal').hidden = paused || !tell;
-  html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused) countSound($('count').textContent); $('count').hidden = paused || (race.on && race.time > .8);
+  const tell = !show ? '' : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round Over!')
+    : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press {Space}'} to switch.` : P.done ? P.rank ? spying ? `Watching ${called(spying)}. {C} for the next one, move to go back.` : `You’re through in ${nth(P.rank)}! Run around, or press {C} to watch the others.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! Be the last one left.' : `Round ${show.round + 1}: the first ${cut()} go through.`;
+  if ($('goal').now !== tell) { $('goal').now = tell; $('goal').replaceChildren(...tell.replace(/\.$/, '').split(/(\{C\}|\{Space\})/).map(t => { if (t[0] !== '{') return t; const k = document.createElement('kbd'); if (t === '{C}') k.textContent = 'C'; else k.innerHTML = '<svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 4v8h34V4"/></svg>'; return k; })); } $('goal').hidden = paused || !tell || intro;
+  html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused && !intro) countSound($('count').textContent); $('count').hidden = paused || intro || (race.on && race.time > .8);
   // Movement goes away once you know it; the emotes shrink to their numbers and stay
-  const off = P.out || !$('win').hidden; $('moves').classList.toggle('off', off || race.time > 9 || stage());
-  if (!touch) { $('feels').classList.toggle('off', off && !stage()); $('feels').classList.toggle('small', race.time > 9 || stage()); for (const el of $('feels').querySelectorAll('span')) el.classList.toggle('on', P.left > 0 && P.emote === +el.dataset.kind); }
+  const off = P.out || !$('win').hidden; $('moves').classList.toggle('off', !intro && (off || race.time > 9 || stage()));
+  if (!touch) { $('feels').classList.toggle('off', off && !stage() && !intro); $('feels').classList.toggle('small', race.time > 9 || stage()); for (const el of $('feels').querySelectorAll('span')) el.classList.toggle('on', P.left > 0 && P.emote === +el.dataset.kind); }
   showGrips(dt, hall);
   renderer.render(scene, camera);
 }
