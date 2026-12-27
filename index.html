@@ -1627,7 +1627,7 @@ function animateBean(B, dt) {
   const v = paused ? new V3() : vel(B), sp = paused ? 0 : Math.hypot(v.x - P.groundV.x * +P.ground, v.z - P.groundV.z * +P.ground), run = P.ground ? Math.min(1, sp / T.speed) : 0, limp = P.state === 'knock';
   const stride = P.phase / Math.PI | 0; P.phase += dt * (5 + sp * 1.5) * (run > .05 ? 1 : 0);
   if (B === me && run > .3 && P.state === 'run' && (P.phase / Math.PI | 0) !== stride) sfx('step', B, .35 + run * .3);
-  P.squashV += ((1 - P.squash) * 320 - P.squashV * 13) * dt; P.squash = clamp(P.squash + P.squashV * dt, .6, 1.4);
+  for (let n = Math.ceil(dt * 60), h = dt / n, i = 0; i < n; i++) { P.squashV += ((1 - P.squash) * 320 - P.squashV * 13) * h; P.squash = clamp(P.squash + P.squashV * h, .6, 1.4); } // small steps, or slow computers get a jittery monster
   // Standing still: breathe and shift about, and every few seconds do your own little move
   const still = P.ground && P.state === 'run' && run < .06 && (!P.done || roams(B) && P.cheer > 2.2 && (B === me || B.peer)) && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
   const it = P.idleT + (B === me ? 0 : (B.slot[0] * 1.7 + B.slot[1] * 1.1 + 30) % 6.5), mt = it % 6.5 - 1.6, e = P.still * clamp(Math.min(mt, 2.8 - mt) * 4, 0, 1);
