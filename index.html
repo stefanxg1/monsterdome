@@ -159,7 +159,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
-<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=6f67c60a" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=6f67c60a" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=6f67c60a" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=6f67c60a" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
+<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=554618fa" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=554618fa" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=554618fa" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=554618fa" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -288,11 +288,12 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
   return o;
 }
 /* Candy Sprint is modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
-   Only what hits you is striped. Everything else is one plain colour with a fine sugar grain that shows where light grazes it. */
-const SWEETS = {}, sweets = new THREE.Group();
+   Only what hits you is striped, everything else is one plain colour. It is a soft play park: floors are vinyl crash mats, arches and poles are blown up,
+   walls are smooth hard plastic and doors are foam. Vinyl is creased only at its seams. Sugar grain is only on the big gumdrops far away. */
+const SWEETS = {}, sweets = new THREE.Group(), madeOf = n => /^(blue|yellow|ramp|board|table)/.test(n) ? 'mat' : /^(wall|lolly)/.test(n) ? 'hard' : /^door/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
 function wear(o) {
   if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = false;
-  if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.mat); m.castShadow = m.receiveShadow = true; o.group.add(m); }
+  if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.castShadow = m.receiveShadow = true; o.group.add(m); }
 }
 // Kinematic obstacles follow a function of time, so they are the same every run
 const mover = (o, fn) => (movers.push({ o, fn, home: o.group.position.clone() }), o);
@@ -1291,7 +1292,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '6f67c60a'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '554618fa'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
@@ -1319,17 +1320,27 @@ async function loadCandy(loader) {
   const from = f => 'models/candy/' + f + '?v=' + ART, [{ scene: found }, sugar] = await Promise.all([loader.loadAsync(from('candy.glb')), new THREE.TextureLoader().loadAsync(from('sugar.webp'))]);
   sugar.wrapS = sugar.wrapT = THREE.RepeatWrapping; sugar.anisotropy = 8;
   found.updateMatrixWorld(true); found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
-  const mat = SWEETS.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .44, envMap: studio, envMapIntensity: .35 });
-  mat.onBeforeCompile = s => { // the grain is laid on from three sides, so it never stretches
-    s.uniforms.sugar = { value: sugar }; const both = 'varying vec3 vP,vO;\n';
-    s.vertexShader = both + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vO=normal;');
-    s.fragmentShader = both + 'uniform sampler2D sugar;uniform mat3 normalMatrix;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-vec3 on=normalize(vO),wt=pow(abs(on),vec3(6.));wt/=wt.x+wt.y+wt.z;vec3 gx=texture2D(sugar,vP.zy*.36).xyz,gy=texture2D(sugar,vP.xz*.36).xyz,gz=texture2D(sugar,vP.xy*.36).xyz;
-float rough=gx.z*wt.x+gy.z*wt.y+gz.z*wt.z-.5;roughnessFactor+=rough*.6;diffuseColor.rgb*=1.+rough*.22;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-normal=normalize(normalMatrix*(on+(vec3(0.,gx.yx-.5)*wt.x+vec3(gy.x-.5,0.,gy.y-.5)*wt.y+vec3(gz.xy-.5,0.)*wt.z)*.55));`);
+  // glow: colour that shines through the thin skin, rim: lighter where you look along it, soft: how uneven the filling is, deep: darker underneath, so a strong shine does not bleach the colour
+  const skin = (roughness, envMapIntensity, { glow = .1, rim = .2, soft = 0, grain = false, deep = 1 } = {}) => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color().setScalar(deep), roughness, envMap: studio, envMapIntensity }), both = 'varying vec3 vP,vO;varying vec2 vSeam;\n';
+    m.customProgramCacheKey = () => 'candy' + grain; m.onBeforeCompile = s => {
+      s.uniforms.sugar = { value: sugar }; s.uniforms.uSkin = { value: new V3(glow, rim, soft) };
+      s.vertexShader = both + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vO=normal;vSeam=uv;');
+      s.fragmentShader = both + `uniform sampler2D sugar;uniform mat3 normalMatrix;uniform vec3 uSkin;
+vec3 dent(vec3 p,vec3 n,float h){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,n),q=cross(n,a);float d=dot(a,r);return normalize(abs(d)*n-sign(d)*(dFdx(h)*r+dFdy(h)*q));}\n` + s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (grain ? `
+vec3 on=normalize(vO),wt=pow(abs(on),vec3(6.));wt/=wt.x+wt.y+wt.z;vec3 gx=texture2D(sugar,vP.zy*2.).xyz,gy=texture2D(sugar,vP.xz*2.).xyz,gz=texture2D(sugar,vP.xy*2.).xyz; // laid on from three sides, so it never stretches
+float rough=gx.z*wt.x+gy.z*wt.y+gz.z*wt.z-.5;roughnessFactor+=rough*.6;diffuseColor.rgb*=1.+rough*.22;` : `
+float far=1.-vSeam.y,u=vSeam.x;float near=1.-smoothstep(.015,.06,fwidth(far));diffuseColor.rgb*=1.-(.3*near+.06)*exp(-far*mix(9.,26.,near));`)).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (grain ? `
+normal=normalize(normalMatrix*(on+(vec3(0.,gx.yx-.5)*wt.x+vec3(gy.x-.5,0.,gy.y-.5)*wt.y+vec3(gz.xy-.5,0.)*wt.z)*.55));` : `
+normal=normalize(normal+normalMatrix*vec3(sin(vP.z*1.2+sin(vP.x*.7)*1.6),0.,sin(vP.x*1.1+sin(vP.z*.8)*1.5))*uSkin.z);
+float fold=sin(u*21.+2.*sin(u*4.7))*.5+.5,here=(.35+.65*(sin(u*2.9+1.3*sin(u*1.1))*.5+.5))*near*(1.-smoothstep(.12,.5,fwidth(u)*4.));
+if(far<1.2)normal=dent(-vViewPosition,normal,fold*fold*here*.022*exp(-far*(7.+4.*sin(u*6.1))));`)).replace('#include <opaque_fragment>', `float edge=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);float pure=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));outgoingLight+=diffuseColor.rgb*diffuseColor.rgb*pure*uSkin.x+mix(diffuseColor.rgb,vec3(1.),.4)*edge*uSkin.y;
+#include <opaque_fragment>`);
+    }; return m;
   };
+  SWEETS.skins = { mat: skin(.28, .75, { glow: 0, rim: .02, soft: .05, deep: .74 }), blown: skin(.27, .7, { glow: .16 }), hard: skin(.22, .6), foam: skin(.62, .3), sugar: skin(.44, .35, { grain: true, rim: 0, glow: 0 }) }; SWEETS.mat = SWEETS.skins.blown;
   // Far out in the slime: a few big gumdrops, lollipops and clouds
-  const puffs = new THREE.MeshStandardMaterial({ roughness: 1, emissive: '#ffe3f0', emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade) => { const im = new THREE.InstancedMesh(SWEETS[name], shade ? puffs : mat, list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, z))); im.computeBoundingSphere(); im.castShadow = false; sweets.add(im); };
+  const puffs = new THREE.MeshStandardMaterial({ roughness: 1, emissive: '#ffe3f0', emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade) => { const im = new THREE.InstancedMesh(SWEETS[name], shade ? puffs : SWEETS.skins[madeOf(name)], list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, z))); im.computeBoundingSphere(); im.castShadow = false; sweets.add(im); };
   set('drop_rose', [[-30, -7.6, -30, 9], [34, -7.6, -112, 11], [-44, -7.6, -196, 15], [27, -7.6, -224, 8]]); set('drop_lilac', [[38, -7.6, -48, 12], [-34, -7.6, -92, 10], [40, -7.6, -178, 12]]); set('drop_cream', [[-23, -7.6, -40, 5], [29, -7.6, -126, 5.5], [-30, -7.6, -150, 7], [-20, -7.6, -236, 8]]);
   set('lolly_rose', [[24, -9, -26, 1, -.35], [-25, -9, -118, 1.15, .4], [23, -7, -200, 1.2, -.3]]); set('lolly_lilac', [[-22, -9, -66, .95, .35], [26, -9, -152, 1.1, -.4], [-24, -6, -222, 1.25, .3]]);
   for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), true);
