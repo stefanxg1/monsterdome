@@ -32,4 +32,4 @@ build('stem', lambda p: ell(loc(p), (0, .1, -.063), (.032, .028, .036)), *at(0, 
 arms(C, thick=.105)
 def leg(s, g): build(g, lambda p: flatfoot(su(cone(p, (0, 0, .12), (0, .01, -.32), .175, .165), ell(p, (0, .02, -.4), (.178, .185, .08)), .06), p, k=.05), *LB, .032, lambda p, n: mix(flat(C)(p, n), rgb('#e9b98a'), step(-.25, -.47, p[:, 2]) * .75), SKIN, g)
 legs(leg)
-finish('shroom', [eye(solid, s * .16, .1, .1, dot=True, out=.45) for s in (-1, 1)], [tops_at((0, 0, .425), (0, 0, 1), .22, 240)], warm='#8a4a5a', wide=0.95)
+finish('shroom', [eye(solid, s * .16, .1, .1, dot=True, out=.45) for s in (-1, 1)], [tops_at((0, 0, .425), (0, 0, 1), .22, 240, .3)], warm='#8a4a5a', wide=0.95)

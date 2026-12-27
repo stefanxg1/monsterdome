@@ -94,4 +94,4 @@ def leg(s, g): # striped stockings in shoes that curl up at the toes
     def b(p): q = p - V(0, .175, -.29); q = np.stack([q[..., 0], q[..., 1] * .8 + q[..., 2] * .6, q[..., 2] * .8 - q[..., 1] * .6], -1); d = np.maximum(np.abs(q[..., 0]) - .05, np.abs(q[..., 2]) - .042); return np.sqrt(np.maximum(np.abs(d) - .005, 0) ** 2 + np.maximum(np.abs(q[..., 1] + 2 * q[..., 0] ** 2) - .012, 0) ** 2) - .01
     build(g + 'b', b, (-.12, .05, -.4), (.12, .32, -.16), .011, flat(GOLD), ('toy', .2), g)
 legs(leg)
-finish('hex', [eye(solid, x, z, r, open=.62, out=.55, tilt=-.0) for x, z, r in E], [tops_at((0, -.03, .5), (.08, -.24, 1), .3, 210)] + [tops_at((s * .4, -.06, .3), (s, -.1, -.35), .4, 45) for s in (-1, 1)], lid='#b45fe0', armat=(.51, -.13), warm='#2a2a6a', wide=.8, pic=(.26, 1.14))
+finish('hex', [eye(solid, x, z, r, open=.62, out=.55, tilt=-.0) for x, z, r in E], [tops_at((0, -.03, .5), (.08, -.24, 1), .3, 210, .3)] + [tops_at((s * .4, -.06, .3), (s, -.1, -.35), .4, 45) for s in (-1, 1)], lid='#b45fe0', armat=(.51, -.13), warm='#2a2a6a', wide=.8, pic=(.26, 1.14))

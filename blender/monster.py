@@ -100,11 +100,11 @@ def legs(make):
     for s, nm in ((1, 'R'), (-1, 'L')): make(s, 'leg' + nm)
 LB = ((-.36, -.36, -.52), (.36, .46, .4)) # room for a leg
 def top(i): return f'top{i}'
-def tops_at(at, d, length, k): return dict(at=at, dir=d, len=length, k=k)
+def tops_at(at, d, length, k, sway=1): return dict(at=at, dir=d, len=length, k=k, sway=sway) # sway: how much of the swing shows, less for a hat
 def eye(solid, x, z, r, open=.9, out=.55, tilt=0, dot=False, y=None): return dict(p=[x, (front(solid, x, z) if y is None else y) - r * (1 - out), z], r=r, open=open, tilt=tilt, dot=dot)
 def finish(name, eyes, tops=(), lid='#888888', armat=(.5, 0), legat=(.24, -.54), hover=0, calm=False, wide=0, idle='jiggle', colours=('#888888', '#cccccc'), warm='#5a2a6a', pic=(.16, 1)):
     shade(warm=warm, eyes=eyes); dump(f'{HERE}/out/{name}'); keys(); tris = sum(len(q['q']) for q in PARTS); groups = list(dict.fromkeys(q['group'] for q in PARTS)); O = {g: join(g, g) for g in groups}; gl = lambda v: [round(float(v[0]), 3), round(float(v[2]), 3), round(-float(v[1]), 3)]
-    json.dump(dict(eyes=[dict(at=gl(e['p']), r=e['r'], open=e['open'], tilt=e['tilt'], dot=e['dot']) for e in eyes], lid=lid, arm=list(armat), leg=list(legat), calm=calm, wide=wide, hover=hover, tops=[dict(at=gl(t['at']), dir=gl(t['dir']), len=t['len'], k=t['k']) for t in tops]), open(f'{HERE}/out/{name}.json', 'w'))
+    json.dump(dict(eyes=[dict(at=gl(e['p']), r=e['r'], open=e['open'], tilt=e['tilt'], dot=e['dot']) for e in eyes], lid=lid, arm=list(armat), leg=list(legat), calm=calm, wide=wide, hover=hover, tops=[dict(at=gl(t['at']), dir=gl(t['dir']), len=t['len'], k=t['k'], **({'sway': t['sway']} if t['sway'] < 1 else {})) for t in tops]), open(f'{HERE}/out/{name}.json', 'w'))
     for s, n in ((1, 'R'), (-1, 'L')):
         O['arm' + n].location = (s * armat[0], .02, armat[1]); O['arm' + n].rotation_euler = (math.radians(10), math.radians(-s * 46), 0)
         if 'leg' + n in O: O['leg' + n].location = (s * legat[0], 0, legat[1])
