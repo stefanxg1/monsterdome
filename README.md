@@ -2,7 +2,7 @@
 
 # MONSTERDOME
 
-A silly 3D party platformer for laptops that runs in the browser. Fifteen monsters, three races, four survival maps, and one crown. Every show draws three knockout rounds and a last-one-standing final at random.
+A silly 3D party platformer for laptops that runs in the browser. Twenty-five monsters, three races, four survival maps, and one crown. Every show draws three knockout rounds and a last-one-standing final at random.
 
 **Play:** https://stefanxg1.github.io/monsterdome/
 

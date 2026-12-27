@@ -87,13 +87,29 @@ def fur(solid, rows, L=.13, r=.085, gap=.19, out=.05, tip=.022, skip=lambda x, y
         for a, b in T: d = su(d, cone(p, a, b, r, tip), k)
         return d
     return f
+def frame(u): u = unit(u); e = np.cross(u, (0, 1, 0) if abs(u[1]) < .9 else (1, 0, 0)); e /= np.linalg.norm(e); return u, e, np.cross(u, e)
+def crystal(b, d, L, r, turn=0, tip=.42, k=.007, lean=.0): # a six-sided crystal with a pointed end, growing out of b
+    u, e, f = frame(d); b = V(*b); S = [(math.cos(a), math.sin(a)) for a in np.arange(6) * math.pi / 3 + turn]; R = [r * (1 + lean * math.sin(i * 2.4 + turn)) for i in range(6)]; ca, sa = tip / math.hypot(1, tip), 1 / math.hypot(1, tip)
+    def f_(p):
+        q = p - b; t, x, y = q @ u, q @ e, q @ f; m = [x * c + y * s for c, s in S]; w = .72 + .28 * np.clip(t / (L * .6), 0, 1); return -smin([-(a - R_ * w) for a, R_ in zip(m, R)] + [-((t - L) * ca + a * sa) for a in m] + [t + .1], k) * .92
+    return f_
+def rock(c, r, seed=0, n=22, k=.012, rough=.13): # a boulder with flat faces and slightly worn edges
+    rng = np.random.default_rng(seed); i = np.arange(n) + .5; z = 1 - 2 * i / n; a = math.pi * (1 + 5 ** .5) * i + seed; D = np.stack([np.sqrt(1 - z * z) * np.cos(a), np.sqrt(1 - z * z) * np.sin(a), z], 1) + rng.normal(size=(n, 3)) * .16; D /= ln(D)[:, None]
+    c, r = V(*c), V(*r); h = ln(D * r) * rng.uniform(1 - rough, 1.0, n); return lambda p: -smin([-((p - c) @ d - w) for d, w in zip(D, h)], k)
+def streak(solid, dirs, r, c=(0, 0, 0), ends=(.25, .25)): # for paint: a stripe over the surface through these directions, thin at the ends
+    q = [toward(solid, c, d) for d in spline(dirs, 7)]; n = len(q) - 1; w = lambda t: r * (1 - (1 - ends[0]) * (1 - min(1, t / .5)) ** 1.5 if t < .5 else 1 - (1 - ends[1]) * (1 - min(1, (1 - t) / .5)) ** 1.5)
+    return lambda p: np.min([cone(p, q[i], q[i + 1], w(i / n), w((i + 1) / n)) for i in range(n)], 0)
+def stitches(solid, pts, n=5, L=.045, r=.011, c='#3a2c60', name='stitch', group='body', mat=('toy', .5)): # a seam with little crossbars, on the front
+    c_ = spline(pts, 12); q = [V(x, front(solid, x, z) + .003, z) for x, z in c_]; B = []
+    for t in np.linspace(.08, .92, n): i = int(t * (len(q) - 2)); d = q[i + 1] - q[i]; d /= np.linalg.norm(d); a = V(-d[2], 0, d[0]) * L; o = q[i] + a; e = q[i] - a; B.append(((o[0], front(solid, o[0], o[2]) + .004, o[2]), (e[0], front(solid, e[0], e[2]) + .004, e[2])))
+    build(name, lambda p: np.min([tube(p, q[::4], r)] + [cone(p, a, b, r * 1.15, r * 1.15) for a, b in B], 0), np.min(q, 0) - .09, np.max(q, 0) + .09, .014, flat(c), mat, group)
 SOLE = -.465
 def flatfoot(d, p, z=SOLE, k=.03): return -su(-d, p[..., 2] - z, k) # a flat sole
-def arms(arm_c, hand_c=None, thick=.1, cuff=None, sleeve=None, wrist=-.27, rough=.42, extra=None):
+def arms(arm_c, hand_c=None, thick=.1, cuff=None, sleeve=None, wrist=-.27, rough=.42, extra=None, mat='skin'):
     for s, nm in ((1, 'R'), (-1, 'L')):
-        arm('arm' + nm, s, flat(arm_c), thick, rough=rough, paint=[(lambda p: p[:, 2] - wrist, hand_c)] if hand_c and hand_c != arm_c else ())
+        arm('arm' + nm, s, flat(arm_c) if isinstance(arm_c, str) else arm_c, thick, rough=rough, mat=mat, paint=[(lambda p: p[:, 2] - wrist, hand_c)] if hand_c and hand_c != arm_c else ())
         if sleeve: # layered fur down to the wrist
-            base = lambda p: cone(p, (0, 0, .02), (0, 0, -.21), thick * 1.12, thick * .98); build('sleeve' + nm, shag(base, [(-.02, 5), (.07, 5), (.16, 6)], lambda p: -p[..., 2], T=.045, amp=.075, span=.13, drop=.024, seed=5 + s, amount=lambda p: step(.12, .0, p[..., 2])), (-.3, -.3, -.42), (.3, .3, .22), .026, flat(sleeve), SKIN, 'arm' + nm)
+            base = lambda p: cone(p, (0, 0, .02), (0, 0, -.21), thick * 1.12, thick * .98); build('sleeve' + nm, shag(base, [(-.02, 5), (.07, 5), (.16, 6)], lambda p: -p[..., 2], T=.045, amp=.075, span=.13, drop=.024, seed=5 + s, amount=lambda p: step(.12, .0, p[..., 2])), (-.3, -.3, -.42), (.3, .3, .22), .026, flat(sleeve), (mat, rough), 'arm' + nm)
         if cuff: build('cuff' + nm, lambda p: ring(p, (0, 0, -.265), thick * .82, .034), (-.2, -.2, -.33), (.2, .2, -.2), .022, flat(cuff), TOY, 'arm' + nm)
         if extra: extra(s, 'arm' + nm)
 def legs(make):

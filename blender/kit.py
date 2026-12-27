@@ -28,12 +28,27 @@ def grad(f, p, e=.004): return np.stack([(f(p + e * d) - f(p - e * d)) for d in 
 def toward(f, o, d, far=2): # where a ray from inside leaves the shape
     o, d = V(*o), V(*d) / np.linalg.norm(d); t = np.linspace(0, far, 800); q = o + t[:, None] * d; i = np.argmax(f(q) > 0); return q[i]
 MATS = {}
+# How the special materials look in the pictures; index.html has the same ones for the game (MADE)
+def shine(edge=0, lit=0, grain=0, size=(20, 20, 20), bump=0, tint=(1, 1, 1)): # edge: lighter where you look along it, lit: gives light itself, grain: uneven colour
+    def look(m, b, c):
+        t = m.node_tree; k = t.links.new; add = lambda n: t.nodes.new('ShaderNode' + n)
+        def ramp(x, lo, hi, a=0, z=1):
+            r = add('MapRange'); k(x, r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = a, z, lo, hi; return r.outputs[0]
+        if grain or bump:
+            o, s, n = add('TexCoord'), add('Mapping'), add('TexNoise'); s.inputs['Scale'].default_value = size; n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = 3; k(o.outputs['Object'], s.inputs[0]); k(s.outputs[0], n.inputs[0])
+            v = add('VectorMath'); v.operation = 'SCALE'; k(c, v.inputs[0]); k(ramp(n.outputs[0], 1 - grain, 1 + grain, .3, .7), v.inputs['Scale']); c = v.outputs[0]; k(c, b.inputs['Base Color'])
+            if bump: u = add('Bump'); u.inputs['Strength'].default_value = bump; u.inputs['Distance'].default_value = .01; k(n.outputs[0], u.inputs['Height']); k(u.outputs[0], b.inputs['Normal'])
+        w = add('LayerWeight'); w.inputs[0].default_value = .35; x = add('Mix'); x.data_type = 'RGBA'; x.inputs[0].default_value = .35 if edge else 0; x.inputs[7].default_value = (*tint, 1); k(c, x.inputs[6]); k(x.outputs[2], b.inputs['Emission Color']); k(ramp(w.outputs['Facing'], lit, lit + edge), b.inputs['Emission Strength'])
+    return look
+LOOKS = dict(ice=shine(.3, .04, .22, (6, 6, 6), 0, (.75, .95, 1)), gel=shine(.5, .1, 0, tint=(1, .8, .95)), stone=shine(.05, 0, .12, (14, 14, 14), .4), felt=shine(.2, 0, .045, (45, 45, 45), .2), fur=shine(.16, 0, .06, (60, 60, 14), .2), lava=shine(0, .6, .35, (9, 9, 9)), lit=shine(0, .55))
+CLEAR = ('glass', 'dome', 'lit', 'lava') # no soft shadows on these
 def material(name, rough, metal=0, alpha=1, coat=0):
     key = (name, rough, metal, alpha)
     if key in MATS: return MATS[key]
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
     a = m.node_tree.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Color'; m.node_tree.links.new(a.outputs[0], b.inputs['Base Color'])
     if alpha < 1: b.inputs['Alpha'].default_value = alpha; m.surface_render_method = 'BLENDED'
+    if name in LOOKS: LOOKS[name](m, b, a.outputs[0])
     MATS[key] = m; return m
 PARTS = []
 FINE = float(os.environ.get('FINE', .5)) # how much finer than the sizes written in the monster files
@@ -100,13 +115,13 @@ def shade(strength=.5, rays=40, reach=.42, warm='#5a2a6a', eyes=()): # soft shad
     for grp in {q['group'] for q in PARTS}:
         mine = [q for q in PARTS if q['group'] == grp]; vs, fs, o = [], [], 0
         for q in mine:
-            if q['ob'].data.materials[0].name.split('.')[0] in ('glass', 'dome'): continue
+            if q['ob'].data.materials[0].name.split('.')[0] in CLEAR: continue
             vs += q['p'].tolist(); fs += (q['q'] + o).tolist(); o += len(q['p'])
         if grp == 'body':
             for e in [e for e in eyes if not e['dot']]: vs += [tuple(V(*e['p']) + V(*u) * e['r'] * .97) for u in U]; fs += [tuple(k + o for k in g) for g in UF]; o += len(U)
         tree = BVHTree.FromPolygons(vs, fs) if fs else None
         for q in mine:
-            occ = np.zeros(len(q['p'])); see = q['ob'].data.materials[0].name.split('.')[0] in ('glass', 'dome')
+            occ = np.zeros(len(q['p'])); see = q['ob'].data.materials[0].name.split('.')[0] in CLEAR
             for i, (p, n) in enumerate(zip(q['p'], q['n'])):
                 if see: break
                 w = dirs @ n; d = dirs * np.sign(w)[:, None]; w = np.abs(w); o1 = Vector(p + n * .008); hit = 0

@@ -71,8 +71,9 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #note{left:50%;bottom:1.12rem;translate:-50%;width:max-content;max-width:9rem;display:flex;align-items:center;gap:.2rem;background:var(--cream);color:var(--ink);border:var(--line);border-radius:.24rem;padding:.12rem .24rem .15rem;font-size:max(14px,.2rem);z-index:5;box-shadow:0 .06rem 0 #2a0d5e55}#note button{font-size:.24rem;min-height:.5rem;white-space:nowrap;padding:.04rem .2rem .08rem}
 
 /* Locker: your monster on the left, everyone to choose from on the right */
-#locker{right:.28rem;top:1.12rem;bottom:.34rem;width:5.1rem;display:flex;flex-direction:column;border-radius:.36rem;padding:.18rem .2rem .26rem;animation:slide .4s cubic-bezier(.2,1.3,.4,1)}@keyframes slide{from{transform:translateX(1.4rem);opacity:0}}#locker h2{font-size:.34rem;margin:0 0 .12rem .04rem}
-#skins{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,1fr);gap:.1rem}
+#locker{right:.28rem;top:1.12rem;bottom:.34rem;width:6.7rem;display:flex;flex-direction:column;border-radius:.36rem;padding:.18rem .2rem .26rem;animation:slide .4s cubic-bezier(.2,1.3,.4,1)}@keyframes slide{from{transform:translateX(1.4rem);opacity:0}}#locker h2{font-size:.34rem;margin:0 0 .12rem .04rem}
+#skins{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1.56rem;gap:.11rem;margin:0 -.1rem 0 -.08rem;padding:.09rem .1rem .12rem .08rem;overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable;border-radius:.24rem}
+#skins::-webkit-scrollbar{width:.2rem}#skins::-webkit-scrollbar-track{background:var(--deep);border-radius:.1rem;margin:.1rem 0}#skins::-webkit-scrollbar-thumb{background:#8be31d;border:.035rem solid var(--deep);border-radius:.1rem;box-shadow:inset 0 .03rem 0 #ffffff80}#skins::-webkit-scrollbar-thumb:hover{background:#b4f24c}
 .tiles button{--c:#8a4bee;--d:#6a2bd9;color:#fff;font-size:.2rem;padding:0 0 .09rem;min-height:0;border-width:3px;border-radius:.24rem;box-shadow:inset 0 -.06rem 0 var(--d);display:grid;grid-template-rows:1fr auto;justify-items:center;background:var(--c);transition:transform .2s cubic-bezier(.3,2,.5,1),background .15s}
 .tiles b{position:relative;z-index:1;font-weight:400;-webkit-text-stroke:.055rem var(--ink);paint-order:stroke fill}.tiles [aria-pressed=true] b{-webkit-text-stroke-color:#ffe9a8}.tiles i{width:100%;height:calc(100% + .06rem);margin-top:.03rem;filter:saturate(1.22) contrast(1.06);transition:transform .25s cubic-bezier(.2,2,.4,1)}.tiles button:hover{--c:#a468ff;transform:translateY(-.04rem) scale(1.04);z-index:2;box-shadow:inset 0 -.06rem 0 var(--d),0 0 0 3px #fff}.tiles button:hover i{transform:scale(1.14) rotate(-4deg)}
 .tiles button[aria-pressed=true]{--c:var(--sun);--d:#e08a00;color:var(--ink);transform:scale(1.05) rotate(-2deg);box-shadow:inset 0 -.06rem 0 var(--d),0 0 0 3px #fff;z-index:1}.tiles button[aria-pressed=true]:hover{transform:scale(1.09) rotate(-3deg)}
@@ -930,13 +931,31 @@ vec3 jelly(vec3 p){float h=max(0.,(p.y+.66)/1.35),f=1.+jA.z*(.9-2.*min(h,1.1))+j
 p.xz*=vec2(f+jA.w,f-jA.w);p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x);p.y-=dot(jA.xy,p.xz)*h*1.3;p.xz+=jA.xy*h*h;return p;}
 vec3 jellyN(vec3 p,vec3 n){vec3 a=normalize(cross(n,abs(n.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,a),o=jelly(p);return normalize(cross(jelly(p+a*.02)-o,jelly(p+b*.02)-o));}
 `;
+// What the newer monsters are made of. edge: lighter along the rim, and in which colour; lit: how much light it gives itself; kind: 1 ice with cracks inside, 2 jelly with bubbles inside, 3 an uneven colour (how much, how fine), 4 lava that flows
+const MADE = { ice: { kind: 1, edge: .5, rim: '#d5f6ff', lit: .06, env: .95 }, gel: { kind: 2, edge: .42, rim: '#ffd9ee', lit: .1, env: .8 }, stone: { kind: 3, amount: .3, size: [9, 9, 9], edge: .05, env: .18 }, felt: { kind: 3, amount: .07, size: [34, 34, 34], edge: .26, env: .12 },
+  fur: { kind: 3, amount: .12, size: [38, 9, 38], edge: .2, env: .2 }, lava: { kind: 4, lit: 1, env: .2 }, lit: { lit: .7, env: .4 } };
+function made(m, s) { // adds that to the shader of a material, by the material's name
+  const M = MADE[m.name]; if (!M) return; const { kind = 0, edge = 0, rim = '#ffffff', lit = 0, amount = 0, size = [1, 1, 1] } = M;
+  Object.assign(s.uniforms, { uT: shaderTime, uMade: { value: new THREE.Vector4(kind, edge, lit, amount) }, uRim: { value: new THREE.Color(rim) }, uSize: { value: new V3(...size) } });
+  s.vertexShader = 'varying vec3 vIn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn=position;');
+  s.fragmentShader = `varying vec3 vIn;uniform mat3 normalMatrix;uniform float uT;uniform vec4 uMade;uniform vec3 uRim,uSize;
+float dice(vec3 p){p=fract(p*.3183099+.1)*17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float cloud(vec3 p){vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(dice(i),dice(i+o.yxx),f.x),mix(dice(i+o.xyx),dice(i+o.yyx),f.x),f.y),mix(mix(dice(i+o.xxy),dice(i+o.yxy),f.x),mix(dice(i+o.xyy),dice(i+o.yyy),f.x),f.y),f.z);}
+` + s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+vec3 eyeward=normalize(vViewPosition);float facing=saturate(dot(normal,eyeward)),rim=pow(1.-facing,2.6),here=1.-smoothstep(.12,.5,fwidth(vIn.x)*uSize.x+fwidth(vIn.z)*uSize.x);vec3 inward=-eyeward*normalMatrix;
+if(uMade.x>3.5){float f=cloud(vIn*9.-vec3(0.,uT*.8,0.))*.65+cloud(vIn*19.-vec3(uT*.3,uT*1.3,0.))*.35;vec3 hot=diffuseColor.rgb;totalEmissiveRadiance+=mix(vec3(.62,.05,.0),mix(hot,vec3(1.,.82,.3),smoothstep(.55,.8,f)*.5),smoothstep(.2,.52,f))*(.92+.08*sin(uT*2.3));diffuseColor.rgb*=.25;}
+else if(uMade.x>2.5)diffuseColor.rgb*=1.+(cloud(vIn*uSize)*.65+cloud(vIn*uSize*2.3)*.35-.5)*uMade.w*here;
+else if(uMade.x>1.5){vec3 q=(vIn+inward*.12)*6.5,c=floor(q),o=vec3(dice(c+3.),dice(c+7.),dice(c+11.))*.4+.3;float r=.1+.16*dice(c+1.),d=length(fract(q)-o)/r,on=step(.66,dice(c))*smoothstep(.15,.6,facing);diffuseColor.rgb+=on*(smoothstep(1.,.86,d)*(.05+.2*smoothstep(.5,1.,d)))*uRim;}
+else if(uMade.x>.5){float a=cloud((vIn+inward*.05)*6.),b=cloud((vIn+inward*.15)*4.+9.);diffuseColor.rgb*=mix(vec3(1.),diffuseColor.rgb+.25,facing*.75);diffuseColor.rgb+=((1.-smoothstep(.0,.035,abs(a-.5)))*.2+(1.-smoothstep(.0,.06,abs(b-.5)))*.12)*smoothstep(.1,.5,facing);}
+if(uMade.x<3.5)totalEmissiveRadiance+=diffuseColor.rgb*uMade.z+mix(diffuseColor.rgb,uRim,.45)*rim*uMade.y;`);
+}
 // at, vel: how far the top is from where it should be, in the world. sv: last frame's squash speed, to notice kicks. mats: this monster's own copies of the shared materials
 const jellyOf = () => ({ u: { jA: { value: new THREE.Vector4() }, jB: { value: new V3() } }, at: new V3(), vel: new V3(), v: new V3(), wob: 0, wobV: 0, tw: 0, twV: 0, yaw: 0, rip: 0, sv: 0, ox: 0, oz: 0, mats: new Map() });
 function jellied({ J }, m) {
   if (!J.mats.has(m)) {
     const c = keep(m.isDepth ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }) : m.clone()); J.mats.set(m, c);
-    c.onBeforeCompile = s => { Object.assign(s.uniforms, J.u); s.vertexShader = JELLY + s.vertexShader.replace('#include <defaultnormal_vertex>', 'objectNormal=jellyN(position,objectNormal);\n#include <defaultnormal_vertex>').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\ntransformed=jelly(transformed);'); };
-    c.customProgramCacheKey = () => 'jelly';
+    c.onBeforeCompile = s => { Object.assign(s.uniforms, J.u); s.vertexShader = JELLY + s.vertexShader.replace('#include <defaultnormal_vertex>', 'objectNormal=jellyN(position,objectNormal);\n#include <defaultnormal_vertex>').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\ntransformed=jelly(transformed);'); made(c, s); };
+    c.customProgramCacheKey = () => MADE[c.name] ? 'jelly made' : 'jelly';
   }
   return J.mats.get(m);
 }
@@ -1413,7 +1432,7 @@ function playerInput() {
 
 // Remembered on this device only
 const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true };
-try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < 15) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
 
 /* ───────── Input ───────── */
@@ -1534,6 +1553,8 @@ const SKINS = [
   ['Blink', 'hop', '#ffc91f', '#8d4fd0', .72], ['Byte', 'scan', '#f7f5ff', '#6a3cc0', .68], ['Prickle', 'grump', '#3f9f3a', '#7ed03a', .68], ['Nimbus', 'float', '#fbf4ff', '#d9c8fb', .78],
   ['Imp', 'peer', '#5b3f86', '#f0385f', .74], ['Puff', 'puffup', '#2fb3c4', '#ffeccb', .74], ['Zorp', 'float', '#6b38d8', '#f3f0fa', .94], ['Sprinkle', 'dance', '#ff9fd0', '#b48cf0', .78],
   ['Groan', 'shamble', '#a9cc8c', '#dfe6fb', .74], ['Hex', 'cackle', '#6fd3c0', '#4a3380', .8], ['Frill', 'pushup', '#ff8f2b', '#ffe9b5', .8],
+  ['Rumble', 'roar', '#2bbfae', '#ffc02e', .72], ['Jelly', 'jiggle', '#ff4fa8', '#ff9fd4', 1.02], ['Stripe', 'cackle', '#ff9d1f', '#5a2a1c', .7], ['Wizzle', 'cast', '#8f4fe6', '#ffc62e', .8], ['Shiver', 'flex', '#f4f8ff', '#62b4ff', .74],
+  ['Boulder', 'pound', '#8d8a9e', '#3fe4ff', .72], ['Aloha', 'groove', '#ffcf1a', '#4dbb2e', .7], ['Ember', 'puffup', '#ef4a34', '#ff9a26', .72], ['Sneak', 'chop', '#3d3568', '#f0353a', .74], ['Patch', 'dance', '#fbeedd', '#8a4fd6', .72],
 ].map(([name, idle, a, b, crown]) => ({ name, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] }));
 // Googly eye: white ball, a pupil that looks around, and an eyelid
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
@@ -1549,7 +1570,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '574f5f3b'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = 'b483b88f'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -1564,6 +1585,7 @@ async function loadModels() {
     const grab = f => loader.loadAsync(f + '?v=' + ART), dress = m => {
       if (!m.isMesh) return; const t = keep(m.material), n = t.name; keep(m.geometry); t.side = THREE.FrontSide; t.envMap = studio; t.envMapIntensity = n === 'glass' || n === 'dome' ? 1 : .42;
       if (n === 'glow') { t.emissive.set('#5cf0ff'); t.emissiveIntensity = .8; } if (n === 'halo') { t.emissive.set('#ffb800'); t.emissiveIntensity = .35; } if (t.transparent) t.depthWrite = false;
+      if (MADE[n]) { t.envMapIntensity = MADE[n].env; t.onBeforeCompile = s => made(t, s); t.customProgramCacheKey = () => 'made'; }
     };
     const load = async i => {
       const s = SKINS[i], parts = { spec: specs[s.file], lite: {} };
@@ -1665,7 +1687,7 @@ function putPiece(from, to, hue, B) { // a rival in another colour gets its skin
   from.traverse(m => {
     if (!m.isMesh) return;
     let geo = m.geometry;
-    if (hue && m.material.name === 'skin') { geo = geo.clone(); geo.userData = {}; const c = geo.attributes.color, k = new THREE.Color(); for (let i = 0; i < c.count; i++) { k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).offsetHSL(hue, 0, 0); c.setXYZ(i, k.r, k.g, k.b); } }
+    if (hue && /^(skin|ice|gel|stone|felt|fur)$/.test(m.material.name)) { geo = geo.clone(); geo.userData = {}; const c = geo.attributes.color, k = new THREE.Color(); for (let i = 0; i < c.count; i++) { k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).offsetHSL(hue, 0, 0); c.setXYZ(i, k.r, k.g, k.b); } }
     const n = mesh(geo, B ? jellied(B, m.material) : m.material, to); if (B) n.customDepthMaterial = jellied(B, DEPTH); n.castShadow = !m.material.transparent; if (n.morphTargetInfluences) jaws.push(n);
   });
   return jaws;
@@ -1810,7 +1832,7 @@ function go(to) {
   page = to; tell(''); drawMenu();
   if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, _, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (n === 2 ? '<i></i>' : '')).join('');
   if (to === 'join') $('myname').value = save.name || SKINS[save.skin].name;
-  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] }[to]; if (first) aim(first);
+  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
 }
 function drawMenu() {
   const hall = inHall(), lead = !party || party.host, home = page === 'home'; document.body.dataset.at = paused ? page : '';
@@ -2291,8 +2313,13 @@ const IDLE = {
   flex(o, e, t) { const p = Math.sin(t * 7) * .5 + .5; o.s += p * .07 * e; o.z += Math.sin(t * 3.5) * .1 * e; o.arms = [[.9, .35 + p * .7, .1], [.9, .35 + p * .7, .1]]; o.mood = 1; },
   shamble(o, e, t) { const w = Math.sin(t * 3.4); o.z += (w * .2 + .06) * e; o.x += .1 * e; o.y += Math.sin(t * 1.7) * .3 * e; o.arms = [[.3, .12 + w * .2, 1.1], [.3, .12 - w * .2, 1.1]]; o.mood = .9 + w * .3; },
   cackle(o, e, t) { const h = Math.abs(Math.sin(t * 9)); o.x -= (.3 - h * .08) * e; o.s += (h - .4) * .13 * e; o.z += Math.sin(t * 2.2) * .1 * e; o.lid = -.1; o.mood = 1.1 + h * .3; o.arms = [[.8, .3 + h * .25, .7], [.8, .3 + h * .25, .7]]; },
+  cast(o, e, t) { const w = Math.sin(t * 3.2); o.up = (.2 + w * .06) * e; o.y += Math.sin(t * 1.6) * .3 * e; o.x -= .08 * e; o.arms = [[.8, .55 + w * .2, .6], [.8, .55 - w * .2, .6]]; },
+  pound(o, e, t) { const w = Math.sin(t * 9); o.x -= .1 * e; o.s += (Math.abs(w) - .5) * .09 * e; o.z += w * .07 * e; o.arms = [[.3, .05 + w * .6, 1], [.3, .05 - w * .6, 1]]; },
+  groove(o, e, t) { const w = Math.sin(t * 5); o.z += w * .17 * e; o.y += Math.sin(t * 2.5) * .35 * e; o.s += Math.abs(Math.cos(t * 5)) * .07 * e; o.arms = [[.9, -.1 + w * .6, .35], [.9, -.1 - w * .6, .35]]; o.mood = 1; },
+  chop(o, e, t) { const w = clamp(Math.sin(t * 8) * 3, -1, 1); o.y += w * .38 * e; o.x += .1 * e; o.s += (1 - Math.abs(w)) * .06 * e; o.arms = [[.35, .1 - w * .1, .7 + w * .6], [.35, .1 + w * .1, .7 - w * .6]]; },
   pushup(o, e, t) { const h = Math.sin(t * 7) * .5 + .5; o.x += .24 * e; o.s += (h - .55) * .26 * e; o.y += Math.sin(t * 1.75) * .22 * e; o.arms = [[.75, -.75, .55], [.75, -.75, .55]]; o.mood = .7; },
 };
+const FIRM = { Goo: 1.3, Jelly: 1.3, Boulder: .35 }; // slime and jelly wobble the most, stone hardly at all
 const idleQ = new Q(), idleE = new THREE.Euler(), bendQ = new Q(), turnQ = new Q(), dv = new V3(), goal = new V3(), within = (x, most) => most * Math.tanh(x / most); // stops softly
 // The jelly springs. Every kick, bump, start, stop and turn sets them off; o is the pose of the moment, foot is set when one comes down.
 function wobble(B, v, dt, o, run, foot) {
@@ -2311,7 +2338,7 @@ function wobble(B, v, dt, o, run, foot) {
     J.wobV += (-J.wob * 400 - J.wobV * 5 * s) * h; J.wob += J.wobV * h; J.twV += (-J.tw * 210 - J.twV * 6 * s) * h; J.tw += J.twV * h;
   }
   J.sv = P.squashV; J.rip *= Math.exp(-3 * dt);
-  const k = MODELS[B.skin] ? T.jelly * (B.skin === 3 ? 1.3 : 1) : 0, S = 1 + within(P.squash - 1, P.squash < 1 ? .3 : .34) * T.jelly, { jA: { value: A }, jB: { value: C } } = J.u; // Goo is the wobbliest
+  const firm = FIRM[SKINS[B.skin].name] ?? 1, k = MODELS[B.skin] ? T.jelly * firm : 0, S = 1 + within(P.squash - 1, P.squash < 1 ? .3 : .34) * T.jelly * Math.min(1, firm), { jA: { value: A }, jB: { value: C } } = J.u; 
   dv.copy(J.at).applyQuaternion(qa.copy(B.bean.quaternion).invert()).setY(0); dv.multiplyScalar(within(dv.length(), .3) / (dv.length() || 1));
   A.set(dv.x * k, dv.z * k, (1 - S) * .36 * k, (within(J.wob, .09) + Math.sin(lt * 17 + B.slot[0]) * .028 * fall) * k);
   C.set(Math.max(J.rip, .02 * fall) * k, (C.y + dt * 21) % (Math.PI * 2), within(J.tw, .45) * k); return S;
@@ -2342,7 +2369,7 @@ function animateBean(B, dt) {
   for (const e of eyes) {
     const h = jig(e.g.position.copy(e.at), J); e.g.quaternion.setFromEuler(bent(J, h)).multiply(qb.setFromAxisAngle(FRONT, -e.tilt));
     e.look.rotation.set(limp ? Math.sin(t * 15) * .5 : P.ground ? 0 : clamp(v.y * .06, -.4, .4), limp ? Math.cos(t * 15) * .5 : e.look.rotation.y + (turn - e.look.rotation.y) * .2, 0);
-    e.lid.rotation.x += ((ha > .3 ? -.62 : blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1)); if (e.dot && (blink || ha > .3) && !limp) e.g.scale.y *= .18;
+    e.lid.rotation.x += ((ha > .3 ? -.62 : blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.look.children[1].visible = e.dot || e.lid.rotation.x > -.35; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1)); if (e.dot && (blink || ha > .3) && !limp) e.g.scale.y *= .18;
   }
   if (crown.parent === B.shape) { const h = jig(crown.position.set(0, SKINS[B.skin].crown, 0), J); crown.quaternion.setFromEuler(bent(J, h)).multiply(qb.setFromAxisAngle(FRONT, -.12)); }
   B.mood += ((limp ? -.7 : ha > .3 ? .25 + giggle * 1.1 : joy > .3 ? 1.2 : hi > .3 ? .95 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : still1 ? .75 : .45 + run * .25) - B.mood) * .25;

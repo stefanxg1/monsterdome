@@ -18,6 +18,6 @@ def curl(p, s, turns, stretch=(1, 1, 1)):
         c = k + (L / A * np.sin(th))[:, None] * u + (L / A * (1 - np.cos(th)))[:, None] * b; du = np.cos(th)[:, None] * u + np.sin(th)[:, None] * b; db = -np.sin(th)[:, None] * u + np.cos(th)[:, None] * b
         out += w[:, i:i+1] * (c + du * (t - m)[:, None] + db * h[:, None] + side)
     return out
-def arm(name, s, colour, thick=.105, group=None, paint=(), rough=.42):
-    build(name, field(s, thick), (-.3, -.2, -.72), (.3, .2, .2), .022, colour, ('skin', rough), group or name, paint=paint,
+def arm(name, s, colour, thick=.105, group=None, paint=(), rough=.42, mat='skin'):
+    build(name, field(s, thick), (-.3, -.2, -.72), (.3, .2, .2), .022, colour, (mat, rough), group or name, paint=paint,
         shut={'rude': lambda p: curl(p, s, (2.7, 0, 2.7), (.8, 1.5, .8)), 'grip': lambda p: curl(p, s, (1.3, 1.7, 1.7))}, pose=lambda p: curl(p, s, (.2, .34, .42)))
