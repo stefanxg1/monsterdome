@@ -88,7 +88,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 
 /* In the race */
 .hud,#open{position:fixed;top:14px}
-#open{left:16px;z-index:2}
+#open{left:16px;z-index:2}#open kbd{position:absolute;left:calc(100% - 13px);bottom:-9px;min-width:27px;height:27px;padding:0;font-size:15px;border-radius:9px;box-shadow:inset 0 -3px 0 #cdb5f2}
 #time{position:fixed;top:14px;left:50%;min-width:128px;text-align:center;transform:translateX(-50%);background:var(--violet);color:#fff;border:var(--line);border-radius:20px;padding:6px 18px 11px;font:400 30px/1.05 var(--show);font-variant-numeric:tabular-nums;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;pointer-events:none}
 #place{position:fixed;top:14px;right:16px;display:grid;justify-items:end;pointer-events:none;color:#fff}
 #place b{font:400 62px/1 var(--show);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;transform:rotate(-3deg);padding:0 6px}#place sup{font-size:.48em;vertical-align:.75em;line-height:0}#place.safe b{color:var(--sun)}
@@ -96,8 +96,12 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #count{position:fixed;inset:16% 0 auto;text-align:center;font:400 clamp(120px,26vh,210px)/1 var(--show);color:var(--sun);-webkit-text-stroke:20px var(--ink);paint-order:stroke fill;pointer-events:none}
 #count i{display:inline-block;font-style:normal;animation:pop .45s cubic-bezier(.2,1.9,.4,1)}@keyframes pop{from{transform:scale(.2) rotate(-14deg)}to{transform:rotate(-3deg)}}
 #goal{position:fixed;top:82px;left:50%;transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:min(680px,calc(100% - 420px));text-align:center;background:var(--sun);border:var(--line);border-radius:18px;padding:8px 22px 13px;font:400 21px/1.25 var(--show);box-shadow:inset 0 -6px 0 #e08a00,0 5px 0 #2a0d5e55;pointer-events:none}#goal kbd{height:28px;min-width:28px;margin:0 3px;vertical-align:middle}
-#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:end;gap:18px;width:max-content;padding:10px 20px 14px;pointer-events:none;transition:opacity .6s;background:var(--violet);border:var(--line);border-radius:24px;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;color:#fff}
-#hint>span{display:grid;justify-items:center;gap:4px;font:400 15px/1 var(--show)}#hint>span>:first-child{min-height:42px;align-content:center}#hint kbd{align-self:center}#hint .key{display:grid;place-items:center}
+#hint{position:fixed;inset:auto 16px 16px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#hint section{position:relative;display:flex;align-items:end;gap:18px;padding:22px 20px 15px;background:var(--violet);border:var(--line);border-radius:24px;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;color:#fff;transition:opacity .5s,transform .5s cubic-bezier(.3,1.3,.5,1),padding .3s,gap .3s}#hint .off{opacity:0;transform:translateY(130%)}
+#hint h3{position:absolute;top:-19px;left:18px;margin:0;padding:3px 14px 6px;font:400 18px/1.1 var(--show);color:var(--ink);background:var(--sun);border:var(--line);border-radius:14px;box-shadow:inset 0 -4px 0 #e08a00;transition:opacity .3s}#feels h3{left:auto;right:18px;color:#fff;background:var(--pink);box-shadow:inset 0 -4px 0 #d61f86}
+#hint span{display:grid;justify-items:center;gap:6px;font:400 15px/1 var(--show);white-space:nowrap}#hint i{display:grid;place-items:center;height:42px;font-style:normal}#hint em{font-style:normal;transition:opacity .2s}
+#feels i{display:flex;align-items:center;gap:4px}#feels i>svg{width:42px;height:42px;transition:transform .25s cubic-bezier(.3,2,.5,1)}#feels kbd{min-width:27px;height:28px;padding:0;font-size:16px;border-radius:8px;box-shadow:inset 0 -3px 0 #cdb5f2}#feels .on svg{transform:scale(1.28) rotate(-8deg)}#feels .on kbd{background:var(--sun);box-shadow:inset 0 -3px 0 #e08a00}
+#feels.small{gap:14px;padding:10px 12px 16px}#feels.small h3,#feels.small em{display:none}
 #grip{position:fixed;left:0;top:0;pointer-events:none}#grip i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:var(--line);background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(#a4f02c calc(var(--left)*1turn),var(--deep) 0);animation:gripped .28s cubic-bezier(.3,1.9,.5,1)}#grip svg{width:40px}#grip.low i{background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(var(--pink) calc(var(--left)*1turn),var(--deep) 0)}@keyframes gripped{from{transform:scale(.2)}}
 #tags b{position:fixed;left:0;top:0;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:1px 10px 3px;font:400 16px/1.2 var(--show);white-space:nowrap;pointer-events:none}#tags .me{background:var(--sun)}#tags .edit{pointer-events:auto;cursor:pointer;font-size:19px;transition:background .15s}#tags .edit::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17l1-5L14 2l4 4L8 16z' fill='%23fff' stroke='%232a0d5e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#tags .edit:hover{background:#ffe07a;box-shadow:0 0 0 3px #fff}#tags .lobby{font-size:19px;padding:2px 13px 4px;border-width:4px;border-radius:15px;box-shadow:0 4px 0 #2a0d5e55}
 
@@ -140,7 +144,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <div id="hint" hidden></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
 <div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
-<button id="open" class="icon pink" aria-label="Menu" title="Menu (M)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+<button id="open" class="icon pink" aria-label="Menu" title="Menu (M)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><kbd>M</kbd></button>
 <div id="menu" hidden>
 <h1 id="logo"><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1>
 <nav id="tabs" aria-label="Pages"><button id="tabplay" aria-label="Play" title="Play"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M9 6l17 10L9 26z"/></svg></button><button id="tablocker" aria-label="Locker" title="Locker"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.300v.8L3.6 24.200c-1.6 1.1-.8 3.3 1 3.300h22.800c1.8 0 2.6-2.2 1-3.300L16 16.3"/></svg></button></nav>
@@ -157,7 +161,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your Name<input id="myname" autocomplete="nickname" maxlength="12"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
 <section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="12"></div></section>
 <section id="lobby" class="card" hidden><p id="codebox"><span>Party Code</span><b id="shown"></b></p><button id="copy" class="blue">Copy Code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
-<div id="moods" hidden><button id="ha" class="blue"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3"/><path d="M9 17q3.5-5 7 0M24 17q3.5-5 7 0" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round"/><path d="M10 22h20q-1 11-10 11t-10-11z" fill="#7a0f3c" stroke="#2a0d5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 31q5-5 10 0-5 3-10 0z" fill="#ff6f9f"/></svg>Laugh<kbd>G</kbd></button><button id="rude" class="pink"><svg viewBox="0 0 40 40" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><rect x="15.5" y="3" width="9" height="22" rx="4.5"/><path d="M7 21q0-5 4.5-5t4.5 4h8q0-4 4.5-4t4.5 5v6q0 10-13 10t-13-10z"/><path d="M16 20v5M24 20v5" stroke-linecap="round"/></svg>Be Rude<kbd>F</kbd></button></div>
+<div id="moods" hidden></div>
 <section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
@@ -664,7 +668,7 @@ function loadLevel(i) {
   const L = LEVELS[i]; L.build(); level.pads.sort((a, b) => b.a - a.a);
   weather();
   quiet = true; restart(); for (let n = 0; n < 70; n++) step(); // settle on the start grid
-  race.count = 3; quiet = false; if (!touch) $('hint').children[5].hidden = survival(); // nowhere to respawn to in the final
+  race.count = 3; quiet = false; if (!touch) $('moves').lastChild.hidden = survival(); // nowhere to respawn to in the final
   if (L.stage) Object.assign(race, { on: true, time: 10 }); // no countdown on the podium
 }
 
@@ -751,7 +755,7 @@ function makeBean() {
     }
     return { g, finger, root: new V3(x, y, 0), home: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
   });
-  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: 0, laugh: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
+  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: -1, left: 0, felt: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
   const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, eyes: [], mouth: null, mood: .4, limbs, J: jellyOf(), slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
   beans.push(B); return B;
 }
@@ -792,7 +796,7 @@ function restart() {
   const slots = shuffle(GRID.slice(1, here.length + 1));
   beans.forEach((B, i) => {
     const inIt = here.includes(B);
-    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: 0, laugh: 0 }); B.pBody.setEnabled(inIt);
+    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: -1, left: 0 }); B.pBody.setEnabled(inIt);
     if (!i) B.slot = GRID[0]; else if (inIt) B.slot = slots.pop();
     if (party?.k && inIt && !cheer) B.slot = shuffle(GRID.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
     B.net = null;
@@ -881,7 +885,7 @@ const cent = x => Math.round(x * 100) / 100, wait = ms => new Promise(ok => setT
 const seated = list => (Array.isArray(list) ? list : []).map(i => party.seats[i]).filter(Boolean);
 function pack(B) {
   const { P, pBody } = B, p = pBody.translation(), v = pBody.linvel(), q = pBody.rotation();
-  const flags = (P.done ? 1 : 0) | (P.out ? 2 : 0) | (P.emote > 0 ? 4 : 0) | (B.in.grab ? 8 : 0) | (P.hang ? 16 : 0) | (P.jumpBuf > 0 ? 32 : 0) | (P.laugh > 0 ? 64 : 0);
+  const flags = (P.done ? 1 : 0) | (P.out ? 2 : 0) | (B.in.grab ? 8 : 0) | (P.hang ? 16 : 0) | (P.jumpBuf > 0 ? 32 : 0) | (P.left > 0 ? EMOTES[P.emote].bit : 0);
   return [p.x, p.y, p.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, P.yaw % (Math.PI * 2), STATES.indexOf(P.state), flags, P.grab ? party.seats.indexOf(P.grab) : -1].map(cent);
 }
 // News about somebody another player controls
@@ -894,7 +898,7 @@ function hear(B, a, t) {
     if (state === 'knock') { sfx('bonk', B); burst(pos(B), 14, ['#ffd43b', '#ffffff', '#ff3d8b'], { spread: 5, up: 5, size: .14, life: .55, g: -9 }); } else if (state === 'dive') sfx('dive', B);
     setState(B, state);
   } else if (P.ground && a[4] > 7 && !P.jumped) { P.jumped = true; P.squashV += 7; sfx('jump', B); }
-  P.yaw = a[10]; B.in.grab = !!(f & 8); if (f & 4) P.emote = Math.max(P.emote, .3); if (f & 64) { if (!(P.laugh > 0)) sfx('laugh', B); P.laugh = Math.max(P.laugh, .3); } P.jumpBuf = f & 32 ? STEP * 2 : 0; P.hang = f & 16 ? {} : null;
+  P.yaw = a[10]; B.in.grab = !!(f & 8); const kind = EMOTES.findIndex(m => f & m.bit); if (kind >= 0) { if (P.emote !== kind || !(P.left > 0)) emote(B, kind); P.left = .3; } P.jumpBuf = f & 32 ? STEP * 2 : 0; P.hang = f & 16 ? {} : null;
   const held = party.seats[a[13]]; P.grab = held && held !== B && !held.P.out ? held : null;
   if (stage() || show.phase !== 'play') return;
   if (f & 1 && !P.done && !survival() && !race.over) crossed(B);
@@ -959,7 +963,7 @@ function gather(list) {
       if (B.skin !== skin || B.hue) setSkin(B, skin); standLobby(f, 0); for (const l of B.limbs) { l.tip.copy(B.bean.position).add(l.root); l.vel.set(0, 0, 0); }
     } else if (f.B.skin !== skin || f.B.hue) { setSkin(f.B, skin); puff(f); f.B.P.squashV += 6; }
     f.name = nick(n) || 'Someone';
-    if (Array.isArray(e) && Number.isFinite(e[0]) && e[0] !== f.e) { f.e = e[0]; emote(f.B, e[1] === LAUGH ? LAUGH : RUDE); }
+    if (Array.isArray(e) && Number.isFinite(e[0]) && e[0] !== f.e) { f.e = e[0]; emote(f.B, clamp(e[1] | 0, 0, EMOTES.length - 1)); }
   }
 }
 function standLobby(f, dt) {
@@ -1203,8 +1207,16 @@ const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist
 let wantDive = false;
 const jumpHeld = () => keys.has('Space') || keys.has('touchjump');
 const pressJump = () => { if (P.out) { const l = friendsFirst(alive()); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
-const RUDE = 0, LAUGH = 1, LAUGHING = 2.1;
-function emote(B, kind) { const { P } = B; P.emote = P.laugh = 0; if (kind === LAUGH) { P.laugh = LAUGHING; sfx('laugh', B); } else P.emote = 1.8; }
+const RUDE = 0, LAUGH = 1, WAVE = 2, HAPPY = 3, HOP = .48;
+const EMOTES = [ // the order is what travels between players, FEELS is the order on the keys 1 to 4
+  { name: 'Be Rude', bit: 4, time: 1.8, look: 'pink', icon: '<g fill="#ffc81f"><rect x="15.5" y="3" width="9" height="22" rx="4.5"/><path d="M7 21q0-5 4.5-5t4.5 4h8q0-4 4.5-4t4.5 5v6q0 10-13 10t-13-10z"/><path d="M16 20v5M24 20v5"/></g>' },
+  { name: 'Laugh', bit: 64, time: 2.1, look: 'soft', sound: 'laugh', icon: '<circle cx="20" cy="20" r="17" fill="#ffc81f"/><path d="M9 17q3.5-5 7 0M24 17q3.5-5 7 0" fill="none"/><path d="M10 22h20q-1 11-10 11t-10-11z" fill="#7a0f3c" stroke-width="2.5"/><path d="M15 31q5-5 10 0-5 3-10 0z" fill="#ff6f9f" stroke="none"/>' },
+  { name: 'Wave', bit: 128, time: 2, look: 'blue', sound: 'wave', icon: '<g transform="rotate(14 20 24)" fill="#ffc81f"><rect x="9.5" y="7" width="7.6" height="18" rx="3.8"/><rect x="17" y="4" width="7.6" height="20" rx="3.8"/><rect x="24.5" y="7" width="7.6" height="18" rx="3.8"/><path d="M9.5 21h22.6v5q0 11-11.3 11-7 0-10-6l-6-8q-1.500-3 1-4t4.700 3z"/></g><path d="M3 13q1-6 6-9M37 31q-1 4-5 6" fill="none" stroke="#fff"/>' },
+  { name: 'Happy', bit: 256, time: HOP * 5, look: '', sound: 'happy', icon: '<path d="M9 19L3.500 7M31 19l5.500-12" fill="none" stroke-width="6.500"/><path d="M9 19L3.500 7M31 19l5.500-12" fill="none" stroke="#a4f02c" stroke-width="2"/><path d="M20 3c9 0 13 7 13 15s-4 14-13 14S7 26 7 18 11 3 20 3z" fill="#a4f02c"/><path d="M12 16q2.500-4.500 5.500 0M22.500 16q2.500-4.500 5.500 0" fill="none" stroke-width="2.800"/><path d="M13 20.500h14q-1 7.500-7 7.500t-7-7.500z" fill="#7a0f3c" stroke-width="2.200"/><path d="M11 38h18" fill="none" stroke="#fff"/>' },
+], FEELS = [WAVE, HAPPY, LAUGH, RUDE];
+const face = kind => `<svg viewBox="0 0 40 40" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EMOTES[kind].icon}</svg>`;
+function emote(B, kind) { const { P } = B, { time, sound } = EMOTES[kind]; P.emote = kind; P.left = time; P.felt = 0; if (sound) sfx(sound, B); }
+const feelKey = code => FEELS[/^(?:Digit|Numpad)([1-4])$/.exec(code)?.[1] - 1];
 const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.code !== 'Escape') return;
@@ -1212,12 +1224,12 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (e.repeat) return e.preventDefault();
   if (e.code === 'KeyM' || e.code === 'Escape') return !paused ? openMenu() : page === 'pause' ? closeMenu() : BACK[page] && go(BACK[page]);
-  if (inHall() && !DEEP.includes(page) && (e.code === 'KeyF' || e.code === 'KeyG')) return pressEmote(e.code === 'KeyG' ? LAUGH : RUDE);
+  const feel = feelKey(e.code); if (feel !== undefined && inHall() && !DEEP.includes(page)) return pressEmote(feel);
   if (paused) return;
   if (GAME.includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.code === 'Space') pressJump();
-  if (e.code === 'KeyF') pressEmote(); if (e.code === 'KeyG') pressEmote(LAUGH);
+  if (feel !== undefined) pressEmote(feel);
   if (e.code === 'KeyC') spy();
   if (e.code === 'KeyR') roams(me) ? respawn() : ended() ? show || restart() : survival() || respawn();
 });
@@ -1259,7 +1271,8 @@ const touch = matchMedia('(pointer:coarse)').matches;
 const cap = k => `<kbd>${k}</kbd>`, KEYS = { wasd: `<i class="wasd" style="font-style:normal">${[...'WASD'].map(cap).join('')}</i>`,
   space: '<kbd style="width:86px" aria-label="Space"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v8h34V4"/></svg></kbd>',
   ...Object.fromEntries([['look', 'Mouse', '<path d="M22 10v6" stroke-width="4"/><path d="M6 15l-4 5 4 5M38 15l4 5-4 5" stroke="#fff"/>'], ['left', 'Left Click', '<path d="M22 3v15H11v-4A11 11 0 0 1 22 3z" fill="#ff4fae"/>'], ['right', 'Right Click', '<path d="M22 3v15h11v-4A11 11 0 0 0 22 3z" fill="#ff4fae"/>']].map(([k, label, bit]) => [k, `<svg viewBox="0 0 44 40" height="40" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="${label}"><rect x="11" y="3" width="22" height="34" rx="11" fill="#fff7fd"/>${bit}</svg>`])) };
-$('hint').innerHTML = (touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.space, 'Jump'], [KEYS.left, 'Hold To Grab'], [KEYS.right, 'Dash'], [KEYS.look, 'Look'], [cap('R'), 'Respawn'], [cap('F'), 'Be Rude'], [cap('G'), 'Laugh'], [cap('M'), 'Menu']]).map(([k, v]) => `<span><span class="key">${k}</span>${v}</span>`).join('');
+const keyed = list => list.map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('');
+$('hint').innerHTML = `<section id="moves"><h3>Movement</h3>${keyed(touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.look, 'Look'], [KEYS.space, 'Jump'], [KEYS.right, 'Dash'], [KEYS.left, 'Hold To Grab'], [cap('R'), 'Respawn']])}</section>` + (touch ? '' : `<section id="feels"><h3>Emotes</h3>${FEELS.map((k, i) => `<span data-kind="${k}"><i>${face(k)}${cap(i + 1)}</i><em>${EMOTES[k].name}</em></span>`).join('')}</section>`);
 if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
 
 /* ───────── The monsters ─────────
@@ -1580,7 +1593,7 @@ $('hostname').onkeydown = e => { if (e.code === 'Enter') go('home'); };
 $('tags').onclick = e => { if (e.target.classList.contains('edit')) { go('locker'); $('hostname').select(); } }; // your own name, in the lobby
 const copyLabel = onClaude ? 'Copy Code' : 'Copy Link'; $('copy').textContent = copyLabel;
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(onClaude ? party.code : `${location.origin}${location.pathname}#${party.code}`); $('copy').textContent = 'Copied!'; } catch { $('copy').textContent = 'Can’t Copy'; } setTimeout(() => { $('copy').textContent = copyLabel; }, 1800); };
-$('ha').onclick = () => pressEmote(LAUGH); $('rude').onclick = () => pressEmote();
+$('moods').innerHTML = FEELS.map((k, i) => `<button data-kind="${k}" class="${EMOTES[k].look}">${face(k)}${EMOTES[k].name}${cap(i + 1)}</button>`).join(''); $('moods').onclick = e => { const b = e.target.closest('button'); if (b) pressEmote(+b.dataset.kind); };
 $('resume').onclick = closeMenu; $('leave').onclick = () => leaveParty(); $('quit').onclick = () => { if (party) return leaveParty(); startShow(); openMenu(); }; $('regroup').onclick = regroup;
 $('skins').onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = save.skin; save.skin = +b.dataset.i; store(); setSkin(me, save.skin); P.squashV += 6; puff(myself);
   if (party) party.send = 0; else if (show) rivals.forEach(B => { if (B.skin === save.skin) setSkin(B, was, B.hue); }); else dressRivals(); drawMenu(); };
@@ -1646,6 +1659,8 @@ function makeAudio(ctx) {
     ledge: (g, t, k) => { rubber(g, t, 240 * k, 360 * k, .24, .45, { rate: 18, depth: .2 }); bloop(g, t, 420 * k, .06, .4, .6); },
     bonk: (g, t, k) => { bloop(g, t, 520 * k, .06, .7, .5); rubber(g, t + .02, 330 * k, 120 * k, .75, .75, { rate: 12, depth: .5, slow: .6, q: 9 }); squeak(g, t + .05, 620 * k, 330 * k, .42, .5, [800, 1600], [450, 900], .12); },
     splash: (g, t, k) => { rubber(g, t, 260 * k, 60 * k, .4, .7, { rate: 9, depth: .4 }); hiss(g, t, 'lowpass', 1500, 250, .5, .45, 1, .02); for (let i = 0; i < 6; i++) bloop(g, t + .14 + i * .085 + any(0, .03), any(190, 420) * k, any(.07, .13), .38 - i * .035, 2.3); },
+    wave: (g, t, k) => { squeak(g, t, 400 * k, 520 * k, .15, .55, [500, 1000], [650, 1700]); squeak(g, t + .19, 640 * k, 400 * k, .3, .6, [620, 1100], [420, 850]); },
+    happy: (g, t, k) => { for (let i = 0; i < 5; i++) { rubber(g, t + i * HOP, 170 * k, (330 + i * 25) * k, .3, .38, { rate: 13, depth: .28 }); squeak(g, t + i * HOP + .03, (430 + i * 45) * k, (690 + i * 60) * k, i > 3 ? .34 : .17, .42, [600, 1250], [850, 1700]); } },
     laugh: (g, t, k) => { for (let i = 0; i < 9; i++) { const f = (i < 4 ? 500 - i * 34 : 520 - (i - 4) * 38) * k, at = t + i * .19 + (i > 3 ? .09 : 0); squeak(g, at, f, f * .72, .15, .62 - i * .035, [780, 1350], [700, 1150]); bloop(g, at, f * .5, .07, .22, .7); } },
     beep: (g, t) => { rubber(g, t, 290, 392, .32, .55, { rate: 11, depth: .16 }); bloop(g, t, 392, .09, .35, 1.6); },
     go: (g, t) => { rubber(g, t, 260, 784, .8, .5, { rate: 11, depth: .22 }); rubber(g, t, 330, 988, .7, .22, { rate: 11, depth: .22 }); squeak(g, t + .03, 420, 860, .4, .4); },
@@ -2039,8 +2054,10 @@ function animateBean(B, dt) {
   const it = P.idleT + (B === me ? 0 : (B.slot[0] * 1.7 + B.slot[1] * 1.1 + 30) % 6.5), mt = it % 6.5 - 1.6, e = P.still * clamp(Math.min(mt, 2.8 - mt) * 4, 0, 1);
   const o = { x: 0, y: 0, z: Math.sin(it * 1.7) * .045 * P.still, s: 1 + Math.sin(it * 3.1) * .022 * P.still, up: 0, arms: null };
   if (e > 0) IDLE[SKINS[B.skin].idle](o, e, mt);
-  const lt = shaderTime.value; P.laugh = limp ? 0 : Math.max(0, P.laugh - dt); const ha = P.state === 'dive' ? 0 : clamp(Math.min(P.laugh * 4, (LAUGHING - P.laugh) * 7), 0, 1), giggle = Math.abs(Math.sin(lt * 11));
+  const lt = shaderTime.value; P.left = limp ? 0 : Math.max(0, P.left - dt); P.felt += dt; const feels = P.left > 0 && P.state !== 'dive' ? clamp(Math.min(P.left * 4, (EMOTES[P.emote].time - P.left) * 7), 0, 1) : 0, ha = P.emote === LAUGH ? feels : 0, hi = P.emote === WAVE ? feels : 0, joy = P.emote === HAPPY ? feels : 0, rude = P.emote === RUDE && P.left > 0 && P.state !== 'dive', hop = Math.abs(Math.sin(P.felt * Math.PI / HOP)), giggle = Math.abs(Math.sin(lt * 11));
   if (ha) { P.idleT = 0; o.x += .3 * ha; o.z += Math.sin(lt * 5.5) * .13 * ha; o.s += (giggle - .5) * .15 * ha; o.up += giggle * .1 * ha * +P.ground; }
+  if (hi) { P.idleT = 0; o.z -= (.1 + Math.sin(P.felt * 12) * .05) * hi; }
+  if (joy) { P.idleT = 0; o.up += hop * .55 * joy * +P.ground; o.s += (hop - .5) * .24 * joy; o.z += Math.sin(P.felt * Math.PI / HOP) * .13 * joy; }
   const S = wobble(B, v, dt, o, run, foot) * o.s, { J } = B; torso.quaternion.copy(idleQ.setFromEuler(idleE.set(o.x, o.y, o.z)));
   const sq = 1 / Math.sqrt(S); torso.scale.set(sq, S, sq);
   P.float = (P.float || 0) + ((B.hover && !limp && P.state !== 'dive' ? 1 : 0) - (P.float || 0)) * (1 - Math.exp(-6 * dt));
@@ -2054,11 +2071,11 @@ function animateBean(B, dt) {
     e.lid.rotation.x += ((ha > .3 ? -.62 : blink && !limp ? -.9 : limp || !P.ground ? 1.35 : o.lid !== undefined && dozing ? o.lid : e.open) - e.lid.rotation.x) * .5; e.g.scale.setScalar(e.r * (limp ? 1.15 : 1)); if (e.dot && (blink || ha > .3) && !limp) e.g.scale.y *= .18;
   }
   if (crown.parent === B.shape) { const h = jig(crown.position.set(0, SKINS[B.skin].crown, 0), J); crown.quaternion.setFromEuler(bent(J, h)).multiply(qb.setFromAxisAngle(FRONT, -.12)); }
-  B.mood += ((limp ? -.7 : ha > .3 ? .25 + giggle * 1.1 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : still1 ? .75 : .45 + run * .25) - B.mood) * .25;
+  B.mood += ((limp ? -.7 : ha > .3 ? .25 + giggle * 1.1 : joy > .3 ? 1.2 : hi > .3 ? .95 : P.done || P.state === 'dive' ? 1.15 : !P.ground ? 1 : dozing && o.mood !== undefined ? o.mood : still1 ? .75 : .45 + run * .25) - B.mood) * .25;
   const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; 
   if (mouth.jaws) for (const m of mouth.jaws) m.morphTargetInfluences[0] = 1 - clamp(B.calm ? (B.mood - .72) * 3 : B.mood, 0, 1);
   else { mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp; }
-  P.cheer = P.done ? (P.cheer || 0) + dt : 0; P.emote = limp ? 0 : Math.max(0, P.emote - dt); const rude = P.emote > 0 && P.state !== 'dive';
+  P.cheer = P.done ? (P.cheer || 0) + dt : 0;
   for (const l of limbs) {
     const root = a1.copy(l.root); if (l.pose === 'leg') root.y += o.up; else { root.y -= .22; const h = jig(root, J); if (l.pose === 'top') turnQ.copy(idleQ).multiply(bendQ.setFromEuler(bent(J, h))); root.x *= sq; root.z *= sq; root.y = (root.y + .72) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
     root.applyQuaternion(bean.quaternion).add(bean.position);
@@ -2067,7 +2084,9 @@ function animateBean(B, dt) {
     else if (l.pose === 'leg') P.state === 'dive' ? d.set(l.side * .15, -1, .1) : P.ground ? d.set(0, -1, sw * 1.1 * run) : d.set(l.side * .25, -1, -.5 * l.side);
     else if (P.hang) d.set(l.side * (.15 + B.wide * .6), 1, -.55);
     else if (B.in.grab && !still1 && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
-    else if (rude && l.side > 0) d.set(.42 + B.wide, 1 + Math.sin(P.emote * 14) * .16, -.12);
+    else if (rude && l.side > 0) d.set(.42 + B.wide, 1 + Math.sin(P.left * 14) * .16, -.12);
+    else if (hi && l.side > 0) d.set(.62 + B.wide * .7 + Math.sin(P.felt * 12) * .5, 1, -.1);
+    else if (joy && P.state === 'run') d.set(l.side * (.6 + B.wide), .35 + hop * .9, -.05);
     else if (ha > .1 && P.state === 'run') d.set(l.side * .9, giggle * .8 - .55, -.55);
     else if (P.done && !(roams(B) && P.cheer > 2.2 && (B === me || B.peer))) d.set(l.side * (.5 + B.wide), 1, 0);
     else if (P.state === 'dive') d.set(l.side * (.25 + B.wide), 1, -.1);
@@ -2076,7 +2095,7 @@ function animateBean(B, dt) {
       d.set(l.side * .75, -.8, -sw * 1.2 * run);
       if (o.arms) { const [ox, oy, oz] = o.arms[l.side < 0 ? 0 : 1]; d.normalize().lerp(a3.set(l.side * ox, oy, -oz).normalize(), e).applyQuaternion(idleQ); }
     }
-    d.normalize().multiplyScalar(l.len * (rude && l.side > 0 && l.pose === 'arm' ? 1.25 : 1)).applyQuaternion(bean.quaternion).add(root);
+    d.normalize().multiplyScalar(l.len * ((rude || hi) && l.side > 0 && l.pose === 'arm' ? 1.25 : 1)).applyQuaternion(bean.quaternion).add(root);
     const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? 7 : l.pose === 'arm' ? 14 : 20;
     const n = Math.max(1, Math.ceil(dt / (B === me ? .006 : .012))), h = dt / n;
     for (let i = 0; i < n; i++) {
@@ -2086,14 +2105,14 @@ function animateBean(B, dt) {
     if (l.pose === 'leg' && o.up) l.tip.y = Math.max(l.tip.y, P.groundY + .12 + o.up);
     if (P.ground && l.tip.y < P.groundY + .12) { l.tip.y = P.groundY + .12; l.vel.y = Math.max(0, l.vel.y); }
     a3.subVectors(l.tip, root); if (a3.lengthSq() < 1e-6) a3.copy(down);
-    const len = clamp(a3.length(), l.len * .7, l.len * (rude && l.side > 0 && l.pose === 'arm' ? 1.3 : 1.15)); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
+    const len = clamp(a3.length(), l.len * .7, l.len * ((rude || hi) && l.side > 0 && l.pose === 'arm' ? 1.3 : 1.15)); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
     l.g.position.copy(root);
     if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(turnQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); }
     else if (l.pose === 'arm') { // palms keep facing the way the body does, whichever way the arm points
       ay.copy(a3).negate(); az.set(0, 0, 1).applyQuaternion(bean.quaternion); ax.crossVectors(ay, az);
       if (ax.lengthSq() > .001) { ax.normalize(); az.crossVectors(ax, ay); l.g.quaternion.setFromRotationMatrix(armM.makeBasis(ax, ay, az)); }
       if (l.hand) { // fingers: the rude one, and a grip for holding on
-        const ease = 1 - Math.exp(-16 * dt), up = rude && l.side > 0 ? 1 : 0, hold = up ? 0 : P.hang || P.grab ? .9 : limp || P.state === 'dive' || !P.ground ? 0 : run * .75;
+        const ease = 1 - Math.exp(-16 * dt), up = rude && l.side > 0 ? 1 : 0, hold = up || hi && l.side > 0 ? 0 : P.hang || P.grab ? .9 : limp || P.state === 'dive' || !P.ground ? 0 : run * .75;
         for (const m of l.hand) { const f = m.morphTargetInfluences; f[0] += (up - f[0]) * ease; f[1] += (hold - f[1]) * ease; }
       } else if (l.finger) { const f = l.finger; f.scale.setScalar(f.scale.x + ((rude ? 1 : .01) - f.scale.x) * (1 - Math.exp(-20 * dt))); f.visible = f.scale.x > .05; }
     }
@@ -2150,7 +2169,9 @@ function render(dt, alpha) {
     : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press {Space}'} to switch.` : P.done ? P.rank ? spying ? `Watching ${called(spying)}. {C} for the next one, move to go back.` : `You’re through in ${nth(P.rank)}! Run around, or press {C} to watch the others.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! ' + GOAL : `Round ${show.round + 1}: the first ${cut()} go through.`;
   if ($('goal').now !== tell) { $('goal').now = tell; $('goal').replaceChildren(...tell.replace(/\.$/, '').split(/(\{C\}|\{Space\})/).map(t => { if (t[0] !== '{') return t; const k = document.createElement('kbd'); if (t === '{C}') k.textContent = 'C'; else k.innerHTML = '<svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 4v8h34V4"/></svg>'; return k; })); } $('goal').hidden = paused || !tell;
   html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused) countSound($('count').textContent); $('count').hidden = paused || (race.on && race.time > .8);
-  $('hint').style.opacity = race.time > 9 || P.out || !$('win').hidden ? 0 : 1;
+  // Movement goes away once you know it; the emotes shrink to their numbers and stay
+  const off = P.out || !$('win').hidden; $('moves').classList.toggle('off', off || race.time > 9 || stage());
+  if (!touch) { $('feels').classList.toggle('off', off && !stage()); $('feels').classList.toggle('small', race.time > 9 || stage()); for (const el of $('feels').querySelectorAll('span')) el.classList.toggle('on', P.left > 0 && P.emote === +el.dataset.kind); }
   showGrips(dt, hall);
   renderer.render(scene, camera);
 }

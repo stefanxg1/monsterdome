@@ -16,7 +16,7 @@ The hanger at the top opens the locker, where you pick your monster and your nam
 
 ## Controls
 
-WASD or arrows to run, Space to jump, move the mouse to look, hold left click to grab, right click to dash, F to be rude, G to laugh, M for the menu. After you finish a race, walk around behind the line or press C to watch the others.
+WASD or arrows to run, Space to jump, move the mouse to look, hold left click to grab, right click to dash, M for the menu. Emotes are on 1 to 4: wave, happy, laugh, be rude. After you finish a race, walk around behind the line or press C to watch the others.
 
 ## How it works
 
