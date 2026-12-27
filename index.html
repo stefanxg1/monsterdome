@@ -1379,6 +1379,13 @@ function drawTags() {
 /* ───────── Rival brains ─────────
    Every obstacle registers a hint in level.hints that may change I: x to aim for, go (0 waits), jump. */
 const mod = (a, n) => ((a % n) + n) % n;
+// Now and then a bot does an emote, any of them, while it goes on with what it was doing
+function chatty(B) {
+  const { P, ai } = B; ai.feel ??= rand(1, 9);
+  if (ai.showing > 0 && (ai.showing -= STEP) <= 0) P.left = 0; // also ends when the host's tab is in the background and nothing is drawn
+  if (introOn || (ai.feel -= STEP) > 0 || P.left > 0 || P.hang || P.state !== 'run' || through(B)) return;
+  emote(B, Math.random() * EMOTES.length | 0); ai.showing = P.left; ai.feel = rand(4, 13);
+}
 function think(B) {
   const { P, pBody, ai, in: inp } = B, p = pBody.translation(), z = p.z;
   inp.wish.set(0, 0, 0); inp.dive = false; inp.hold = true;
@@ -1448,7 +1455,7 @@ const EMOTES = [ // the order is what travels between players, FEELS is the orde
   { name: 'Happy', bit: 256, time: HOP * 5, look: '', sound: 'happy', icon: '<path d="M9 19L3.500 7M31 19l5.500-12" fill="none" stroke-width="6.500"/><path d="M9 19L3.500 7M31 19l5.500-12" fill="none" stroke="#a4f02c" stroke-width="2"/><path d="M20 3c9 0 13 7 13 15s-4 14-13 14S7 26 7 18 11 3 20 3z" fill="#a4f02c"/><path d="M12 16q2.500-4.500 5.500 0M22.500 16q2.500-4.500 5.500 0" fill="none" stroke-width="2.800"/><path d="M13 20.500h14q-1 7.500-7 7.500t-7-7.500z" fill="#7a0f3c" stroke-width="2.200"/><path d="M11 38h18" fill="none" stroke="#fff"/>' },
 ], FEELS = [WAVE, HAPPY, LAUGH, RUDE];
 const face = kind => `<svg viewBox="0 0 40 40" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EMOTES[kind].icon}</svg>`;
-function emote(B, kind) { const { P } = B, { time, sound } = EMOTES[kind]; P.emote = kind; P.left = time; P.felt = 0; if (sound) sfx(sound, B); }
+function emote(B, kind) { const { P } = B, { time, sound } = EMOTES[kind]; P.emote = kind; P.left = time; P.felt = 0; if (sound) sfx(sound, B, B === me || B.peer || B.lob ? 1 : .6); } // bots are a bit quieter, there are many of them
 const feelKey = code => FEELS[/^(?:Digit|Numpad)([1-4])$/.exec(code)?.[1] - 1];
 const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 addEventListener('keydown', e => {
@@ -2184,7 +2191,7 @@ function step() {
   playerInput(); if (me.auto) { me.ai.skill ??= .5; think(me); }
   for (const B of beans) if (through(B) && !B.P.away) leave(B);
   const live = alive().filter(B => !B.P.away);
-  for (const B of live) if (B !== me && own(B)) { think(B); rivalGrab(B, live); }
+  for (const B of live) if (B !== me && own(B)) { think(B); rivalGrab(B, live); chatty(B); }
   for (const B of live) { probeGround(B); B.P.wind.set(0, 0, 0); }
   for (const f of level.steps) f();
   for (const B of live) { if (own(B)) reach(B, live); B.P.slow = 1; B.P.held = false; }
