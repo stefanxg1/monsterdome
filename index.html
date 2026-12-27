@@ -159,7 +159,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
-<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=ebb479cc" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=ebb479cc" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=ebb479cc" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=ebb479cc" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
+<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=595bafb6" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=595bafb6" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=595bafb6" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=595bafb6" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -287,10 +287,10 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
   level.objs.push(o);
   return o;
 }
-/* The three races are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
+/* The three races and the podium are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
    Only what hits you is striped, everything else is one plain colour. It is a soft play park: floors are vinyl crash mats, arches and poles are blown up,
    walls are smooth hard plastic and doors are foam. Vinyl is creased only at its seams. Sugar grain is only on the big gumdrops far away. */
-const SWEETS = {}, parks = [0, 1, 2].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|ramp|board|table|slide|log)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
+const SWEETS = {}, parks = [0, 1, 2].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
 function wear(o) {
   if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = false;
   if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.castShadow = m.receiveShadow = true; o.group.add(m); }
@@ -639,9 +639,9 @@ const LEVELS = [
     finish(-209.6, 9, M.nightF);
   } },
   { name: 'The Last Drop', note: 'Survival', survival: true, sky: ['#ff9fce', '#4a35dc'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
-  { name: 'Podium', stage: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
-    add('fixed', [0, -.75, -2], [cyl(12, 1.5, M.blueF)]);
-    PODIUM.forEach(([x, h], i) => add('fixed', [x, h / 2, -4], [box(3, h, 3, [M.gold, M.hazard, M.orange][i])]));
+  { name: 'Podium', stage: true, soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
+    add('fixed', [0, -.75, -2], [cyl(12, 1.5, M.blueF)], { art: 'stage' });
+    PODIUM.forEach(([x, h], i) => add('fixed', [x, h / 2, -4], [box(3, h, 3, [M.gold, M.hazard, M.orange][i])], { art: 'step_' + i }));
     level.brain = B => { if (Math.random() < (B === show.order[0] ? .04 : .015)) B.P.jumpBuf = T.buffer; };
     onStep(() => { if (Math.random() < .3) burst(new V3(rand(-8, 8), 9, rand(-7, 1)), 6, ['#ffd43b', '#36b5f0', '#ff3d8b', '#24c9b0'], { spread: 2, up: 1, size: .13, life: 2.6, g: -5 }); });
   } },
@@ -1292,7 +1292,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'ebb479cc'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '595bafb6'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
@@ -1317,7 +1317,7 @@ async function loadModels() {
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
 async function loadCandy(loader) {
-  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night'].map(f => loader.loadAsync(from(f + '.glb')))]);
+  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night', 'podium'].map(f => loader.loadAsync(from(f + '.glb')))]);
   sugar.wrapS = sugar.wrapT = THREE.RepeatWrapping; sugar.anisotropy = 8;
   for (const { scene: found } of files) found.updateMatrixWorld(true), found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
   // glow: colour that shines through the thin skin, rim: lighter where you look along it, soft: how uneven the filling is, deep: darker underneath, so a strong shine does not bleach the colour
@@ -1514,7 +1514,7 @@ function showDome(on) { // the level and the lobby are never on screen together
 function weather() {
   if (dome.visible) { hemi.color.set('#f3eaff'); hemi.groundColor.set('#c4ef8a'); hemi.intensity = 2; sun.color.set('#fff1dc'); sun.intensity = 2.5; return; }
   const L = LEVELS[level.i]; scene.fog.color.set(L.sky[0]); sky.material.uniforms.lo.value.set(L.sky[0]); sky.material.uniforms.hi.value.set(L.sky[1]);
-  slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); const candy = !!(L.soft && SWEETS.mat); parks.forEach((p, i) => p.visible = candy && i === level.i); star.geometry = candy ? SWEETS.star : starGeo; star.material = candy ? SWEETS.mat : starMat;
+  slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); const candy = !!(L.soft && SWEETS.mat); parks.forEach((p, i) => p.visible = candy && i === (L.stage ? 0 : level.i)); star.geometry = candy ? SWEETS.star : starGeo; star.material = candy ? SWEETS.mat : starMat;
   scenery.visible = !L.survival && !candy; sky.visible = !(pit.visible = !!L.survival);
   hemi.color.set(L.sky[1]).lerp(tmpC.set('#ffffff'), .75); hemi.groundColor.set(GREEN[0]).lerp(tmpC.set('#ffffff'), .35);
   hemi.intensity = L.light[0]; sun.intensity = L.light[1]; cloudMat.color.set(L.cloud); stars.visible = !!L.stars;
