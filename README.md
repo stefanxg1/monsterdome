@@ -18,7 +18,7 @@ The hanger at the top opens the locker, where you pick your monster and your nam
 
 Every level opens with a short loading screen that shows what to do; press Space to skip it when you play alone.
 
-WASD or arrows to run, Space to jump, move the mouse to look, hold left click to grab, right click to dash, M for the menu. Emotes are on 1 to 4: wave, happy, laugh, be rude. When you are through or out, you watch the others: left click for the next one, right click for the one before.
+WASD or arrows to run, Space to jump, move the mouse to look, hold left click to grab, right click to dash, M for the menu. While somebody is being held, both players are a little slower and neither can jump. Emotes are on 1 to 4: wave, happy, laugh, be rude. When you are through or out, you watch the others: left click for the next one, right click for the one before.
 
 ## How it works
 
