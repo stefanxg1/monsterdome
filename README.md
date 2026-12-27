@@ -6,9 +6,13 @@ A silly 3D party platformer for laptops that runs in the browser. Twelve monster
 
 **Play:** https://stefanxg1.github.io/monsterdome/
 
-- **Play** against bots.
-- **Host party** to get a 4-character code and an invite link for up to 10 players. Everyone meets in the lobby before the show starts.
-- **Join party** with a code. No account needed.
+Press **Play** and pick one of three:
+
+- **Host Party** to get a 4-character code and an invite link for up to 10 players. Everyone meets on the stage in the lobby, and bots fill the empty places.
+- **Join Party** with a code. No account needed.
+- **Practice a Level** as often as you like.
+
+The hanger at the top opens the locker, where you pick your monster and your name.
 
 ## Controls
 
@@ -16,4 +20,4 @@ WASD or arrows to run, Space to jump, Shift or click to dive, hold E or right mo
 
 ## How it works
 
-The game is `index.html`: Three.js for graphics, Rapier for physics, and sound made in code. The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
+The game is `index.html`: Three.js for graphics, Rapier for physics, and sound made in code. The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.

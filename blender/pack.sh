@@ -8,4 +8,4 @@ cd "$T"; names | xargs -P 4 -I{} npx gltfpack -i "$D/out/fine/{}.glb" -o "$G/mod
 names | xargs -P 4 -I{} npx gltfpack -i "$D/out/lite/{}.glb" -o "$G/models/lite/{}.glb" -kn -km -vpf -vn 8 -cc
 cp "$D"/out/*_icon.webp "$G/images/monsters/"; cd "$G/images/monsters" && for f in *_icon.webp; do mv -f "$f" "${f%_icon.webp}.webp"; done
 cd "$D/out" && node -e "const fs=require('fs'),o={};for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.json')&&!f.includes('.parts')))o[f.slice(0,-5)]=JSON.parse(fs.readFileSync(f));fs.writeFileSync(process.argv[1],JSON.stringify(o))" "$G/models/monsters.json"
-V=$(cat "$G"/models/*.glb "$G"/models/lite/*.glb "$G"/models/monsters.json "$G"/images/monsters/*.webp | md5sum | cut -c1-8); sed -i "s/ART = '[^']*'/ART = '$V'/" "$G/index.html"; echo "art $V"
+V=$(cat "$G"/models/*.glb "$G"/models/lite/*.glb "$G"/models/monsters.json "$G"/images/monsters/*.webp | md5sum | cut -c1-8); sed -i "s/ART = '[^']*'/ART = '$V'/; s/\(images\/monsters\/[a-z]*\.webp?v=\)[0-9a-f]*/\1$V/g" "$G/index.html"; echo "art $V"
