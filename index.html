@@ -64,7 +64,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 .deal:hover .doodle,.deal:focus-visible .doodle{transform:rotate(-10deg) scale(1.2)}.deal:hover .tell svg{transform:scale(1.16) rotate(-8deg)}.deal:active{transform:translateY(-.02rem) scale(.985);box-shadow:0 0 0 .06rem #fff,0 .05rem 0 .04rem var(--ink)}.deal.busy{animation:busy .7s ease-in-out infinite alternate}@keyframes busy{to{transform:translateY(-.1rem) scale(1.02)}}
 .gold{--c1:#ffd447;--c2:#ffbe14;--rim:#ffc21c;--glow:#ffd23fcc;--r:-1deg}.rose{--c1:#ff74d0;--c2:#f551bb;--rim:#ff62c6;--glow:#ff7fd4cc}.sea{--c1:#54c5ff;--c2:#27a7f7;--rim:#4cbcff;--glow:#6fd3ffcc;--r:1deg}.lime{--c1:#b4ef4a;--c2:#86d61f;--rim:#a4e637;--glow:#b8f24ecc;--r:1deg}
 .back{position:absolute;left:50%;bottom:.34rem;translate:-50%;min-width:2.04rem;min-height:.64rem;padding:0 .3rem .05rem;font-size:.27rem;border-radius:.28rem;display:flex;align-items:center;justify-content:center;gap:.16rem}.back svg{width:.28rem;height:.28rem;transition:transform .25s}.back:hover svg{transform:rotate(90deg)}
-#levels{gap:.18rem;top:2.86rem}#levels .deal{width:3.62rem;height:4.5rem}#levels img{left:.1rem;bottom:auto;top:.1rem;margin:0;width:calc(100% - .2rem);height:3.1rem;object-fit:cover;border-radius:.4rem .4rem 0 0;clip-path:none;transform-origin:50% 100%}#levels .tell{height:1.5rem}#levels .tell b{font-size:.33rem}#levels .deal:hover img,#levels .deal:focus-visible img{transform:scale(1.05)}
+#levels{flex-wrap:wrap;gap:.26rem .22rem;top:2.44rem}#levels i{flex-basis:100%;height:0;margin-top:-.44rem}#levels .deal{width:3.1rem;height:2.62rem;border-radius:.44rem}#levels img{left:.1rem;bottom:auto;top:.1rem;margin:0;width:calc(100% - .2rem);height:1.86rem;object-fit:cover;border-radius:.4rem .4rem 0 0;clip-path:none;transform-origin:50% 100%}#levels .tell{height:.86rem;padding:.06rem .08rem .08rem}#levels .tell b{font-size:.29rem;white-space:nowrap}#levels .deal:hover img,#levels .deal:focus-visible img{transform:scale(1.05)}
 #joining .deal{position:absolute;left:50%;top:4.05rem;width:6.1rem;height:auto;margin-left:-3.05rem;padding:.14rem;border:var(--line)}#joining .deal:is(:hover,:focus-visible){transform:none;box-shadow:0 .12rem 0 var(--ink),0 .2rem .3rem #2a0d5e55}#joining .deal>*{position:relative}#joining .rays{position:absolute}#joining .peek{position:absolute;left:50%;top:-2.42rem;bottom:auto;width:3.3rem;height:3.3rem;margin-left:-1.5rem;clip-path:inset(0 -20% 27.5% -20%);transform:none!important;visibility:visible!important}
 #joining .tell{display:grid;grid-template-columns:1fr 1fr;position:relative;inset:auto;height:auto;justify-items:stretch;gap:.06rem .2rem;padding:.22rem .3rem .3rem;font:400 .22rem var(--show)}#joining label:nth-of-type(1),#code{grid-column:1/3}#joining .tell label{margin-top:.04rem}#joining .tell button{font-size:.36rem;border-radius:.24rem;align-self:end;min-height:.68rem}
 #menu input{font:400 .27rem var(--show);color:var(--ink);width:100%;height:.68rem;border:var(--line);border-radius:.22rem;padding:0 .2rem;background:#fff;box-shadow:inset 0 .05rem 0 #d5bff5;user-select:text;-webkit-user-select:text;transition:box-shadow .15s}#menu input:hover{box-shadow:inset 0 .05rem 0 #d5bff5,0 0 0 .04rem #ffffff99}#menu input:focus{outline:.05rem solid var(--sun)}#code{text-transform:uppercase;letter-spacing:.2em;font-size:.5rem!important;height:.9rem!important;text-align:center}#code::placeholder{color:#d3c4ea}
@@ -191,7 +191,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
-<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=fe7bb0dd" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=fe7bb0dd" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=fe7bb0dd" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=fe7bb0dd" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
+<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=3487e5f9" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=3487e5f9" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=3487e5f9" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=3487e5f9" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -322,7 +322,7 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
 /* The three races and the podium are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
    Only what hits you is striped, everything else is one plain colour. It is a soft play park: floors are vinyl crash mats, arches and poles are blown up,
    walls are smooth hard plastic and doors are foam. Vinyl is creased only at its seams. Sugar grain is only on the big gumdrops far away. */
-const SWEETS = {}, parks = [0, 1, 2].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
+const SWEETS = {}, parks = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log|raft|petal|deck)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades|cannon)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
 function wear(o) {
   if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = false;
   if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.castShadow = m.receiveShadow = true; o.group.add(m); }
@@ -624,6 +624,179 @@ function arena() {
   };
 }
 
+/* ───────── Survival maps: stay on while things come at you. Everything runs on one clock and dice(), so friends see the same ───────── */
+const stow = o => { o.body.setEnabled(false); o.group.visible = false; };
+const bring = (o, p, q) => { o.body.setEnabled(true); o.group.visible = true; o.body.setTranslation(p, true); o.body.setRotation(q, true); sync(o, true); };
+const glide = (o, p, q) => { o.body.setNextKinematicTranslation(p); o.body.setNextKinematicRotation(q); };
+const popOff = o => { if (!o.group.visible) return; burst(o.p1.clone(), 14, ['#ffd43b', '#36b5f0', '#ff3d8b', '#a4f02c'], { spread: 6, up: 5, size: .2, life: 1, g: -9 }); stow(o); }; // the round is over, so nothing hits you any more
+const noise = (name, p, v) => sfx(name, { pObj: { p1: p }, slot: [rand(-1, 1)] }, v);
+const ringOf = r => n => { const m = 2 * Math.ceil((n + 1) / 2); return Array.from({ length: m }, (_, k) => { const a = k / m * Math.PI * 2; return [Math.sin(a) * r, Math.cos(a) * r, 0, a]; }); }; // start places round the middle
+const calm = f => (B, p, inp) => { if (B.P.done) { if (Math.random() < .03) B.P.jumpBuf = T.buffer; } else f(B, p, inp, B.ai); };
+const spare = SKIN => { const o = add('kin', [0, -60, 0], SKIN.parts, { bounce: SKIN.bounce ?? .3, art: SKIN.art }); stow(o); return o; };
+
+// Boom Lagoon: four toy cannons shoot big soft things over a rocking raft. A pink ring shows where the next one lands
+const LAGOON = { raft: 9.4, far: 23, up: 1, long: 4.4, r: 1.25, g: 20 };
+function lagoon() {
+  const { raft: RR, far, up, long, r: SR, g } = LAGOON, tilt = new V3(0, 1, 0), base = new Q(), X = new V3(1, 0, 0); let clock = 0, list = [], head = 0;
+  slime.position.y = -1.7; level.grid = ringOf(5);
+  const raft = add('kin', [0, -.75, 0], [cyl(RR, 1.5, M.yellowF)], { art: 'raft' });
+  const guns = [-1.4, -.48, .48, 1.4].map(a => {
+    const x = Math.sin(a) * far, z = -Math.cos(a) * far, home = Math.atan2(x, z);
+    const foot = add('fixed', [x, up, z], [{ ...cyl(3, 1.6, M.orange, { p: [0, -2.1, 0] }), col: null }], { quat: new Q().setFromAxisAngle(UP, home), art: 'cannon_foot' }); foot.group.scale.setScalar(1.3);
+    const barrel = add('kin', [x, up, z], [{ ...cyl(1.3, 5.2, M.blue, { q: new Q().setFromAxisAngle(X, Math.PI / 2), p: [0, 0, -1] }), col: null }], { art: 'cannon_barrel' }); barrel.group.scale.setScalar(1.3);
+    return { x, z, home, barrel, yaw: home, pitch: .6, kick: 0 };
+  });
+  const wheel = (art, w) => ({ art, parts: [cyl(SR, w, M.hazard, { q: lieX })] }), kinds = [{ art: 'shot_ball', parts: [ball(SR, M.hazard)] }, wheel('shot_ring', .95), wheel('shot_star', .95)], pool = [0, 1, 0, 2, 1, 0, 2, 0, 1, 0, 2, 1, 0, 2, 0, 1].map(k => spare(kinds[k]));
+  const ringGeo = new THREE.TorusGeometry(1.3, .1, 10, 48).rotateX(Math.PI / 2).scale(1, .35, 1), pink = new THREE.MeshBasicMaterial({ color: '#ff2f86' }), aims = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(ringGeo, pink); m.visible = false; raft.group.add(m); return m; });
+  const plan = () => { // who shoots when, and where it lands
+    list = []; head = 0; let t = 1.6, last = -1;
+    for (let n = 0; n < 420; n++) {
+      let c = dice(n * 5) * 4 | 0; if (c === last) c = (c + 1 + (dice(n * 5 + 1) * 3 | 0)) % 4; last = c;
+      const G = guns[c], a = dice(n * 5 + 2) * Math.PI * 2, away = Math.sqrt(dice(n * 5 + 3)) * 6.8, tx = Math.sin(a) * away, tz = Math.cos(a) * away;
+      const L = Math.hypot(tx - G.x, tz - G.z), dx = (tx - G.x) / L, dz = (tz - G.z) / L, F = Math.max(1.05, 1.55 - n * .009), y0 = up + long * .62, from = long * .78, v = (L - from) / F, vy = (SR - y0 + g * F * F / 2) / F, roll = v * .62;
+      const dot = tx * dx + tz * dz, R1 = RR + .5, exit = (-dot + Math.sqrt(dot * dot - away * away + R1 * R1)) / roll;
+      list.push({ n, c, fire: t, tx, tz, dx, dz, L, F, y0, v, vy, from, roll, exit, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(vy, v) });
+      t += Math.max(.42, 1.9 * .967 ** n) * (n > 10 && n % 5 === 0 ? .25 : 1); // sometimes two at once
+    }
+  };
+  // Where a shot is: through the air, two bounces, a roll, and over the far side
+  const HOP1 = 7, HOP2 = 4, hopping = u => { for (const h of [HOP1, HOP2]) { const T1 = 2 * h / g; if (u < T1) return h * u - g * u * u / 2; u -= T1; } return 0; };
+  const where = (s, t, out) => {
+    const u = t - s.fire; if (u < 0) return null; const w = u - s.F, d = w < 0 ? s.v * u - (s.L - s.from) : s.roll * w;
+    out.set(s.tx + s.dx * d, 0, s.tz + s.dz * d); out.far = s.from + s.L + d;
+    out.y = w < 0 ? s.y0 + s.vy * u - g * u * u / 2 : w < s.exit ? SR + hopping(w) : SR + hopping(s.exit) - g * (w - s.exit) ** 2 / 2;
+    if (w > 0 && w < s.exit) out.y += -(tilt.x * out.x + tilt.z * out.z) / tilt.y; return out;
+  };
+  const at = new V3(), q1 = new Q(), q2 = new Q();
+  onReset(() => { for (const s of list) if (s.on) stow(s.on); clock = 0; plan(); for (const G of guns) Object.assign(G, { yaw: G.home, pitch: .6, kick: 0 }); });
+  onStep(() => {
+    if (race.on && !race.over) clock += STEP;
+    const lean = race.over ? 0 : Math.min(.095, clock * .0017); tilt.set(Math.sin(lean) * Math.cos(clock * .55), Math.cos(lean), Math.sin(lean) * Math.sin(clock * .55));
+    glide(raft, { x: 0, y: -.75, z: 0 }, base.setFromUnitVectors(UP, tilt)); for (const m of aims) m.visible = false;
+    if (race.over) { for (const s of list) if (s.on) { popOff(s.on); s.on = null; s.gone = true; } }
+    while (list[head]?.gone) head++;
+    for (let i = head; i < list.length; i++) {
+      const s = list[i]; if (s.fire > clock + .45) break; if (s.gone || race.over) continue;
+      const left = s.fire + s.F - clock; if (left > 0) { const m = aims[s.n % aims.length], k = 1 + .5 * clamp(left / 1.6, 0, 1); m.visible = true; m.position.set(s.tx, .79, s.tz); m.scale.set(k, 1, k); }
+      if (!where(s, clock, at)) continue;
+      const turn = -(at.far - s.from) / SR; q1.setFromAxisAngle(UP, s.yaw).multiply(q2.setFromAxisAngle(X, turn));
+      if (!s.on) { s.on = pool[s.n % pool.length]; bring(s.on, at, q1); guns[s.c].kick = 1; noise('boom', at, 8); if (!quiet) burst(at.clone(), 16, ['#ffffff', '#fff3d6'], { spread: 4, up: 2, size: .34, life: .6, g: 2 }); continue; }
+      glide(s.on, at, q1);
+      if (at.y < slime.position.y) { noise('splash', at, 1.2); burst(new V3(at.x, slime.position.y + .2, at.z), 18, GREEN, { spread: 4, up: 8, size: .25, life: .9, g: -18 }); stow(s.on); s.on = null; s.gone = true; }
+    }
+    for (const [c, G] of guns.entries()) { // turn to the next target, swell, and kick back
+      let s; for (let i = head; i < list.length && !s; i++) if (list[i].c === c && list[i].fire > clock) s = list[i];
+      const wait = s ? s.fire - clock : 9; if (wait < 1.2) { G.yaw += (s.yaw - G.yaw) * .11; G.pitch += (s.pitch - G.pitch) * .11; }
+      G.kick *= .9; const back = G.kick * 1.1, puffed = 1.3 * (1 + .1 * clamp(1 - wait / .5, 0, 1) - .1 * G.kick), cp = Math.cos(G.pitch);
+      q1.setFromAxisAngle(UP, G.yaw).multiply(q2.setFromAxisAngle(X, G.pitch)); G.barrel.group.scale.set(puffed, puffed, 1.3); glide(G.barrel, { x: G.x + Math.sin(G.yaw) * cp * back, y: up - Math.sin(G.pitch) * back, z: G.z + Math.cos(G.yaw) * cp * back }, q1);
+    }
+  });
+  // Rivals wander about the middle and step aside for what they notice in time
+  const w = new V3(), see = new V3();
+  level.brain = calm((B, p, inp, ai) => {
+    if (!ai.spot || (ai.move -= STEP) < 0) { const a = rand(0, 6.3), far1 = rand(0, 5.4); ai.spot = [Math.sin(a) * far1, Math.cos(a) * far1]; ai.move = rand(1.5, 4); }
+    w.set(ai.spot[0] - p.x, 0, ai.spot[1] - p.z).multiplyScalar(.5).clampLength(0, .55); ai.saw ??= {};
+    for (let i = head; i < list.length && list[i].fire < clock + .2; i++) {
+      const s = list[i]; if (s.gone) continue; ai.saw[s.n] ??= Math.random() < .74 + .2 * ai.skill - Math.min(.16, s.n * .002) ? s.fire + rand(.1, .9 - .4 * ai.skill) : 1e9; if (clock < ai.saw[s.n]) continue;
+      const side = (p.x - s.tx) * -s.dz + (p.z - s.tz) * s.dx; if (Math.abs(side) > 2.5) continue;
+      for (const d of [.1, .35, .6, .9, 1.2]) { if (!where(s, clock + d, see) || see.y > 4 || Math.hypot(see.x - p.x, see.z - p.z) > 3) continue; const e = 9.4 - Math.hypot(p.x - s.dz * 2 * Math.sign(side || 1), p.z + s.dx * 2 * Math.sign(side || 1)), k = Math.sign(side || 1) * (e < 1.2 ? -1 : 1); w.x += -s.dz * k * 2; w.z += s.dx * k * 2; break; }
+    }
+    const r = Math.hypot(p.x, p.z); if (r > 6.6) { w.x -= p.x / r * (r - 6.3) * 1.2; w.z -= p.z / r * (r - 6.3) * 1.2; }
+    inp.wish.copy(w.clampLength(0, 1));
+  });
+}
+
+// Hop Or Flop: jump the low arm, stay down for the high one. Both get faster, and the floor goes piece by piece
+function hopflop() {
+  const S = Math.PI / 4, OUT = 8.95, hull = new Float32Array([0, 1, 2, 3, 4].flatMap(k => { const a = (k / 4 - .5) * S, x = Math.cos(a), z = Math.sin(a); return [x * OUT, .75, z * OUT, x * OUT, -.75, z * OUT]; }).concat([.35, .75, 0, .35, -.75, 0]));
+  const FALL = [19, 28, 36, 43, 49]; let clock = 0, a1 = 0, a2 = 0, w1 = 0, w2 = 0, order = []; level.grid = ringOf(6);
+  add('fixed', [0, 0, 0], [cyl(.95, 11, M.gold, { p: [0, -2.1, 0] })], { art: 'hub' });
+  const floors = Array.from({ length: 8 }, (_, i) => {
+    const quat = new Q().setFromAxisAngle(UP, i * S), geo = new THREE.CylinderGeometry(9, 9, 1.5, 8, 1, false, Math.PI / 2 - S / 2, S), o = add('kin', [0, -.75, 0], [{ geo, mat: M.nightF, col: R.ColliderDesc.convexHull(hull) }], { quat, art: 'petal' });
+    return { o, quat, t: -1, look: hot => { const [plain, soft1] = o.group.children; plain.material = hot ? M.tileHot : M.nightF; if (soft1) soft1.geometry = SWEETS[hot ? 'petal_hot' : 'petal']; } };
+  });
+  const low = add('kin', [0, 0, 0], [bar(17, .3, .55, M.hazard), barCol(bar(17, .3, .55, M.hazard))], { bounce: .35, art: 'arm_low' }), high = add('kin', [0, 0, 0], [bar(17, .3, 2.6, M.ball), barCol(bar(17, .3, 2.6, M.ball))], { bounce: .35, art: 'arm_high' });
+  const q = new Q(), O = { x: 0, y: 0, z: 0 }, arms = () => { glide(low, O, q.setFromAxisAngle(UP, a1)); glide(high, O, q.setFromAxisAngle(UP, a2)); };
+  onReset(() => {
+    const m = level.grid((show ? show.field : beans).length).length; clock = w1 = w2 = 0; a1 = Math.PI / m - Math.PI / 2; a2 = a1 + Math.PI * 2 / m * (m >> 2); // both arms start between two monsters
+    const s = dice(1) * 8 | 0; order = [0, 4, 2, 6, dice(2) < .5 ? 1 : 5].map(k => (k + s) % 8);
+    bring(low, O, q.setFromAxisAngle(UP, a1)); bring(high, O, q.setFromAxisAngle(UP, a2));
+    for (const f of floors) { f.t = -1; f.look(false); bring(f.o, { x: 0, y: -.75, z: 0 }, f.quat); }
+  });
+  onStep(() => {
+    if (race.over) { popOff(low); popOff(high); return; }
+    if (race.on) {
+      clock += STEP; const soft1 = Math.min(1, clock / 1.6); w1 = soft1 * Math.min(2.9, 1.05 + clock * .03); w2 = -soft1 * Math.min(1.5, .45 + clock * .014);
+      a1 += w1 * STEP; a2 += w2 * STEP; order.forEach((i, k) => { if (floors[i].t < 0 && clock > FALL[k]) { floors[i].t = 0; floors[i].look(true); noise('check', new V3(Math.cos(i * S) * 5, 0, -Math.sin(i * S) * 5), .5); } });
+    }
+    arms();
+    for (const f of floors) {
+      if (f.t < 0 || f.t > 3.4) continue; f.t += STEP; const d = f.t - 2; // shakes for two seconds, then drops
+      glide(f.o, { x: Math.sin(f.t * 63) * (d < 0 ? .035 : 0), y: -.75 + (d < 0 ? Math.sin(f.t * 47) * .03 : -13 * d * d), z: 0 }, f.quat); if (f.t > 3.4) stow(f.o);
+    }
+  });
+  const under = (x, z) => floors[mod(Math.round(Math.atan2(-z, x) / S), 8)];
+  level.brain = calm((B, p, inp, ai) => {
+    const { P } = B, now = Math.atan2(-p.z, p.x), r = Math.max(1.4, Math.hypot(p.x, p.z));
+    if (!ai.piece || ai.piece.t >= 0 || (ai.move = (ai.move ?? rand(4, 12)) - STEP) < 0) {
+      let top = -1e9; for (const [i, f] of floors.entries()) { if (f.t >= 0) continue; const off = Math.abs(Math.atan2(Math.sin(i * S - now), Math.cos(i * S - now))); let crowd = 0; for (const o of beans) if (o !== B && !o.P.out && under(o.pObj.p1.x, o.pObj.p1.z) === f) crowd++; const v = -off * 2.2 - crowd * .7 + rand(0, 1); if (v > top) { top = v; ai.piece = f; ai.at = i * S + rand(-.2, .2); } }
+      ai.move = rand(5, 12); ai.r = rand(4.2, 7.2);
+    }
+    const t1 = mod(now - a1, Math.PI) / Math.max(.2, w1); // until the low arm is here
+    if (ai.last !== undefined && t1 > ai.last + .3) { ai.slip = Math.random() < .006 + .025 * (1.2 - ai.skill) + Math.min(.07, clock * .001); ai.err = rand(-.07, .07) * (1.4 - ai.skill); } ai.last = t1; // a new round of the arm: this time in or out of step
+    if (w1 > .2 && !ai.slip && P.ground && t1 < .75 / (r * w1) + .13 + (ai.err || 0)) P.jumpBuf = T.buffer;
+    const dx = Math.cos(ai.at) * ai.r - p.x, dz = -Math.sin(ai.at) * ai.r - p.z, d = Math.hypot(dx, dz), k = Math.min(1, d * .9); if (d > .25) inp.wish.set(dx / d * k, 0, dz / d * k);
+    if (d > 1.2 && P.ground) { const f = under(p.x + dx / d * 1.1, p.z + dz / d * 1.1); if (f.t > 1.9) P.jumpBuf = T.buffer; }
+  });
+}
+
+// Mind The Gap: walls come over the deck, faster and faster. Open: run through. Low: jump over
+const GAP = { lanes: [-5, -2.5, 0, 2.5, 5], easy: ['00110', '10101', '01110', '12021', '10011', '02220'], mid: ['11011', '10111', '21112', '12121', '11012', '01111'], hard: ['11101', '11211', '22222', '12111', '21111', '11011'] };
+function mindgap() {
+  slime.position.y = -1.7;
+  add('fixed', [0, -.75, 0], [box(12.9, 1.5, 14.6, M.blueF)], { art: 'deck' });
+  const tall = Array.from({ length: 24 }, () => spare({ art: 'brick_tall', bounce: .1, parts: [box(2.46, 4.2, 1.1, M.hazard)] })), little = Array.from({ length: 16 }, () => spare({ art: 'brick_low', bounce: .1, parts: [box(2.46, 1.02, 1.04, M.board)] }));
+  let clock = 0, list = [], walls = []; const FROM = -44, none = new Q(), pose = new V3();
+  const at = (w, t) => FROM + w.v * (t - w.t0), ease = k => k * k * (3 - 2 * k), lift = z => z < -34 ? -1.8 - 3.4 * ease(clamp((-34 - z) / 10, 0, 1)) : z < -8.4 ? -1.8 * ease(clamp((-8.4 - z) / 5, 0, 1)) : z > 8.7 ? -(z - 8.7) * 1.2 : 0; // wading through the slime, up onto the deck and off the other side
+  const clear = f => { for (const w of walls) for (const [o, y, x, free] of w.bits) { f(o); free.push(o); } walls = []; };
+  onReset(() => {
+    clear(stow); clock = 0; list = []; let t = -3.4, was = '';
+    for (let n = 0; n < 400; n++) {
+      const set = n < 4 ? GAP.easy : n < 11 ? dice(n * 4) < .4 ? GAP.easy : GAP.mid : dice(n * 4) < .45 ? GAP.mid : GAP.hard; let k = dice(n * 4 + 1) * set.length | 0; if (set[k] === was) k = (k + 1) % set.length; was = set[k];
+      list.push({ n, t0: t, v: Math.min(12.5, 5.2 + n * .24), code: dice(n * 4 + 2) < .5 ? [...was] : [...was].reverse() }); t += Math.max(1.3, 4 * .945 ** n);
+    }
+    list.reverse(); // the next one is at the end
+  });
+  onStep(() => {
+    if (race.over) return clear(popOff);
+    if (race.on) clock += STEP;
+    while (list.length && list.at(-1).t0 <= clock) {
+      const w = list.pop(), z = at(w, clock); w.bits = []; walls.push(w);
+      w.code.forEach((c, i) => { if (c === '0') return; const free = c === '1' ? tall : little, o = free.shift(), y = c === '1' ? 2.11 : .54; if (!o) return; w.bits.push([o, y, GAP.lanes[i], free]); bring(o, pose.set(GAP.lanes[i], y + lift(z), z), none); });
+      if (z < -36) { noise('splash', new V3(0, 0, -20), 2); if (!quiet) for (const x of GAP.lanes) burst(new V3(x, slime.position.y + .3, z), 8, GREEN, { spread: 4, up: 9, size: .3, life: 1, g: -16 }); }
+    }
+    for (const w of walls) { const z = at(w, clock); for (const [o, y, x] of w.bits) glide(o, pose.set(x, y + lift(z), z), none); w.gone = z > 14; }
+    for (const w of walls) if (w.gone) { for (const [o, , , free] of w.bits) { stow(o); free.push(o); } if (!quiet) burst(new V3(0, slime.position.y + .3, 14), 14, GREEN, { spread: 8, up: 7, size: .28, life: .9, g: -16 }); }
+    if (walls[0]?.gone) walls = walls.filter(w => !w.gone);
+  });
+  level.brain = calm((B, p, inp, ai) => {
+    const { P } = B; ai.off ??= rand(-.55, .55); ai.z ??= rand(.5, 4.5); ai.pick ??= {};
+    let w = null, near = 1e9; for (const o of walls) { const d = p.z - .45 - (at(o, clock) + .55); if (d > -1.7 && d < near) { near = d; w = o; } }
+    let x = clamp(p.x, -4.5, 4.5), z = ai.z, jump = false;
+    if (w && near < 5 + w.v * (.9 + .7 * ai.skill)) {
+      if (ai.pick[w.n] === undefined) {
+        const open = GAP.lanes.map((_, i) => i).filter(i => w.code[i] !== '1'); let best = 1e9, k = open[0];
+        for (const i of open) { let crowd = 0; for (const o of beans) if (o !== B && !o.P.out && o.ai.pick?.[w.n] === i) crowd++; const c = Math.abs(GAP.lanes[i] - p.x) + crowd * .8 + (w.code[i] === '2' ? 1 : 0) + rand(0, 3) * (1.3 - ai.skill); if (c < best) { best = c; k = i; } }
+        ai.pick[w.n] = Math.random() < .015 + .05 * (1.1 - ai.skill) + Math.min(.05, w.n * .002) ? Math.random() * 5 | 0 : k; ai.late = Math.random() < .05 * (1.4 - ai.skill);
+      }
+      const i = ai.pick[w.n]; x = GAP.lanes[i] + ai.off; const off = Math.abs(x - p.x);
+      if (w.code[i] === '2') { z = p.z - 1; if (near / (w.v + 3) < .24 - (ai.late ? .16 : 0) && near > -.6) jump = true; } else if (near < 3 && off > 1.1) z = Math.min(6.2, p.z + 2); // no hole here yet: back off to win time
+    }
+    const dx = x - p.x, dz = z - p.z; inp.wish.set(clamp(dx * 1.4, -1, 1), 0, clamp(dz * .6, -1, 1)); if (Math.abs(dx) < .15) inp.wish.x = 0; if (inp.wish.lengthSq() > 1) inp.wish.normalize();
+    if (jump && P.ground) P.jumpBuf = T.buffer;
+  });
+}
+
 /* ───────── The levels, each running along -Z ───────── */
 const LEVELS = [
   { name: 'Candy Sprint', note: 'Warm-Up', how: 'Dodge the spinning candy canes and race to the finish', soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
@@ -670,14 +843,23 @@ const LEVELS = [
     dropTiles(-190, 6, 2, 9);
     finish(-209.6, 9, M.nightF);
   } },
-  { name: 'The Last Drop', note: 'Survival', how: 'Tiles break once you step on them. Be the last one left', survival: true, sky: ['#ff9fce', '#4a35dc'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
+  { name: 'The Last Drop', note: 'Survival', how: 'Tiles break once you step on them. Be the last one left', survival: true, arena: true, sky: ['#ff9fce', '#4a35dc'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
   { name: 'Podium', stage: true, soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
     add('fixed', [0, -.75, -2], [cyl(12, 1.5, M.blueF)], { art: 'stage' });
     PODIUM.forEach(([x, h], i) => add('fixed', [x, h / 2, -4], [box(3, h, 3, [M.gold, M.hazard, M.orange][i])], { art: 'step_' + i }));
     level.brain = B => { if (Math.random() < (B === show.order[0] ? .04 : .015)) B.P.jumpBuf = T.buffer; };
     onStep(() => { if (Math.random() < .3) burst(new V3(rand(-8, 8), 9, rand(-7, 1)), 6, ['#ffd43b', '#36b5f0', '#ff3d8b', '#24c9b0'], { spread: 2, up: 1, size: .13, life: 2.6, g: -5 }); });
   } },
+  { name: 'Boom Lagoon', note: 'Survival', how: 'Dodge what the cannons shoot and stay on the raft', survival: true, soft: true, park: 3, pitch: .46, sky: ['#d3f5ff', '#3fa4f0'], cloud: '#ffffff', light: [1.9, 2.6], build: lagoon },
+  { name: 'Hop Or Flop', note: 'Survival', how: 'Jump over the low arm, stay under the high one and do not fall off', survival: true, soft: true, park: 4, pitch: .5, sky: ['#ffd9ef', '#9a6cf0'], cloud: '#ffffff', light: [1.9, 2.6], build: hopflop },
+  { name: 'Mind The Gap', note: 'Survival', how: 'Run through the gaps, jump over the low blocks and stay on the deck', survival: true, soft: true, park: 5, pitch: .5, sky: ['#fff0c4', '#ff9eb4'], cloud: '#ffffff', light: [1.9, 2.6], build: mindgap },
 ];
+// The order you practise them in. A show is a race, a survival map, one more of either, and always the same final
+const ORDER = [0, 1, 2, 5, 6, 7, 3], FINAL = 3; let before = [];
+function playlist() {
+  const fresh = f => shuffle(ORDER.filter(i => i !== FINAL && f(LEVELS[i]))).sort((a, b) => before.includes(a) - before.includes(b)), races = fresh(l => !l.survival), stays = fresh(l => l.survival); // what you did not just play comes first
+  before = Math.random() < .5 ? [races[0], stays[0], stays[1]] : [Math.min(races[0], races[1]), stays[0], Math.max(races[0], races[1])]; return [...before, FINAL];
+}
 const INTRO = 6; // seconds the loading screen stays before the countdown
 const PODIUM = [[0, 2.4], [-3.2, 1.5], [3.2, .9]], STAGE = 4;
 
@@ -690,7 +872,7 @@ function loadLevel(i) {
   }
   moving.length = movers.length = 0; moving.push(...beans.map(B => B.pObj)); simTime = 0;
   level = { i, objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], finish: null };
-  slime.position.y = -7; star.visible = !LEVELS[i].survival && !LEVELS[i].stage; cam.yaw = 0; cam.pitch = LEVELS[i].survival ? .62 : .36;
+  slime.position.y = -7; star.visible = !LEVELS[i].survival && !LEVELS[i].stage; cam.yaw = 0; cam.pitch = LEVELS[i].pitch ?? (LEVELS[i].survival ? .62 : .36);
   const L = LEVELS[i]; L.build(); level.pads.sort((a, b) => b.a - a.a);
   weather();
   quiet = true; restart(); for (let n = 0; n < 70; n++) step(); // settle on the start grid
@@ -809,7 +991,8 @@ function respawn(B = me) {
 
 /* ───────── The race ───────── */
 const race = { count: 3, on: false, time: 0, finished: 0, over: false };
-const survival = () => !!LEVELS[level.i].survival, alive = () => beans.filter(B => !B.P.out), ended = () => P.done || P.out || P.lost, stage = () => !!LEVELS[level.i].stage;
+const survival = () => !!LEVELS[level.i].survival, alive = () => beans.filter(B => !B.P.out), decider = () => survival() && (!show || show.round === 3), // the final, or practice: only one is left at the end
+   ended = () => P.done || P.out || P.lost, stage = () => !!LEVELS[level.i].stage;
 // Through the finish with others still running: a short cheer behind the line, then off in a puff of confetti
 const through = B => B.P.done && !B.P.lost && !!level.finish && !!show && show.phase !== 'board';
 const shuffle = (a, roll = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = roll(i) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -819,12 +1002,12 @@ function restart() {
   counted = ''; Object.assign(race, { count: 3, on: false, time: 0, finished: 0, over: false }); $('win').hidden = true;
   for (const f of level.resets) f();
   const cheer = stage(), here = show && !cheer ? show.field : beans; watching = null;
-  const slots = shuffle(GRID.slice(1, here.length + 1));
+  const G = level.grid?.(here.length) || GRID, slots = shuffle(G.slice(1, here.length + 1));
   beans.forEach((B, i) => {
     const inIt = here.includes(B);
     Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: -1, left: 0, since: 0, away: false }); B.pBody.setEnabled(inIt);
-    if (!i) B.slot = GRID[0]; else if (inIt) B.slot = slots.pop();
-    if (party?.k && inIt && !cheer) B.slot = shuffle(GRID.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
+    if (!i) B.slot = G[0]; else if (inIt) B.slot = slots.pop();
+    if (party?.k && inIt && !cheer) B.slot = shuffle(G.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
     B.net = null;
     if (cheer) { const k = show.order.indexOf(B), a = (k - 7) * .27; B.slot = k < 3 ? [PODIUM[k][0], -4, PODIUM[k][1], Math.PI] : [Math.sin(a) * 9, -1 - Math.cos(a) * 7.5, 0, Math.PI - a * .6]; B.P.done = i > 0 && !B.peer; }
     if (i) { const skill = show ? show.skill[i] : Math.random(); B.P.speed = .9 + .1 * skill; B.ai = { skill, lane: rand(-1, 1), side: Math.random() < .5 ? -1 : 1, n: Math.random() * 60 | 0, delay: rand(.05, .45), roll: 0, door: {}, padErr: {}, home: [rand(-6, 6), rand(4, 12)] }; }
@@ -843,40 +1026,41 @@ function dressRivals() {
 }
 const place = B => stage() ? 1 + show.order.indexOf(B) : B.P.rank || 1 + race.finished + alive().filter(o => o !== B && !o.P.rank && o.pObj.p1.z < B.pObj.p1.z).length;
 
-/* ───────── The show: three knockout races, a survival final, one crown ───────── */
+/* ───────── The show: three knockout rounds, races and survival maps, then a survival final and one crown ───────── */
 const cuts = () => beans.length > 8 ? [9, 6, 4] : [6, 4, 3], ROUND_LIMIT = 120;
 let show = null, watching = null;
-const called = B => B.name || SKINS[B.skin].name, cut = () => cuts()[show.round], stillIn = () => show.field.includes(me) && !P.out;
+const called = B => B.name || SKINS[B.skin].name, cutAt = r => Math.min(cuts()[r], show.field.length - 1), cut = () => cutAt(show.round), upNext = () => LEVELS[show.list[show.round + 1]], stillIn = () => show.field.includes(me) && !P.out;
 function startShow() {
-  show = { round: 0, field: [...beans], order: [], skill: beans.map(() => Math.random()), phase: 'play', clock: 0, t: 0, auto: false, finalists: cuts()[2] };
-  crown.removeFromParent(); $('win').hidden = true; dressRivals(); loadLevel(0);
+  show = { round: 0, list: playlist(), field: [...beans], order: [], skill: beans.map(() => Math.random()), phase: 'play', clock: 0, t: 0, auto: false, finalists: beans.length };
+  crown.removeFromParent(); $('win').hidden = true; dressRivals(); loadLevel(show.list[0]);
 }
-function nextRound() { show.round++; show.phase = 'play'; show.clock = 0; loadLevel(show.round); canvas.focus(); catchMouse(); }
+function nextRound() { show.round++; show.phase = 'play'; show.clock = 0; show.finalists = show.field.length; loadLevel(show.list[show.round]); canvas.focus(); catchMouse(); }
 function tickShow() {
   if (!show || party?.k && !party.host) return; // guests follow the host
   if (show.phase === 'play') {
     if (race.on) show.clock += STEP;
-    if (!survival() && show.clock > ROUND_LIMIT) race.over = true; // whoever is furthest along goes through
+    if (!decider() && show.clock > ROUND_LIMIT) race.over = true; // whoever is furthest along, or still standing, goes through
     if (race.over) endRound();
-  } else if (show.phase === 'after') { if ((show.t -= STEP) <= 0) survival() ? podium() : scoreboard(); }
+  } else if (show.phase === 'after') { if ((show.t -= STEP) <= 0) decider() ? podium() : scoreboard(); }
   else if (show.phase === 'board' && show.auto) { if ((show.t -= STEP) <= 0) nextRound(); else { const s = `${show.wasIn && !show.field.includes(me) ? 'Keep Watching' : 'Next Round'} (${Math.ceil(show.t)})`; if ($('next').textContent !== s) $('next').textContent = s; } }
 }
 // show.order fills from the back: last place first knocked out, the winner in front
 function endRound() {
-  show.phase = 'after'; show.t = 2.8; show.finalists = cuts()[2]; show.wasIn = show.field.includes(me);
-  const ranked = [...show.field].sort((a, b) => (a.P.rank || 99) - (b.P.rank || 99) || a.pObj.p1.z - b.pObj.p1.z), n = survival() ? 1 : cut(), gone = ranked.slice(n);
-  show.field = ranked.slice(0, n); show.order.unshift(...gone); if (survival()) show.order.unshift(ranked[0]);
-  if (survival()) return;
+  show.phase = 'after'; show.t = 2.8; show.wasIn = show.field.includes(me);
+  const at = B => B.P.rank || (survival() && !B.P.out ? 0 : 99), ranked = [...show.field].sort((a, b) => at(a) - at(b) || a.pObj.p1.z - b.pObj.p1.z), n = decider() ? 1 : survival() ? alive().length : cut(), gone = ranked.slice(n);
+  show.field = ranked.slice(0, n); show.order.unshift(...gone); if (decider()) show.order.unshift(ranked[0]);
+  if (decider()) return;
   for (const B of show.field) if (!B.P.done) { if (B === me) sfx('finish'); B.P.done = true; B.P.rank = 1 + ranked.indexOf(B); }
+  if (survival()) return; // the others are already in the slime
   if (gone.includes(me)) sfx('out'); for (const B of gone) { B.P.lost = true; if (own(B) && B.P.state !== 'knock') knock(B, new V3(rand(-1, 1), 0, rand(-1, 1))); } // everyone who missed the cut flops over
 }
 const ordinal = B => nth(1 + (show.order.includes(B) ? beans.length - show.order.length + show.order.indexOf(B) : show.field.indexOf(B)));
 function scoreboard() {
-  show.phase = 'board'; const next = LEVELS[show.round + 1], through = show.field.includes(me), out = show.wasIn && !through;
+  show.phase = 'board'; const next = upNext(), through = show.field.includes(me), out = show.wasIn && !through;
   show.auto = true; show.t = 8;
-  const coming = next.survival ? `Next is the final: ${next.name}.` : `Next: ${next.name}. The first ${cuts()[show.round + 1]} go through.`;
+  const to = cutAt(show.round + 1), coming = show.round === 2 ? `Next is the final: ${next.name}.` : `Next: ${next.name}. The ${next.survival ? 'last' : 'first'} ${to} go through.`;
   panel(through ? 'You’re Through!' : out ? 'Eliminated!' : `Round ${show.round + 1} Is Over`,
-    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You came ${ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next Round (8)' : '' : out ? 'Keep Watching (8)' : 'Next Round (8)', !party && (out || !through) ? 'New Show' : '');
+    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You ${survival() ? 'stayed on' : 'came ' + ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next Round (8)' : '' : out ? 'Keep Watching (8)' : 'Next Round (8)', !party && (out || !through) ? 'New Show' : '');
 }
 function podium() {
   const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); }
@@ -946,7 +1130,7 @@ function news() { // what we tell the room
   const me1 = { j: 1, n: nick(save.name) || SKINS[save.skin].name, s: save.skin, e: party.e || [0, 0] };
   if (party.k) me1.p = { k: party.k, r: party.r, t: cent(simTime), a: pack(me) };
   if (party.host) me1.h = !party.k ? { k: 0 } : {
-    k: party.k, r: party.r = show.phase === 'end' ? STAGE : show.round, f: PHASES.indexOf(show.phase), t: cent(simTime), s: party.seed,
+    k: party.k, r: party.r = show.phase === 'end' ? STAGE : show.round, m: show.list, f: PHASES.indexOf(show.phase), t: cent(simTime), s: party.seed,
     q: party.seats.map(B => [B === me ? party.id : B.peer || 0, B.skin, cent(B.hue)]), l: show.field.map(B => party.seats.indexOf(B)), o: show.order.map(B => party.seats.indexOf(B)),
     z: show.phase === 'play' ? show.field.filter(B => B.P.rank).map(B => [party.seats.indexOf(B), B.P.rank]) : [],
     b: party.seats.flatMap((B, i) => B !== me && !B.peer && (stage() || !B.P.out || show.field.includes(B)) ? [[i, ...pack(B)]] : []) };
@@ -1019,8 +1203,8 @@ function follow(h, now) {
   } else h.q.forEach(([peer], i) => { const B = party.seats[i]; if (B && B !== me && !peer && B.peer) B.peer = B.name = B.net = null; });
   if (h.r !== party.r) {
     party.r = h.r; party.off = null; $('win').hidden = true;
-    show = { round: Math.min(h.r, 3), field: seated(h.l), order: seated(h.o), skill: beans.map(() => .5), phase: 'play', clock: 0, t: 0, auto: false, finalists: cuts()[2] };
-    if (h.r === STAGE) podium(); else { crown.removeFromParent(); loadLevel(h.r); }
+    show = { round: clamp(h.r | 0, 0, 3), list: [0, 1, 2, FINAL].map((d, i) => { const l = h.m?.[i] | 0; return h.m && LEVELS[l] && !LEVELS[l].stage ? l : d; }), field: seated(h.l), order: seated(h.o), skill: beans.map(() => .5), phase: 'play', clock: 0, t: 0, auto: false, finalists: h.l.length };
+    if (h.r === STAGE) podium(); else { crown.removeFromParent(); loadLevel(show.list[show.round]); }
     if (paused) closeMenu();
   }
   const at = h.t - now / 1000; party.off = party.off === null || Math.abs(at - party.off) > 1 ? at : party.off + (at - party.off) * .1; party.fresh = now;
@@ -1028,8 +1212,8 @@ function follow(h, now) {
     if (h.f === 0) { for (const [i, rank] of h.z) { const B = party.seats[i]; if (B) { B.P.rank = rank; if (!survival()) B.P.done = true; } } if (!survival()) race.finished = h.z.length; }
     else if (h.r !== STAGE) { // the round is over
       show.wasIn = show.field.includes(me); const was = show.field; show.field = seated(h.l); show.order = seated(h.o); show.phase = 'after'; race.over = true;
-      if (survival()) { const [w] = show.field; w.P.done = true; w.P.rank = 1; if (w === me) sfx('win'); }
-      else for (const B of was) if (show.field.includes(B)) { if (B === me && !P.done) sfx('finish'); B.P.done = true; B.P.rank ||= 1 + show.field.indexOf(B); } else { B.P.done = false; B.P.lost = true; if (B === me) sfx('out'); if (B === me && P.state !== 'knock') knock(me, new V3(rand(-1, 1), 0, rand(-1, 1))); }
+      if (decider()) { const [w] = show.field; w.P.done = true; w.P.rank = 1; if (w === me) sfx('win'); }
+      else for (const B of was) if (show.field.includes(B)) { if (B === me && !P.done) sfx('finish'); B.P.done = true; B.P.rank ||= 1 + show.field.indexOf(B); } else if (survival()) { if (!B.P.out) { B.P.out = true; B.pBody.setEnabled(false); } B.P.rank ||= 1 + beans.length - show.order.length + show.order.indexOf(B); } else { B.P.done = false; B.P.lost = true; if (B === me) sfx('out'); if (B === me && P.state !== 'knock') knock(me, new V3(rand(-1, 1), 0, rand(-1, 1))); }
     }
   }
   if (show.phase === 'after' && h.f === 2) scoreboard();
@@ -1302,6 +1486,10 @@ const TIPS = [
   ['Use {right} to dash through small gaps', 'Stuck? Press {R} to go back to the last checkpoint', 'Slipped off an edge? Hold {left} to catch it, then {space} to climb up'],
   ['Hold {left} to grab a rival and slow them down', 'Use {right} in the air to reach a little further', 'Stuck? Press {R} to go back to the last checkpoint'],
   ['Keep moving, a tile breaks soon after you touch it', 'Use {right} in the air to reach the next tile', 'Hold {left} to keep a rival on a breaking tile'],
+  null,
+  ['A pink ring shows where the next shot lands', 'The middle of the raft tips the least', 'Watch which cannon turns before it shoots'],
+  ['The closer to the middle, the slower the arms go by', 'A piece of floor turns pink before it drops', 'Hold {left} to spoil the jump of a rival'],
+  ['Purple blocks are too high, striped ones you can jump with {space}', 'Stay in the middle, then every gap is close', 'Use {right} to dash through a gap at the last moment'],
 ], tipKeys = { left: KEYS.left, right: KEYS.right, space: cap('Space') };
 let introOn = false, introFor = null, tipNo = Math.random() * 3 | 0;
 function showIntro() {
@@ -1312,7 +1500,7 @@ function showIntro() {
     if (introFor !== level) {
       introFor = level; const L = LEVELS[level.i], tips = TIPS[level.i];
       $('introart').src = `images/levels/${level.i}-wide.webp?v=${ART}`; $('introname').textContent = L.name; $('introhow').textContent = L.how;
-      $('introround').innerHTML = (show ? survival() ? ['The Final', 'Last One Wins'] : [`Round ${show.round + 1}`, `First ${cut()} Go Through`] : ['Practice', L.note]).map(s => `<b>${s}</b>`).join('');
+      $('introround').innerHTML = (show ? decider() ? ['The Final', 'Last One Wins'] : [`Round ${show.round + 1}`, `${survival() ? 'Last' : 'First'} ${cut()} Go Through`] : ['Practice', L.note]).map(s => `<b>${s}</b>`).join('');
       $('introtip').innerHTML = tips[tipNo++ % tips.length].replace(/\{(\w+)\}/g, (_, k) => tipKeys[k] || cap(k)); $('introskip').hidden = touch || !!party?.k;
     }
     el.className = ''; el.hidden = false; document.body.classList.add('intro');
@@ -1357,8 +1545,8 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'fe7bb0dd'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
-for (let i = 0; i < STAGE; i++) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
+const MODELS = {}, ART = '3487e5f9'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
@@ -1383,7 +1571,7 @@ async function loadModels() {
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
 async function loadCandy(loader) {
-  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night', 'podium'].map(f => loader.loadAsync(from(f + '.glb')))]);
+  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night', 'podium', 'survive'].map(f => loader.loadAsync(from(f + '.glb')))]);
   sugar.wrapS = sugar.wrapT = THREE.RepeatWrapping; sugar.anisotropy = 8;
   for (const { scene: found } of files) found.updateMatrixWorld(true), found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
   // glow: colour that shines through the thin skin, rim: lighter where you look along it, soft: how uneven the filling is, deep: darker underneath, so a strong shine does not bleach the colour
@@ -1416,7 +1604,11 @@ if(far<1.2)normal=dent(-vViewPosition,normal,fold*fold*here*.022*exp(-far*(7.+4.
   // Midnight Mayhem: lanterns on masts, shaped like moons, planets and stars
   const moons = [[-25, 6, -40, 1.3, .35], [27, 6, -128, 1.4, -.35], [-31, 13, -214, 1.9, .3]], planets = [[27, 5, -66, 1.2, -.3], [-28, 6, -150, 1.4, .3]], lights = [[31, 5, -36, 2.2, -.4], [-26, 5, -92, 2.4, .35], [31, 13, -204, 3, -.3]];
   set('moon', moons, null, 2); set('planet', planets, null, 2); set('star', lights, SWEETS.skins.lamp, 2); set('mast', [...moons.map(([x, y, z, s]) => [x, y - 15.6 * s, z, s]), ...planets.map(([x, y, z, s]) => [x, y - 15.4 * s, z, s]), ...lights.map(([x, y, z, s]) => [x, y - 13.8, z, 1])], null, 2);
-  for (const [park, tint, colour] of [[0, '#ffe3f0', '#ffffff'], [1, '#ffe2c4', '#ffffff'], [2, '#3a4f9a', '#7f9be0']]) for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), puff(tint, colour), park);
+  // The survival maps: palms and buoys, toadstools, and a giant's building blocks
+  set('palm', [[-21, -2.4, -22, .55, 3.4], [23, -2.4, -20, .62, .4], [1, -2.4, -34, .66, 1.2], [-13, -2.4, -44, .8, 3.6], [19, -2.4, -46, .85, 5.8], [-30, -2.4, 2, .7, 0], [31, -2.4, 6, .75, 2]], null, 3); set('buoy', [[-9, -1.9, -35, 1.1], [27, -1.9, -8, 1], [-27, -1.9, -12, 1.2], [12, -1.9, -34, .9], [24, -1.9, 20, 1.1], [-22, -1.9, 22, 1]], null, 3);
+  set('shroom_rose', [[-23, -9, -24, 1.5], [30, -9, -44, 2.1], [-34, -9, 14, 1.7]], null, 4); set('shroom_gold', [[21, -9, -20, 1.2], [-15, -9, -47, 1.9], [36, -9, 12, 1.8]], null, 4); set('shroom_sea', [[4, -9, -34, 1.3], [-42, -9, -40, 2.3], [27, -9, -2, 1]], null, 4);
+  set('cube', [[-21, .3, -24, 1.1, .5], [27, .8, -58, 1.6, .2], [29, .2, 8, 1.2, .9]], null, 5); set('barrel', [[22, .2, -20, 1], [-31, 1, -52, 1.6], [-25, 0, 10, 1.1]], null, 5); set('arch', [[-23, .6, -40, 1.3, .5], [20, .6, -40, 1.3, -.5]], null, 5); set('cone', [[-14, .8, -60, 1.5], [30, .6, -32, 1.3], [-31, .6, -8, 1.3]], null, 5);
+  for (const [park, tint, colour] of [[0, '#ffe3f0', '#ffffff'], [1, '#ffe2c4', '#ffffff'], [2, '#3a4f9a', '#7f9be0'], [3, '#dff6ff', '#ffffff'], [4, '#f3dcff', '#ffffff'], [5, '#ffeccb', '#ffffff']]) for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), puff(tint, colour), park);
   if (level) { for (const o of level.objs) wear(o); weather(); }
 }
 async function loadArena(loader) {
@@ -1580,8 +1772,8 @@ function showDome(on) { // the level and the lobby are never on screen together
 function weather() {
   if (dome.visible) { hemi.color.set('#f3eaff'); hemi.groundColor.set('#c4ef8a'); hemi.intensity = 2; sun.color.set('#fff1dc'); sun.intensity = 2.5; return; }
   const L = LEVELS[level.i]; scene.fog.color.set(L.sky[0]); sky.material.uniforms.lo.value.set(L.sky[0]); sky.material.uniforms.hi.value.set(L.sky[1]);
-  slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); const candy = !!(L.soft && SWEETS.mat); parks.forEach((p, i) => p.visible = candy && i === (L.stage ? 0 : level.i)); star.geometry = candy ? SWEETS.star : starGeo; star.material = candy ? SWEETS.mat : starMat;
-  scenery.visible = !L.survival && !candy; sky.visible = !(pit.visible = !!L.survival);
+  slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); const candy = !!(L.soft && SWEETS.mat); parks.forEach((p, i) => p.visible = candy && i === (L.stage ? 0 : L.park ?? level.i)); star.geometry = candy ? SWEETS.star : starGeo; star.material = candy ? SWEETS.mat : starMat;
+  scenery.visible = !L.arena && !candy; sky.visible = !(pit.visible = !!L.arena);
   hemi.color.set(L.sky[1]).lerp(tmpC.set('#ffffff'), .75); hemi.groundColor.set(GREEN[0]).lerp(tmpC.set('#ffffff'), .35);
   hemi.intensity = L.light[0]; sun.intensity = L.light[1]; cloudMat.color.set(L.cloud); stars.visible = !!L.stars;
 }
@@ -1612,7 +1804,7 @@ let typed = false; addEventListener('keydown', () => { typed = true; }, true); a
 const aim = el => typed || el === $('code') ? el?.focus({ preventScroll: true }) : document.activeElement?.blur();
 function go(to) {
   page = to; tell(''); drawMenu();
-  if (to === 'practice') $('levels').innerHTML = LEVELS.slice(0, STAGE).map((l, i) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][i]}" style="--r:${[-1.2, -.4, .4, 1.2][i]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>`).join('');
+  if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, _, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (n === 2 ? '<i></i>' : '')).join('');
   if (to === 'join') $('myname').value = save.name || SKINS[save.skin].name;
   const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] }[to]; if (first) aim(first);
 }
@@ -1653,7 +1845,7 @@ $('skins').onclick = e => { const b = e.target.closest('button'); if (!b) return
   if (party) party.send = 0; else if (show) rivals.forEach(B => { if (B.skin === save.skin) setSkin(B, was, B.hue); }); else dressRivals(); drawMenu(); };
 for (const id of ['music', 'sfx']) $(id).onclick = () => { save[id] = !save[id]; store(); startAudio(); mixAudio(); drawMenu(); };
 $('open').onclick = openMenu; $('tomenu').onclick = () => party?.k && party.host && show?.phase === 'end' ? regroup() : openMenu();
-$('next').onclick = () => { if (show) nextRound(); else loadLevel(level.i + 1); canvas.focus(); catchMouse(); };
+$('next').onclick = () => { if (show) nextRound(); else loadLevel(ORDER[ORDER.indexOf(level.i) + 1]); canvas.focus(); catchMouse(); };
 
 /* ───────── Sound: real recordings from sounds/ (all public domain), layered and pitched into what the game needs ───────── */
 // Each layer: [clip, volume, speed, starts after, lasts]. 'a|b' picks one of them. Every clip is brought to the same loudness first
@@ -1672,6 +1864,7 @@ const SOUNDS = {
   happy: [['yay', .45, 1.15, .05, 2.2], ...[0, 1, 2, 3, 4].map(i => ['jump', .35, 1.25 + i * .06, i * HOP])],
   laugh: [['laugh', .7, 1], ['laugh', .65, 1.08, .95]],
   rude: [['toy1', .5, .72]],
+  boom: [['pop', .9, .55], ['plop', .8, .6], ['bonk2', .5, .5]],
   beep: [['bonk', .75, 1.3], ['uipop', .7, .8]],
   go: [['whistle', .35, 1.1], ['partyhorn', .35, 1.1, .12], ['cheer', .4, 1, .1, 2.6], ['confetti', .45, 1]],
   check: [['levelup', .65, 1.15], ['confetti', .35, 1.1], ['hooray', .28, 1.1, .1, 1.8]],
@@ -1686,7 +1879,7 @@ const SOUNDS = {
   join: [['partyhorn', .3, 1.1], ['hello', .4, 1.2, .35]],
 };
 // The song and how fast it plays. The lobby song comes back quicker for the final
-const SONGS = [['banana', 1], ['brassy', 1], ['house', 1], ['disco', 1.08]], PARTY = ['disco', 1], songNow = () => inHall() || stage() || !level ? PARTY : SONGS[level.i % 4];
+const SONGS = [['banana', 1], ['brassy', 1], ['house', 1], ['disco', 1.08]], PARTY = ['disco', 1], songNow = () => inHall() || stage() || !level ? PARTY : SONGS[level.i < 4 ? level.i : level.i - 4];
 const clips = {}, tracks = {}, files = {};
 // Where the sound starts and ends in a recording, and how loud it is there
 function measure(b, quiet1, window1) {
@@ -2007,7 +2200,8 @@ function eliminate(B) {
   if (boss) Q.rank = alive().length; Q.out = true; pBody.setEnabled(false);
   PIT.cheer.value = 1; if (B === me) { P.time = race.time; survived(); } else sfx('ooh');
   const left = alive();
-  if (boss && left.length === 1) { race.over = true; left[0].P.rank = 1; left[0].P.done = true; if (left[0] === me) { P.time = race.time; survived(); } }
+  if (boss && !decider()) { if (left.length <= cut()) race.over = true; } // enough are out
+  else if (boss && left.length === 1) { race.over = true; left[0].P.rank = 1; left[0].P.done = true; if (left[0] === me) { P.time = race.time; survived(); } }
 }
 function survived() {
   if (show) return sfx(P.rank === 1 ? 'win' : 'out');
@@ -2015,7 +2209,7 @@ function survived() {
   showResult(P.rank === 1 ? 'Last One Standing!' : 'Splat!', `${nth(P.rank)} of ${beans.length}. You lasted ${race.time.toFixed(1)} seconds.`);
 }
 function showResult(title, text) {
-  sfx(P.rank === 1 ? 'win' : survival() ? 'out' : 'finish'); panel(title, text, level.i < STAGE - 1 ? 'Next Level' : '', 'Run It Again');
+  sfx(P.rank === 1 ? 'win' : survival() ? 'out' : 'finish'); panel(title, text, level.i !== FINAL ? 'Next Level' : '', 'Run It Again');
 }
 function crossed({ P }) {
   P.done = true; P.time = race.time; if (party?.k && !party.host) return;
@@ -2055,13 +2249,13 @@ function watched() {
 function hop(d) { const l = running(), i = l.indexOf(watched()); if (!l.length || l.length === 1 && i === 0) return; watching = l[i < 0 ? 0 : mod(i + d, l.length)]; sfx('click'); }
 function showFinish(dt) {
   const was = show && !stage() && (show.phase === 'play' || show.phase === 'after'), el = $('fin');
-  const how = !was ? '' : survival() ? P.done && P.rank === 1 ? 'won' : P.out && (P.rank || show.phase === 'after' && show.wasIn) ? 'out' : '' : P.lost ? 'out' : P.done && P.rank ? 'in' : '';
+  const how = !was ? '' : survival() ? P.done && P.rank ? decider() ? 'won' : 'in' : P.out && (P.rank || show.phase === 'after' && show.wasIn) ? 'out' : '' : P.lost ? 'out' : P.done && P.rank ? 'in' : '';
   if (how !== finKey) {
     finKey = how; finT = how ? 0 : 99;
     if (how) {
       const n = how === 'out' && !(survival() && P.rank) ? ordinal(me) : nth(P.rank);
       $('fintitle').textContent = { won: 'Winner!', in: 'Qualified!', out: 'Eliminated!' }[how];
-      $('fintext').textContent = how === 'won' ? 'You are the last one standing' : how === 'in' ? `You came ${n}, on to ${LEVELS[show.round + 1].survival ? 'the final' : 'round ' + (show.round + 2)}` : `You finished the show ${n} of ${beans.length}`;
+      $('fintext').textContent = how === 'won' ? 'You are the last one standing' : how === 'in' ? `You ${survival() ? 'stayed on' : 'came ' + n}, on to ${show.round === 2 ? 'the final' : 'round ' + (show.round + 2)}` : `You finished the show ${n} of ${beans.length}`;
       if (how !== 'out') burst(pos(me).add(new V3(0, 1.5, 0)), 70, ['#ffd43b', '#36b5f0', '#ff3d8b', '#a4f02c'], { spread: 9, up: 11, size: .17, life: 1.7, g: -11 });
     }
   }
@@ -2222,7 +2416,7 @@ function render(dt, alpha) {
   cam.at.lerp(a1.copy(eye).add(a2.set(0, 1, 0)), 1 - Math.exp(-12 * dt));
   const cp = Math.cos(cam.pitch), dir = a3.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
   let want = cam.dist;
-  if (survival()) { // below the floor above, and clear of the walls
+  if (LEVELS[level.i].arena) { // below the floor above, and clear of the walls
     const roof = ARENA.floors.findLast(y => y > cam.at.y - .6); if (roof !== undefined && dir.y > 0) want = Math.max(2.5, Math.min(want, (roof - 1.2 - cam.at.y) / dir.y));
     const A = dir.x * dir.x + dir.z * dir.z, H = cam.at.x * dir.x + cam.at.z * dir.z, C = cam.at.x ** 2 + cam.at.z ** 2 - 25 * 25; if (A > 1e-4 && C < 0) want = Math.min(want, (Math.sqrt(H * H - A * C) - H) / A);
   } else { const hit = world.castRay(new R.Ray(cam.at, dir), cam.dist, true, R.QueryFilterFlags.ONLY_FIXED); if (hit) want = Math.max(2.5, hit.timeOfImpact - .4); }
@@ -2239,10 +2433,10 @@ function render(dt, alpha) {
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
   const intro = showIntro(), F = show && !stage() && show.phase === 'play', race1 = F && !survival();
   put('time', ((ended() && !(show && (P.out || P.away)) && P.time) || race.time).toFixed(1)); $('time').hidden = $('place').hidden = paused || stage() || finT < FINISH || (show && show.phase === 'board');
-  html('place', race1 ? `${P.out || P.away ? '' : big(place(me))}<span>${race.finished}/${cut()} Through</span>` : survival() ? (P.rank && !watches() ? `${big(P.rank)}<span>of ${show ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>Still In</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
+  html('place', race1 ? `${P.out || P.away ? '' : big(place(me))}<span>${race.finished}/${cut()} Through</span>` : survival() ? (P.rank && !watches() ? `${big(P.rank)}<span>of ${show && decider() ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>Still In${decider() ? '' : `, ${cut()} Go Through`}</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
   $('place').className = race1 && !P.out && place(me) <= cut() ? 'safe' : '';
-  const fin = showFinish(dt), tell = !show || fin ? '' : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : 'Round Over!')
-    : show.phase !== 'play' || P.out ? '' : P.done ? P.rank ? '' : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! Be the last one left.' : `Round ${show.round + 1}: the first ${cut()} go through.`;
+  const fin = showFinish(dt), tell = !show || fin ? '' : show.phase === 'after' ? (decider() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : 'Round Over!')
+    : show.phase !== 'play' || P.out ? '' : P.done ? P.rank ? '' : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? decider() ? 'The final! Be the last one left.' : `Round ${show.round + 1}: stay on, the last ${cut()} go through.` : `Round ${show.round + 1}: the first ${cut()} go through.`;
   put('goal', tell.replace(/\.$/, '')); $('goal').hidden = paused || !tell || intro;
   html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused && !intro) countSound($('count').textContent); $('count').hidden = paused || intro || (race.on && race.time > .8);
   // Movement goes away once you know it; the emotes shrink to their numbers and stay

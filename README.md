@@ -2,7 +2,7 @@
 
 # MONSTERDOME
 
-A silly 3D party platformer for laptops that runs in the browser. Fifteen monsters, three knockout races, a last-one-standing final called The Last Drop, and one crown.
+A silly 3D party platformer for laptops that runs in the browser. Fifteen monsters, three knockout rounds picked from three races and three survival maps, a last-one-standing final called The Last Drop, and one crown.
 
 **Play:** https://stefanxg1.github.io/monsterdome/
 
