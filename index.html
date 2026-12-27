@@ -159,7 +159,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1><p id="msg" role="status">Waking Up The Monsters</p>
-<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=7c4f1ee7" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=7c4f1ee7" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=7c4f1ee7" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=7c4f1ee7" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
+<div id="rise"><b><span class="wave"></span></b><span class="nap" style="left:3%;animation-delay:-0.00s"><img src="images/monsters/goo.webp?v=ebb479cc" alt="" style="animation-delay:1.5s"></span><span class="nap" style="left:17%;animation-delay:-0.37s"><img src="images/monsters/blink.webp?v=ebb479cc" alt="" style="animation-delay:2.35s"></span><span class="nap" style="left:73%;animation-delay:-0.74s"><img src="images/monsters/chomp.webp?v=ebb479cc" alt="" style="animation-delay:1.9s"></span><span class="nap" style="left:87%;animation-delay:-1.11s"><img src="images/monsters/shroom.webp?v=ebb479cc" alt="" style="animation-delay:2.7s"></span><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -287,10 +287,10 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
   level.objs.push(o);
   return o;
 }
-/* Candy Sprint and Punch Alley are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
+/* The three races are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
    Only what hits you is striped, everything else is one plain colour. It is a soft play park: floors are vinyl crash mats, arches and poles are blown up,
    walls are smooth hard plastic and doors are foam. Vinyl is creased only at its seams. Sugar grain is only on the big gumdrops far away. */
-const SWEETS = {}, parks = [new THREE.Group(), new THREE.Group()], madeOf = n => /^(blue|yellow|coral|ramp|board|table|slide)/.test(n) ? 'mat' : /^(wall|lolly|house)/.test(n) ? 'hard' : /^(door|tile)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
+const SWEETS = {}, parks = [0, 1, 2].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|ramp|board|table|slide|log)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
 function wear(o) {
   if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = false;
   if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.castShadow = m.receiveShadow = true; o.group.add(m); }
@@ -314,7 +314,7 @@ const M = {
   drum: paint('#ffcf33', '#ff7a45', 'edge(sin(atan(p.z,p.x)*8.))'), tile: paint('#fff0d2', '#36b5f0', 'edge(.75-length(p.xz))'), tileHot: paint('#ff3d8b', '#ffffff', 'edge(.75-length(p.xz))'),
   punch: paint('#ff3d8b', '#ffd43b', 'edge(.6-length(p.yz))'), pad: paint('#24c9b0', '#ffffff', 'edge(.5-fract(length(p.xz)*1.5))'),
 };
-const TINT = new Map([[M.blueF, 'blue'], [M.blue, 'blue'], [M.yellowF, 'yellow'], [M.bridge, 'yellow'], [M.orange, 'orange'], [M.gold, 'gold'], [M.coralF, 'coral'], [M.creamF, 'yellow']]);
+const TINT = new Map([[M.blueF, 'blue'], [M.blue, 'blue'], [M.yellowF, 'yellow'], [M.bridge, 'yellow'], [M.orange, 'orange'], [M.gold, 'gold'], [M.coralF, 'coral'], [M.creamF, 'yellow'], [M.nightF, 'violet'], [M.nightB, 'aqua']]);
 const lieX = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.PI / 2), Z = new V3(0, 0, 1);
 let level = null; // what the loaded level owns: { objs, steps, resets, checkpoints, finish }
 const onStep = f => level.steps.push(f), onReset = f => level.resets.push(f);
@@ -332,7 +332,7 @@ function gate(z, top, colour, w = 13) {
 function spinner(z, speed, arms = 1, { x = 0, y = 0, h = .55, len = 12.4, hub = true, carry = 0 } = {}) {
   const parts = hub ? [cyl(.75, h + .95, M.white, { p: [0, (h + .95) / 2, 0] })] : [];
   for (let i = 0; i < arms; i++) { const b = bar(len, .3, h, M.hazard, i * Math.PI / arms); parts.push(b, barCol(b)); }
-  spinY(add('kin', [x, y, z], parts, { bounce: .35, art: hub ? 'spinner' + arms : 'spinner_high' }), speed);
+  spinY(add('kin', [x, y, z], parts, { bounce: .35, art: !hub ? 'spinner_high' : len < 12 ? 'spinner_short' : 'spinner' + arms }), speed);
   if (h > 1.5) return;
   hint((B, p, I) => {
     const dx = p.x - x, dz = p.z - z, r = Math.hypot(dx, dz); if (r > len / 2 + 1.2 || Math.abs(p.y - y) > 4) return;
@@ -398,7 +398,7 @@ function ballRamp(z0, every, push) {
     b.body.setLinvel({ x: dice(z0 - next - .5) * 2 - 1, y: 0, z: push }, true); b.body.setAngvel({ x: 4, y: 0, z: 0 }, true); sync(b, true);
   });
 }
-const turntable = (x, z, speed, y = 0, hub = M.white) => (walk(z + 3.7, z - 3.5, 1.8, y, x), hint((B, p, I) => { if (p.z < z + 5.6 && p.z > z - 1.4) I.x = x + B.ai.side * 2.1; }), 0) || spinY(add('kin', [x, y - .4, z], [cyl(4.2, .8, M.swirl), ...(hub ? [cyl(.7, 1.8, hub, { p: [0, 1.1, 0] })] : [])], { art: hub === M.hazard ? 'table_pink' : 'table_white' }), speed);
+const turntable = (x, z, speed, y = 0, hub = M.white) => (walk(z + 3.7, z - 3.5, 1.8, y, x), hint((B, p, I) => { if (p.z < z + 5.6 && p.z > z - 1.4) I.x = x + B.ai.side * 2.1; }), 0) || spinY(add('kin', [x, y - .4, z], [cyl(4.2, .8, M.swirl), ...(hub ? [cyl(.7, 1.8, hub, { p: [0, 1.1, 0] })] : [])], { art: !hub ? 'table_plain' : hub === M.hazard ? 'table_pink' : 'table_white' }), speed);
 // Tiles that shake, then drop out from under you, and grow back
 function dropTiles(z0, rows, cols, y = 0) {
   const grid = [], w = 3, pitch = 3.2, geo = new RoundedBoxGeometry(w, .6, w, 3, .18);
@@ -463,14 +463,14 @@ function drum(z0, z1, speed, ridges = 0) {
   walk(z0, z1, 1.6);
   const len = Math.abs(z1 - z0), r = 3, lie = new Q().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2), parts = [cyl(r, len, M.drum)];
   for (let i = 0; i < ridges; i++) { const a = i * 2 * Math.PI / ridges; parts.push(box(.5, len * .42, .5, M.hazard, { p: [Math.cos(a) * r, (i % 2 ? 1 : -1) * len * .25, Math.sin(a) * r], q: new Q().setFromAxisAngle(UP, -a) })); }
-  const o = add('kin', [0, -r, (z0 + z1) / 2], parts, { quat: lie });
+  const o = add('kin', [0, -r, (z0 + z1) / 2], parts, { quat: lie, art: 'log_' + ridges });
   mover(o, (t, q) => q.setFromAxisAngle(Z, t * speed).multiply(lie));
 }
 function windmill(z, speed, r = 4.3) {
   const parts = [cyl(.7, .9, M.gold, { q: new Q().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2) })];
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; parts.push(box(.9, r - .5, .5, M.pole, { p: [-Math.sin(a) * r / 2, Math.cos(a) * r / 2, 0], q: new Q().setFromAxisAngle(Z, a) })); }
-  add('fixed', [0, 0, z], [cyl(.4, 9.4, M.pole, { p: [-5.4, 3.5, 0] }), cyl(.4, 9.4, M.pole, { p: [5.4, 3.5, 0] }), box(11.6, .5, .5, M.orange, { p: [0, 4.5, -.75] })]);
-  mover(add('kin', [0, 4.5, z], parts, { bounce: .3 }), (t, q) => q.setFromAxisAngle(Z, t * speed));
+  add('fixed', [0, 0, z], [cyl(.4, 9.4, M.pole, { p: [-5.4, 3.5, 0] }), cyl(.4, 9.4, M.pole, { p: [5.4, 3.5, 0] }), box(11.6, .5, .5, M.orange, { p: [0, 4.5, -.75] })], { art: 'mill' });
+  mover(add('kin', [0, 4.5, z], parts, { bounce: .3, art: 'sails' }), (t, q) => q.setFromAxisAngle(Z, t * speed));
   hint((B, p, I) => {
     if (B.ai.skip || p.z > z + 2.6 || p.z < z + 1.3) return;
     const at = Math.atan2(-p.x, -3.7); if ([.15, .3, .45].some(d => { const a = mod((simTime + d) * speed - at, Math.PI / 2); return Math.min(a, Math.PI / 2 - a) < .32; })) I.go = 0;
@@ -482,8 +482,8 @@ function wind(z0, z1, strength) {
   for (let i = 0; i < n * 2; i++) {
     const side = i % 2 ? 1 : -1, z = z0 + (z1 - z0) * ((i >> 1) + .5) / n;
     const lie = new Q().setFromAxisAngle(Z, Math.PI / 2), blades = [0, 1, 2].map(k => ({ geo: new RoundedBoxGeometry(.2, 4.4, .7, 2, .08), mat: M.orange, q: new Q().setFromAxisAngle(new V3(1, 0, 0), k * Math.PI / 3) }));
-    add('fixed', [side * 10, -2.5, z], [{ geo: new THREE.CylinderGeometry(.3, .3, 9, 16), mat: M.pole }, { geo: new THREE.TorusGeometry(2.5, .3, 12, 36).rotateY(Math.PI / 2), mat: M.white, p: [0, 5, 0] }]);
-    mover(add('kin', [side * 10, 2.5, z], [{ geo: new THREE.SphereGeometry(.5, 16, 12), mat: M.gold }, ...blades]), (t, q) => q.setFromAxisAngle(new V3(1, 0, 0), t * 9));
+    add('fixed', [side * 10, -2.5, z], [{ geo: new THREE.CylinderGeometry(.3, .3, 9, 16), mat: M.pole }, { geo: new THREE.TorusGeometry(2.5, .3, 12, 36).rotateY(Math.PI / 2), mat: M.white, p: [0, 5, 0] }], { art: 'fan' });
+    mover(add('kin', [side * 10, 2.5, z], [{ geo: new THREE.SphereGeometry(.5, 16, 12), mat: M.gold }, ...blades], { art: 'blades' }), (t, q) => q.setFromAxisAngle(new V3(1, 0, 0), t * 9));
   }
   onStep(() => {
     const s = Math.sin(simTime * .9), gust = Math.sign(s) * Math.min(1, Math.abs(s) * 1.6) * strength, p = pBody.translation();
@@ -623,7 +623,7 @@ const LEVELS = [
     floor(-136, -152, 4.2, M.creamF, 6); hammer(-140, 0, 1.9, 6); hammer(-144, 1.6, 1.9, 6); hammer(-148, 3.2, 1.9, 6);
     finish(-152, 6, M.coralF);
   } },
-  { name: 'Midnight Mayhem', note: 'Brutal', sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
+  { name: 'Midnight Mayhem', note: 'Brutal', soft: true, sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
     floor(8, -10, 14, M.nightF); gate(-7, 0, M.orange);
     drum(-10.3, -26, 1.05); drum(-26.4, -42, -1.2, 2);
     floor(-42.4, -50, 14, M.nightF); gate(-46, 0, M.blue); checkpoint(-45);
@@ -1292,7 +1292,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '7c4f1ee7'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = 'ebb479cc'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(mix(vec3(.62,.36,.6),vec3(.5,.62,.85),smoothstep(-.5,.1,h)),vec3(.8,.93,1.1),smoothstep(.1,.9,h)),1.);}' })));
@@ -1317,9 +1317,9 @@ async function loadModels() {
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
 async function loadCandy(loader) {
-  const from = f => 'models/candy/' + f + '?v=' + ART, [{ scene: candy }, { scene: punch }, sugar] = await Promise.all([loader.loadAsync(from('candy.glb')), loader.loadAsync(from('punch.glb')), new THREE.TextureLoader().loadAsync(from('sugar.webp'))]);
+  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night'].map(f => loader.loadAsync(from(f + '.glb')))]);
   sugar.wrapS = sugar.wrapT = THREE.RepeatWrapping; sugar.anisotropy = 8;
-  for (const found of [candy, punch]) found.updateMatrixWorld(true), found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
+  for (const { scene: found } of files) found.updateMatrixWorld(true), found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
   // glow: colour that shines through the thin skin, rim: lighter where you look along it, soft: how uneven the filling is, deep: darker underneath, so a strong shine does not bleach the colour
   const skin = (roughness, envMapIntensity, { glow = .1, rim = .2, soft = 0, grain = false, deep = 1 } = {}) => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color().setScalar(deep), roughness, envMap: studio, envMapIntensity }), both = 'varying vec3 vP,vO;varying vec2 vSeam;\n';
@@ -1338,16 +1338,19 @@ if(far<1.2)normal=dent(-vViewPosition,normal,fold*fold*here*.022*exp(-far*(7.+4.
 #include <opaque_fragment>`);
     }; return m;
   };
-  SWEETS.skins = { mat: skin(.28, .75, { glow: 0, rim: .02, soft: .05, deep: .74 }), blown: skin(.27, .7, { glow: .16 }), hard: skin(.22, .6), foam: skin(.62, .3), sugar: skin(.44, .35, { grain: true, rim: 0, glow: 0 }) }; SWEETS.mat = SWEETS.skins.blown;
+  SWEETS.skins = { mat: skin(.28, .75, { glow: 0, rim: .02, soft: .05, deep: .74 }), blown: skin(.27, .7, { glow: .16 }), hard: skin(.22, .6), foam: skin(.62, .3), lamp: skin(.4, .4, { glow: .75, rim: .5 }), sugar: skin(.44, .35, { grain: true, rim: 0, glow: 0 }) }; SWEETS.mat = SWEETS.skins.blown;
   // Far out in the slime. Candy Sprint: a few big gumdrops, lollipops and clouds
-  const puff = tint => new THREE.MeshStandardMaterial({ roughness: 1, emissive: tint, emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade, park = 0) => { const im = new THREE.InstancedMesh(SWEETS[name], shade || SWEETS.skins[madeOf(name)], list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, z))); im.computeBoundingSphere(); im.castShadow = false; parks[park].add(im); };
+  const puff = (tint, color) => new THREE.MeshStandardMaterial({ color, roughness: 1, emissive: tint, emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade, park = 0) => { const im = new THREE.InstancedMesh(SWEETS[name], shade || SWEETS.skins[madeOf(name)], list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, z))); im.computeBoundingSphere(); im.castShadow = false; parks[park].add(im); };
   set('drop_rose', [[-30, -7.6, -30, 9], [34, -7.6, -112, 11], [-44, -7.6, -196, 15], [27, -7.6, -224, 8]]); set('drop_lilac', [[38, -7.6, -48, 12], [-34, -7.6, -92, 10], [40, -7.6, -178, 12]]); set('drop_cream', [[-23, -7.6, -40, 5], [29, -7.6, -126, 5.5], [-30, -7.6, -150, 7], [-20, -7.6, -236, 8]]);
   set('lolly_rose', [[24, -9, -26, 1, -.35], [-25, -9, -118, 1.15, .4], [23, -7, -200, 1.2, -.3]]); set('lolly_lilac', [[-22, -9, -66, .95, .35], [26, -9, -152, 1.1, -.4], [-24, -6, -222, 1.25, .3]]);
   // Punch Alley: boxing gloves for the red and the blue corner, and tall blown up bags
   const red = [[-27, -8, -34, 1.5, .35], [33, -8, -104, 1.7, -.4], [-33, -6, -166, 1.9, .3]], blue = [[27, -8, -58, 1.5, -.35], [-29, -8, -92, 1.6, .4], [28, -4, -172, 1.8, -.3]];
   set('glove_red', red, null, 1); set('glove_blue', blue, null, 1); set('cuff', [...red, ...blue], null, 1);
   set('bag_lilac', [[26, -9, -24, 1.1], [-26, -9, -130, 1.2]], null, 1); set('bag_gold', [[-25, -9, -64, 1.1], [27, -9, -138, 1.2]], null, 1);
-  for (const [park, tint] of ['#ffe3f0', '#ffe2c4'].entries()) for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), puff(tint), park);
+  // Midnight Mayhem: lanterns on masts, shaped like moons, planets and stars
+  const moons = [[-25, 6, -40, 1.3, .35], [27, 6, -128, 1.4, -.35], [-31, 13, -214, 1.9, .3]], planets = [[27, 5, -66, 1.2, -.3], [-28, 6, -150, 1.4, .3]], lights = [[31, 5, -36, 2.2, -.4], [-26, 5, -92, 2.4, .35], [31, 13, -204, 3, -.3]];
+  set('moon', moons, null, 2); set('planet', planets, null, 2); set('star', lights, SWEETS.skins.lamp, 2); set('mast', [...moons.map(([x, y, z, s]) => [x, y - 15.6 * s, z, s]), ...planets.map(([x, y, z, s]) => [x, y - 15.4 * s, z, s]), ...lights.map(([x, y, z, s]) => [x, y - 13.8, z, 1])], null, 2);
+  for (const [park, tint, colour] of [[0, '#ffe3f0', '#ffffff'], [1, '#ffe2c4', '#ffffff'], [2, '#3a4f9a', '#7f9be0']]) for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), puff(tint, colour), park);
   if (level) { for (const o of level.objs) wear(o); weather(); }
 }
 async function loadArena(loader) {
