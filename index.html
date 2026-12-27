@@ -213,7 +213,7 @@ const T = {
   jump: 10.2, coyote: .11, buffer: .13,
   diveForward: 2, diveMax: 9.2, diveUp: 3.6, diveGrip: .55, diveLie: .3,
   uprightSpring: 170, uprightDamp: 13,      // underdamped, so the body wobbles
-  jelly: 1,                                 // how much bodies bend, bulge and ripple; only for show, 0 is off
+  jelly: .8, settle: 1.6,                   // how much bodies bend, stretch and ripple, and how quickly that dies down; only for show
   knockAt: 7.8, knockUp: 4, knockExtra: 2.5, knockSpin: 7, knockMin: .8, knockMax: 2.6,
 };
 const STEP = 1 / 60, UP = new V3(0, 1, 0);
@@ -2304,14 +2304,14 @@ function wobble(B, v, dt, o, run, foot) {
   J.vel.addScaledVector(dv, -.44); if (foot) { P.squashV -= 1.5 * run; J.vel.addScaledVector(goal.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), foot * .5 * run); }
   J.tw -= within(Math.atan2(Math.sin(P.yaw - J.yaw), Math.cos(P.yaw - J.yaw)), .5) * .5; J.yaw = P.yaw;
   goal.set(0, 0, 0); if (dt > 0) goal.set((o.z - J.oz) / dt, 0, (J.ox - o.x) / dt).multiplyScalar(.055).clampLength(0, .16).applyQuaternion(B.bean.quaternion); J.ox = o.x; J.oz = o.z;
-  const tall = 1 + (P.hang ? .09 : P.state === 'dive' ? .07 : air ? Math.min(.17, Math.abs(v.y) * .012) : 0);
+  const tall = 1 + (P.hang ? .09 : P.state === 'dive' ? .07 : air ? Math.min(.13, Math.abs(v.y) * .009) : 0), s = T.settle;
   for (let n = Math.ceil(dt * 60), h = dt / n, i = 0; i < n; i++) { // small steps, or slow computers get a jittery monster
-    P.squashV += ((tall - P.squash) * 230 - P.squashV * 6.2) * h; P.squash = clamp(P.squash + P.squashV * h, .1, 1.9);
-    J.vel.addScaledVector(dv.subVectors(goal, J.at), 170 * h).multiplyScalar(1 - 4.8 * h); J.at.addScaledVector(J.vel, h);
-    J.wobV += (-J.wob * 400 - J.wobV * 5) * h; J.wob += J.wobV * h; J.twV += (-J.tw * 210 - J.twV * 6) * h; J.tw += J.twV * h;
+    P.squashV += ((tall - P.squash) * 230 - P.squashV * 6.2 * s) * h; P.squash = clamp(P.squash + P.squashV * h, .1, 1.9);
+    J.vel.addScaledVector(dv.subVectors(goal, J.at), 170 * h).multiplyScalar(1 - 4.8 * s * h); J.at.addScaledVector(J.vel, h);
+    J.wobV += (-J.wob * 400 - J.wobV * 5 * s) * h; J.wob += J.wobV * h; J.twV += (-J.tw * 210 - J.twV * 6 * s) * h; J.tw += J.twV * h;
   }
   J.sv = P.squashV; J.rip *= Math.exp(-3 * dt);
-  const k = MODELS[B.skin] ? T.jelly * (B.skin === 3 ? 1.3 : 1) : 0, S = 1 + within(P.squash - 1, P.squash < 1 ? .3 : .34), { jA: { value: A }, jB: { value: C } } = J.u; // Goo is the wobbliest
+  const k = MODELS[B.skin] ? T.jelly * (B.skin === 3 ? 1.3 : 1) : 0, S = 1 + within(P.squash - 1, P.squash < 1 ? .3 : .34) * T.jelly, { jA: { value: A }, jB: { value: C } } = J.u; // Goo is the wobbliest
   dv.copy(J.at).applyQuaternion(qa.copy(B.bean.quaternion).invert()).setY(0); dv.multiplyScalar(within(dv.length(), .3) / (dv.length() || 1));
   A.set(dv.x * k, dv.z * k, (1 - S) * .36 * k, (within(J.wob, .09) + Math.sin(lt * 17 + B.slot[0]) * .028 * fall) * k);
   C.set(Math.max(J.rip, .02 * fall) * k, (C.y + dt * 21) % (Math.PI * 2), within(J.tw, .45) * k); return S;
