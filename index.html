@@ -115,6 +115,14 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #hint h3{position:absolute;top:-19px;left:18px;margin:0;padding:3px 14px 6px;font:400 18px/1.1 var(--show);color:var(--ink);background:var(--sun);border:var(--line);border-radius:14px;box-shadow:inset 0 -4px 0 #e08a00;transition:opacity .3s}#feels h3{left:auto;right:18px;color:#fff;background:var(--pink);box-shadow:inset 0 -4px 0 #d61f86}
 #hint span{display:grid;justify-items:center;gap:6px;font:400 15px/1 var(--show);white-space:nowrap}#hint i{display:grid;place-items:center;height:42px;font-style:normal}#hint em{font-style:normal;transition:opacity .2s}
 #feels i{display:flex;align-items:center;gap:4px}#feels i>svg{width:42px;height:42px;transition:transform .25s cubic-bezier(.3,2,.5,1)}#feels kbd{min-width:27px;height:28px;padding:0;font-size:16px;border-radius:8px;box-shadow:inset 0 -3px 0 #cdb5f2}#feels .on svg{transform:scale(1.28) rotate(-8deg)}#feels .on kbd{background:var(--sun);box-shadow:inset 0 -3px 0 #e08a00}
+/* Through or out, and who you are watching */
+#fin{position:fixed;inset:0;pointer-events:none;overflow:hidden}#fin>div{position:absolute;left:-4vw;right:-4vw;top:7vh;padding:1.6vh 0 2.8vh;display:grid;justify-items:center;text-align:center;rotate:-3deg;border:solid var(--ink);border-width:7px 0;background:linear-gradient(#b4f53c 0 12%,#8ade1f 12% 84%,#6cc413 84%);box-shadow:0 10px 0 #2a0d5e55;animation:sweep .45s cubic-bezier(.2,1.1,.4,1)}@keyframes sweep{from{transform:translateX(-110%)}}
+#fin.out>div{background:linear-gradient(#ff7cc4 0 12%,var(--pink) 12% 84%,#d61f86 84%)}#fin.won>div{background:linear-gradient(#ffe07a 0 12%,var(--sun) 12% 84%,#e08a00 84%)}#fin.bye>div{transform:translateX(110%);transition:transform .3s cubic-bezier(.6,0,.9,.6)}
+#fintitle{font:400 clamp(76px,min(11.5vw,21vh),210px)/1 var(--show);margin:0;padding:0 .2em .06em;color:var(--sun);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink);animation:slam .5s .16s cubic-bezier(.2,1.8,.4,1) backwards}#fin.out #fintitle,#fin.won #fintitle{color:#fff}
+#fintext{margin:0;padding:5px 24px 9px;font:400 clamp(20px,3.4vh,34px)/1.2 var(--show);color:#fff;background:var(--violet);border:var(--line);border-radius:18px;box-shadow:inset 0 -5px 0 var(--deep);animation:slam .4s .34s cubic-bezier(.2,1.6,.4,1) backwards}
+#watch{position:fixed;left:50%;bottom:16px;translate:-50%;display:flex;align-items:center;gap:14px;padding:16px 22px 18px;pointer-events:none;white-space:nowrap;background:var(--violet);border:var(--line);border-radius:24px;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;color:#fff;font:400 19px/1 var(--show);animation:risen .4s cubic-bezier(.3,1.4,.5,1)}@keyframes risen{from{transform:translateY(130%)}}
+#watch h3{position:absolute;top:-19px;left:50%;translate:-50%;margin:0;padding:3px 14px 6px;font:400 18px/1.1 var(--show);color:var(--ink);background:var(--sun);border:var(--line);border-radius:14px;box-shadow:inset 0 -4px 0 #e08a00}
+#watch span{display:flex;align-items:center;gap:6px;transition:opacity .2s}#watch.one span{opacity:.35}#watch svg{height:42px;width:auto}#whoface{width:58px;height:58px;margin-left:10px}#watch b{display:grid;gap:5px;min-width:112px;margin-right:10px;font-weight:400}#whom{font-style:normal;font-size:25px}#where{font:inherit;font-size:17px;color:#d9ff73}
 #feels.small{gap:14px;padding:10px 12px 16px}#feels.small h3,#feels.small em{display:none}
 #grip{position:fixed;left:0;top:0;pointer-events:none}#grip i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:var(--line);background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(#a4f02c calc(var(--left)*1turn),var(--deep) 0);animation:gripped .28s cubic-bezier(.3,1.9,.5,1)}#grip svg{width:40px}#grip.low i{background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(var(--pink) calc(var(--left)*1turn),var(--deep) 0)}@keyframes gripped{from{transform:scale(.2)}}
 #tags b{position:fixed;left:0;top:0;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:1px 10px 3px;font:400 16px/1.2 var(--show);white-space:nowrap;pointer-events:none}#tags .me{background:var(--sun)}#tags .edit{pointer-events:auto;cursor:pointer;font-size:19px;transition:background .15s}#tags .edit::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17l1-5L14 2l4 4L8 16z' fill='%23fff' stroke='%232a0d5e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#tags .edit:hover{background:#ffe07a;box-shadow:0 0 0 3px #fff}#tags .lobby{font-size:19px;padding:2px 13px 4px;border-width:4px;border-radius:15px;box-shadow:0 4px 0 #2a0d5e55}
@@ -140,7 +148,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #load.full{background:none;pointer-events:none}#load.full h1,#load.full #msg{opacity:0;transform:scale(.8)}#load.stuck #msg{top:62%;font-size:.3rem;user-select:text;-webkit-user-select:text}
 [hidden]{display:none!important}
 @media(max-width:1000px){#hint{gap:10px}}
-@media(min-width:1650px) and (min-height:820px){#win>div,#hint,#place,#time,#goal,#open{zoom:1.22}}
+@media(min-width:1650px) and (min-height:820px){#win>div,#hint,#watch,#place,#time,#goal,#open{zoom:1.22}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #touch button{position:fixed;width:84px;height:84px;padding:0;border-radius:50%;touch-action:none}
 #jump{right:20px;bottom:104px}#dive{right:112px;bottom:32px}#touch #grab{right:116px;bottom:132px;width:72px;height:72px;font-size:18px}#touch #emote{right:24px;bottom:206px;width:68px;height:68px;font-size:16px}#touch #laugh{right:102px;bottom:216px;width:68px;height:68px;font-size:16px}
@@ -158,6 +166,8 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <div id="goal" hidden></div>
 <div id="intro" hidden><img id="introart" alt=""><div id="introhead"><p id="introround"></p><h2 id="introname"></h2><p id="introhow"></p></div><div id="introcard"><p id="introtip"></p><div class="bar"><i id="introbar"></i></div><p id="introskip">Press <kbd>Space</kbd> to skip</p></div><div class="drip"><span class="wave"></span></div></div>
 <div id="hint" hidden></div>
+<div id="fin" hidden role="status"><div><h2 id="fintitle"></h2><p id="fintext"></p></div></div>
+<div id="watch" hidden><h3>Watching</h3><span id="nexthow"></span><i id="whoface"></i><b><em id="whom"></em><small id="where"></small></b><span id="prevhow"></span></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
 <div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
 <button id="open" class="icon pink" aria-label="Menu" title="Menu (M)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><kbd>M</kbd></button>
@@ -790,7 +800,7 @@ function setState({ P, pBody, pCol }, s) {
 }
 function respawn(B = me) {
   const { P, pBody, pObj, limbs } = B, [, y, z] = level.checkpoints[P.cp], mine = B === me, w = mine ? 1.5 : 4.5;
-  const home = roams(B); pBody.setTranslation(home ? { x: rand(-3, 3), y: level.finish.y + 3, z: level.finish.z - 6 } : P.cp ? { x: rand(-w, w), y: y + 4, z: z + rand(-.4, .4) } : { x: B.slot[0], y: y + 4 + (B.slot[2] || 0), z: B.slot[1] }, true); pBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  const home = through(B); pBody.setTranslation(home ? { x: rand(-3, 3), y: level.finish.y + 3, z: level.finish.z - 6 } : P.cp ? { x: rand(-w, w), y: y + 4, z: z + rand(-.4, .4) } : { x: B.slot[0], y: y + 4 + (B.slot[2] || 0), z: B.slot[1] }, true); pBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
   pBody.setLinvel({ x: 0, y: 0, z: 0 }, true); pBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   P.yaw = B.slot[3] || 0; if (mine) cam.yaw = 0; P.hit.set(0, 0, 0); P.jumpBuf = 0; setState(B, 'run'); P.stand = 1; sync(pObj, true);
   for (const l of limbs) { l.tip.copy(pObj.p1).add(l.root); l.vel.set(0, 0, 0); }
@@ -800,8 +810,8 @@ function respawn(B = me) {
 /* ───────── The race ───────── */
 const race = { count: 3, on: false, time: 0, finished: 0, over: false };
 const survival = () => !!LEVELS[level.i].survival, alive = () => beans.filter(B => !B.P.out), ended = () => P.done || P.out || P.lost, stage = () => !!LEVELS[level.i].stage;
-// Through the finish with others still running: walk about, jump and emote there, or watch the rest. The line itself is a wall from behind.
-const roams = B => B.P.done && !B.P.lost && !!level.finish && !!show && show.phase !== 'board', still = () => ended() && !roams(me);
+// Through the finish with others still running: a short cheer behind the line, then off in a puff of confetti
+const through = B => B.P.done && !B.P.lost && !!level.finish && !!show && show.phase !== 'board';
 const shuffle = (a, roll = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = roll(i) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const GRID = [[0, 2.2], [-4.4, 2.2], [4.4, 2.2], ...[-5.1, -1.7, 1.7, 5.1].map(x => [x, -.4]), ...[-5, -2.5, 0, 2.5, 5].map(x => [x, -3])];
@@ -812,7 +822,7 @@ function restart() {
   const slots = shuffle(GRID.slice(1, here.length + 1));
   beans.forEach((B, i) => {
     const inIt = here.includes(B);
-    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: -1, left: 0 }); B.pBody.setEnabled(inIt);
+    Object.assign(B.P, { cp: 0, falls: 0, done: false, out: !inIt, lost: false, rank: 0, emote: -1, left: 0, since: 0, away: false }); B.pBody.setEnabled(inIt);
     if (!i) B.slot = GRID[0]; else if (inIt) B.slot = slots.pop();
     if (party?.k && inIt && !cheer) B.slot = shuffle(GRID.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
     B.net = null;
@@ -849,7 +859,7 @@ function tickShow() {
     if (!survival() && show.clock > ROUND_LIMIT) race.over = true; // whoever is furthest along goes through
     if (race.over) endRound();
   } else if (show.phase === 'after') { if ((show.t -= STEP) <= 0) survival() ? podium() : scoreboard(); }
-  else if (show.phase === 'board' && show.auto) { if ((show.t -= STEP) <= 0) nextRound(); else { const s = `Next Round (${Math.ceil(show.t)})`; if ($('next').textContent !== s) $('next').textContent = s; } }
+  else if (show.phase === 'board' && show.auto) { if ((show.t -= STEP) <= 0) nextRound(); else { const s = `${show.wasIn && !show.field.includes(me) ? 'Keep Watching' : 'Next Round'} (${Math.ceil(show.t)})`; if ($('next').textContent !== s) $('next').textContent = s; } }
 }
 // show.order fills from the back: last place first knocked out, the winner in front
 function endRound() {
@@ -857,16 +867,16 @@ function endRound() {
   const ranked = [...show.field].sort((a, b) => (a.P.rank || 99) - (b.P.rank || 99) || a.pObj.p1.z - b.pObj.p1.z), n = survival() ? 1 : cut(), gone = ranked.slice(n);
   show.field = ranked.slice(0, n); show.order.unshift(...gone); if (survival()) show.order.unshift(ranked[0]);
   if (survival()) return;
-  for (const B of show.field) if (!B.P.done) { B.P.done = true; B.P.rank = 1 + ranked.indexOf(B); }
+  for (const B of show.field) if (!B.P.done) { if (B === me) sfx('finish'); B.P.done = true; B.P.rank = 1 + ranked.indexOf(B); }
   if (gone.includes(me)) sfx('out'); for (const B of gone) { B.P.lost = true; if (own(B) && B.P.state !== 'knock') knock(B, new V3(rand(-1, 1), 0, rand(-1, 1))); } // everyone who missed the cut flops over
 }
 const ordinal = B => nth(1 + (show.order.includes(B) ? beans.length - show.order.length + show.order.indexOf(B) : show.field.indexOf(B)));
 function scoreboard() {
   show.phase = 'board'; const next = LEVELS[show.round + 1], through = show.field.includes(me), out = show.wasIn && !through;
-  show.auto = !out || !!party; show.t = 8;
+  show.auto = true; show.t = 8;
   const coming = next.survival ? `Next is the final: ${next.name}.` : `Next: ${next.name}. The first ${cuts()[show.round + 1]} go through.`;
-  panel(through ? 'You’re Through!' : out ? 'Knocked Out!' : `Round ${show.round + 1} Is Over`,
-    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You came ${ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next Round (8)' : '' : out ? 'Keep Watching' : 'Next Round (8)', !party && (out || !through) ? 'New Show' : '');
+  panel(through ? 'You’re Through!' : out ? 'Eliminated!' : `Round ${show.round + 1} Is Over`,
+    out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You came ${ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next Round (8)' : '' : out ? 'Keep Watching (8)' : 'Next Round (8)', !party && (out || !through) ? 'New Show' : '');
 }
 function podium() {
   const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); }
@@ -908,7 +918,7 @@ function pack(B) {
 function hear(B, a, t) {
   if (!B || own(B) || !Array.isArray(a) || a.length !== 14 || !a.every(Number.isFinite) || !Number.isFinite(t)) return;
   const { P } = B, state = STATES[a[11]] || 'run', f = a[12];
-  if (P.out && !stage()) return;
+  if ((P.out || P.away) && !stage()) return;
   B.net = { p: new V3(a[0], a[1], a[2]), v: new V3(a[3], a[4], a[5]).clampLength(0, 30), q: new Q(a[6], a[7], a[8], a[9]).normalize(), late: clamp(simTime - t, 0, .25), at: simTime };
   if (P.state !== state) {
     if (state === 'knock') { sfx('bonk', B); burst(pos(B), 14, ['#ffd43b', '#ffffff', '#ff3d8b'], { spread: 5, up: 5, size: .14, life: .55, g: -9 }); } else if (state === 'dive') sfx('dive', B);
@@ -1019,7 +1029,7 @@ function follow(h, now) {
     else if (h.r !== STAGE) { // the round is over
       show.wasIn = show.field.includes(me); const was = show.field; show.field = seated(h.l); show.order = seated(h.o); show.phase = 'after'; race.over = true;
       if (survival()) { const [w] = show.field; w.P.done = true; w.P.rank = 1; if (w === me) sfx('win'); }
-      else for (const B of was) if (show.field.includes(B)) { B.P.done = true; B.P.rank ||= 1 + show.field.indexOf(B); } else { B.P.done = false; B.P.lost = true; if (B === me) sfx('out'); if (B === me && P.state !== 'knock') knock(me, new V3(rand(-1, 1), 0, rand(-1, 1))); }
+      else for (const B of was) if (show.field.includes(B)) { if (B === me && !P.done) sfx('finish'); B.P.done = true; B.P.rank ||= 1 + show.field.indexOf(B); } else { B.P.done = false; B.P.lost = true; if (B === me) sfx('out'); if (B === me && P.state !== 'knock') knock(me, new V3(rand(-1, 1), 0, rand(-1, 1))); }
     }
   }
   if (show.phase === 'after' && h.f === 2) scoreboard();
@@ -1206,10 +1216,10 @@ function playerInput() {
   let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
   let iz = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) + stick.y;
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
-  if (still() || !race.on) { ix = iz = 0; wantDive = false; P.jumpBuf = 0; }
-  if (spying && (ix || iz || wantDive || P.jumpBuf > 0 || !roams(me))) spying = null; // any move brings you back to yourself
+  if (ended() || !race.on) { ix = iz = 0; wantDive = false; P.jumpBuf = 0; }
+  if (through(me) && !P.away || show && survival() && P.done) { const off = !survival() && P.since < .6; iz = off ? -.8 : 0; if (!off) { P.yaw += Math.atan2(Math.sin(cam.yaw + Math.PI - P.yaw), Math.cos(cam.yaw + Math.PI - P.yaw)) * .12; if (P.ground && Math.random() < .05) P.jumpBuf = T.buffer; } }
   P.ix = ix;
-  const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+  const s = through(me) ? 0 : Math.sin(cam.yaw), c = through(me) ? 1 : Math.cos(cam.yaw);
   me.in.wish.set(ix * c + iz * s, 0, -ix * s + iz * c); me.in.hold = jumpHeld(); me.in.dive = wantDive; me.in.grab = !ended() && (keys.has('grab') || keys.has('touchgrab')); wantDive = false;
 }
 
@@ -1222,7 +1232,7 @@ const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(sa
 const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist: 8.5, idle: 9, at: new V3(0, 2, 1) };
 let wantDive = false;
 const jumpHeld = () => keys.has('Space') || keys.has('touchjump');
-const pressJump = () => { if (introOn) { if (!party?.k) race.count = Math.min(race.count, 3); } else if (P.out) { const l = friendsFirst(alive()); watching = l[(l.indexOf(watched()) + 1) % l.length]; } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
+const pressJump = () => { if (introOn) { if (!party?.k) race.count = Math.min(race.count, 3); } else if (watches()) { if (touch) hop(1); } else P.jumpBuf = T.buffer; }, pressDive = () => { wantDive = true; }, pressEmote = (kind = 0) => { emote(me, kind); if (party) { party.e = [(party.e?.[0] || 0) + 1, kind]; if (!party.k) party.send = 0; } };
 const RUDE = 0, LAUGH = 1, WAVE = 2, HAPPY = 3, HOP = .48;
 const EMOTES = [ // the order is what travels between players, FEELS is the order on the keys 1 to 4
   { name: 'Be Rude', bit: 4, time: 1.8, look: 'pink', sound: 'rude', icon: '<g fill="#ffc81f"><rect x="15.5" y="3" width="9" height="22" rx="4.5"/><path d="M7 21q0-5 4.5-5t4.5 4h8q0-4 4.5-4t4.5 5v6q0 10-13 10t-13-10z"/><path d="M16 20v5M24 20v5"/></g>' },
@@ -1245,9 +1255,8 @@ addEventListener('keydown', e => {
   if (GAME.includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.code === 'Space') pressJump();
-  if (feel !== undefined) pressEmote(feel);
-  if (e.code === 'KeyC') spy();
-  if (e.code === 'KeyR') roams(me) ? respawn() : ended() ? show || restart() : survival() || respawn();
+  if (feel !== undefined && !(show && !stage() && ended())) pressEmote(feel);
+  if (e.code === 'KeyR') ended() ? show || restart() : survival() || respawn();
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; });
@@ -1257,7 +1266,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 // The mouse looks around without a click. Left button holds on to somebody, right button dashes, also while the left one is down.
 const catchMouse = () => { if (!touch && !paused && $('win').hidden && document.pointerLockElement !== canvas) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && (paused || !$('win').hidden)) document.exitPointerLock(); });
-canvas.addEventListener('mousedown', e => { if (paused) return; if (e.button === 0) keys.add('grab'); if (e.button === 2) pressDive(); catchMouse(); });
+canvas.addEventListener('mousedown', e => { if (paused) return; if (watches()) { if (e.button !== 1) hop(e.button ? -1 : 1); } else if (e.button === 0) keys.add('grab'); else if (e.button === 2) pressDive(); catchMouse(); });
 addEventListener('mouseup', e => { if (e.button === 0) keys.delete('grab'); });
 canvas.addEventListener('pointerdown', e => {
   if (paused) return;
@@ -1314,6 +1323,7 @@ function showIntro() {
   return on;
 }
 const keyed = list => list.map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('');
+$('nexthow').innerHTML = KEYS.left + 'Next'; $('prevhow').innerHTML = 'Previous' + KEYS.right;
 $('hint').innerHTML = `<section id="moves"><h3>Movement</h3>${keyed(touch ? [['Stick', 'Run'], ['Drag', 'Look']] : [[KEYS.wasd, 'Run'], [KEYS.look, 'Look'], [KEYS.space, 'Jump'], [KEYS.right, 'Dash'], [KEYS.left, 'Hold To Grab'], [cap('R'), 'Respawn']])}</section>` + (touch ? '' : `<section id="feels"><h3>Emotes</h3>${FEELS.map((k, i) => `<span data-kind="${k}"><i>${face(k)}${cap(i + 1)}</i><em>${EMOTES[k].name}</em></span>`).join('')}</section>`);
 if (touch) { $('hint').style.cssText = 'bottom:auto;top:70px'; $('goal').style.top = '124px'; }
 
@@ -1899,7 +1909,7 @@ function control(B) {
       v.y = T.jump * (P.slow < 1 ? .75 : 1) + Math.max(0, P.ground ? P.groundV.y : 0); P.jumped = true; P.jumpBuf = 0; P.squashV += 7; sfx('jump', B);
     }
     if (P.jumped && !hold && v.y > 4) v.y -= 40 * STEP;
-    if (dive && (!P.done || roams(B))) {
+    if (dive && !P.done) {
       if (wish.lengthSq() > .02) P.yaw = Math.atan2(-wish.x, -wish.z);
       // A lunge up to a top speed, not a flat boost, so a running dive does not sail off
       const fwd = new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), along = v.dot(fwd), vy = v.y;
@@ -1952,7 +1962,8 @@ function step() {
   simTime += STEP;
   if (race.on) { if (!ended() || show) race.time += STEP; } else if ((race.count -= STEP) <= 0) race.on = true;
   playerInput(); if (me.auto) { me.ai.skill ??= .5; think(me); }
-  const live = alive();
+  for (const B of beans) if (through(B) && !B.P.away) leave(B);
+  const live = alive().filter(B => !B.P.away);
   for (const B of live) if (B !== me && own(B)) { think(B); rivalGrab(B, live); }
   for (const B of live) { probeGround(B); B.P.wind.set(0, 0, 0); }
   for (const f of level.steps) f();
@@ -1960,7 +1971,7 @@ function step() {
   for (const { P } of live) if (P.grab) { P.slow = Math.min(P.slow, T.holdSlow); P.grab.P.slow = T.heldSlow; P.grab.P.held = true; }
   for (const B of live) if (own(B) || !B.net) control(B); else steer(B);
   for (const B of live) tug(B);
-  for (const B of live) if (own(B) && roams(B)) { const v = vel(B), past = pos(B).z - (level.finish.z - 1); if (past > -.4 && v.z > -past * 6) { v.z = -Math.max(past, 0) * 6; B.pBody.setLinvel(v, true); } } // no way back over the line
+  for (const B of live) if (own(B) && through(B)) { const v = vel(B), past = pos(B).z - (level.finish.z - 1); if (past > -.4 && v.z > -past * 6) { v.z = -Math.max(past, 0) * 6; B.pBody.setLinvel(v, true); } } // no way back over the line
   for (const { o, fn, home } of movers) { const q = new Q(), p = home.clone(); fn(simTime, q, p); o.body.setNextKinematicRotation(q); o.body.setNextKinematicTranslation(p); }
   const before = live.map(vel);
   world.step();
@@ -2021,15 +2032,46 @@ function progress(B) {
   showResult(P.rank === 1 ? 'You Won!' : 'You Made It!', `${nth(P.rank)} of ${beans.length} in ${race.time.toFixed(1)} seconds, with ${P.falls} ${P.falls === 1 ? 'knockdown' : 'knockdowns'}.`);
 }
 
-// Once out, you watch somebody who is left. Jump switches to the next one.
-// Behind the finish line C does the same for whoever is still running. Friends come first.
-let spying = null;
-const friendsFirst = l => [...l.filter(B => B.peer), ...l.filter(B => !B.peer)], running = () => friendsFirst(show.field.filter(B => B !== me && !B.P.done && !B.P.out && !B.P.lost));
-function spy() { if (!roams(me)) return; const l = running(); spying = l[l.indexOf(spying) + 1] || null; }
+// Through or out, a finish screen says so. After that you watch whoever is still at it: left click for the next one, right click for the one before.
+const FINISH = 2.5; // seconds the finish screen stays
+let finKey = '', finT = 99;
+const friendsFirst = l => [...l.filter(B => B.peer), ...l.filter(B => !B.peer)];
+const running = () => friendsFirst(beans.filter(B => B !== me && !B.P.out && !B.P.done && !B.P.lost));
+const watches = () => !!show && !stage() && (P.out ? finT > 1.4 : P.away);
+function leave(B) { // off the finish line, so nobody stands in the way of the next ones
+  if (show.phase !== 'play' || (B.P.since += STEP) < FINISH) return;
+  B.P.away = true; B.pBody.setEnabled(false); if (B.P.grab) B.P.grab = null;
+  burst(pos(B), 26, ['#ffd43b', '#36b5f0', '#ff3d8b', '#a4f02c'], { spread: 4.5, up: 5, size: .15, life: .9, g: -9 }); if (B !== me) sfx('letgo', B);
+}
 function watched() {
-  if (!P.out) { if (spying && (!roams(me) || !running().includes(spying))) spying = roams(me) && running()[0] || null; return spying || me; }
-  if (!watching || watching.P.out) watching = friendsFirst(alive())[0];
+  if (!watches()) return me;
+  const w = watching, l = running(); if (l.includes(w)) return w;
+  if (w && !w.P.out && !w.P.away && (!l.length || w.P.since < 1.4)) return w; // stay for their cheer
+  if (!w && !survival()) { cam.yaw = 0; cam.pitch = .36; }
+  watching = !l.length ? alive().find(B => B !== me && !B.P.away) || w : l[0].peer || survival() ? l[0] : l.reduce((a, B) => B.pObj.p1.z < a.pObj.p1.z ? B : a); // a friend, or whoever is in front
   return watching || me;
+}
+function hop(d) { const l = running(), i = l.indexOf(watched()); if (!l.length || l.length === 1 && i === 0) return; watching = l[i < 0 ? 0 : mod(i + d, l.length)]; sfx('click'); }
+function showFinish(dt) {
+  const was = show && !stage() && (show.phase === 'play' || show.phase === 'after'), el = $('fin');
+  const how = !was ? '' : survival() ? P.done && P.rank === 1 ? 'won' : P.out && (P.rank || show.phase === 'after' && show.wasIn) ? 'out' : '' : P.lost ? 'out' : P.done && P.rank ? 'in' : '';
+  if (how !== finKey) {
+    finKey = how; finT = how ? 0 : 99;
+    if (how) {
+      const n = how === 'out' && !(survival() && P.rank) ? ordinal(me) : nth(P.rank);
+      $('fintitle').textContent = { won: 'Winner!', in: 'Qualified!', out: 'Eliminated!' }[how];
+      $('fintext').textContent = how === 'won' ? 'You are the last one standing' : how === 'in' ? `You came ${n}, on to ${LEVELS[show.round + 1].survival ? 'the final' : 'round ' + (show.round + 2)}` : `You finished the show ${n} of ${beans.length}`;
+      if (how !== 'out') burst(pos(me).add(new V3(0, 1.5, 0)), 70, ['#ffd43b', '#36b5f0', '#ff3d8b', '#a4f02c'], { spread: 9, up: 11, size: .17, life: 1.7, g: -11 });
+    }
+  }
+  finT += dt; const on = how && finT < FINISH + .3 && !paused; el.className = how + (finT > FINISH ? ' bye' : ''); if (el.hidden === !!on) el.hidden = !on;
+  const w = watches() && show.phase === 'play' && !paused && !introOn && watched(); $('watch').hidden = !w;
+  if (w) {
+    const name = called(w); if ($('whom').textContent !== name) $('whom').textContent = name; $('watch').classList.toggle('one', running().length < 2);
+    const at = survival() ? 'Still In' : race.on ? nth(place(w)) : 'Ready'; if ($('where').textContent !== at) $('where').textContent = at;
+    const pic = w.skin + '|' + w.hue; if ($('whoface').now !== pic) { $('whoface').now = pic; $('whoface').style.background = faceIcon(w.skin, w.hue); }
+  }
+  return on;
 }
 
 /* ───────── Per-frame animation ───────── */
@@ -2079,7 +2121,7 @@ function animateBean(B, dt) {
   const stride = P.phase / Math.PI | 0; P.phase += dt * (5 + sp * 1.5) * (run > .05 ? 1 : 0);
   const foot = !B.hover && run > .3 && P.state === 'run' && (P.phase / Math.PI | 0) !== stride ? (stride % 2 ? 1 : -1) : 0; if (foot && B === me) sfx('step', B, .35 + run * .3);
   // Standing still: breathe and shift about, and every few seconds do your own little move
-  const still = P.ground && P.state === 'run' && run < .06 && (!P.done || roams(B) && P.cheer > 2.2 && (B === me || B.peer)) && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
+  const still = P.ground && P.state === 'run' && run < .06 && !P.done && !B.in.grab; P.still += ((still ? 1 : 0) - P.still) * (1 - Math.exp(-(still ? 5 : 16) * dt)); P.idleT = still ? P.idleT + dt : 0;
   const it = P.idleT + (B === me ? 0 : (B.slot[0] * 1.7 + B.slot[1] * 1.1 + 30) % 6.5), mt = it % 6.5 - 1.6, e = P.still * clamp(Math.min(mt, 2.8 - mt) * 4, 0, 1);
   const o = { x: 0, y: 0, z: Math.sin(it * 1.7) * .045 * P.still, s: 1 + Math.sin(it * 3.1) * .022 * P.still, up: 0, arms: null };
   if (e > 0) IDLE[SKINS[B.skin].idle](o, e, mt);
@@ -2117,7 +2159,7 @@ function animateBean(B, dt) {
     else if (hi && l.side > 0) d.set(.62 + B.wide * .7 + Math.sin(P.felt * 12) * .5, 1, -.1);
     else if (joy && P.state === 'run') d.set(l.side * (.6 + B.wide), .35 + hop * .9, -.05);
     else if (ha > .1 && P.state === 'run') d.set(l.side * .9, giggle * .8 - .55, -.55);
-    else if (P.done && !(roams(B) && P.cheer > 2.2 && (B === me || B.peer))) d.set(l.side * (.5 + B.wide), 1, 0);
+    else if (P.done) d.set(l.side * (.5 + B.wide), 1, 0);
     else if (P.state === 'dive') d.set(l.side * (.25 + B.wide), 1, -.1);
     else if (!P.ground) d.set(l.side * (1 + B.wide), .75, 0);
     else {
@@ -2155,14 +2197,14 @@ function render(dt, alpha) {
   const hall = inHall(); showDome(hall); poseLobby(dt); if (paused && !hall && !party?.k) dt = 0; // a paused game stands still
   const seen = hall ? me : watched(), eye = seen.bean.position, stand = hall && !DEEP.includes(page);
   for (const B of beans) {
-    B.root.visible = hall ? stand && (B === me || !!B.lob && page !== 'locker') : !B.P.out && (B === me || B.bean.position.distanceTo(eye) < 130);
+    B.root.visible = hall ? stand && (B === me || !!B.lob && page !== 'locker') : !B.P.out && !B.P.away && (B === me || B.bean.position.distanceTo(eye) < 130);
     B.face.visible = B === me || B.bean.position.distanceTo(eye) < 45;
     if (B.root.visible) animateBean(B, dt);
   }
   // Full detail for the closest few, the light version for the rest
   const seenBy = beans.filter(B => B.root.visible && B.fine).map(B => [B, B.bean.position.distanceTo(camera.position) - (B.near ? 1 : 0)]).sort((a, b) => a[1] - b[1]);
   seenBy.forEach(([B, far], i) => { const near = i < (hall ? 10 : 4) && far < (hall ? 99 : 14); if (near !== B.near) { B.near = near; for (const g of B.fine) g.visible = near; for (const g of B.lite) g.visible = !near; } });
-  marker.visible = !hall && !(seen === me && me.P.grab) && !(party?.k && seen === me) && (P.out || seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
+  marker.visible = !hall && !(seen === me && me.P.grab) && !(party?.k && seen === me) && (seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
   shaderTime.value += dt; star.rotation.y += dt * 1.6; if (pit.visible && !hall) livePit(dt);
   for (let i = 0; i < N; i++) {
     const b = parts[i]; if (b.life > 0) { b.life -= dt; b.v.y += b.g * dt; b.p.addScaledVector(b.v, dt); b.v.multiplyScalar(Math.exp(-1.5 * dt)); }
@@ -2191,15 +2233,15 @@ function render(dt, alpha) {
   const html = (id, t) => { if ($(id).now !== t) $(id).innerHTML = $(id).now = t; }, big = n => nth(n).replace(/(\d+)(\D+)/, '<b>$1<sup>$2</sup></b>'); // our own words only, never a player's name
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
   const intro = showIntro(), F = show && !stage() && show.phase === 'play', race1 = F && !survival();
-  put('time', ((ended() && !(show && P.out) && P.time) || race.time).toFixed(1)); $('time').hidden = $('place').hidden = paused || stage() || (show && show.phase === 'board');
-  html('place', race1 ? `${P.out ? '' : big(place(me))}<span>${race.finished}/${cut()} Through</span>` : survival() ? (P.rank ? `${big(P.rank)}<span>of ${show ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>Still In</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
+  put('time', ((ended() && !(show && (P.out || P.away)) && P.time) || race.time).toFixed(1)); $('time').hidden = $('place').hidden = paused || stage() || finT < FINISH || (show && show.phase === 'board');
+  html('place', race1 ? `${P.out || P.away ? '' : big(place(me))}<span>${race.finished}/${cut()} Through</span>` : survival() ? (P.rank && !watches() ? `${big(P.rank)}<span>of ${show ? show.finalists : beans.length}</span>` : `<b>${alive().length}</b><span>Still In</span>`) : `${big(place(me))}<span>of ${show && stage() ? beans.length : alive().length}</span>`);
   $('place').className = race1 && !P.out && place(me) <= cut() ? 'safe' : '';
-  const tell = !show ? '' : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : P.lost ? 'Too late, the last place is gone.' : 'Round Over!')
-    : show.phase !== 'play' ? '' : P.out ? `Watching ${called(watched())}. ${touch ? 'Tap Jump' : 'Press {Space}'} to switch.` : P.done ? P.rank ? spying ? `Watching ${called(spying)}. {C} for the next one, move to go back.` : `You’re through in ${nth(P.rank)}! Run around, or press {C} to watch the others.` : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! Be the last one left.' : `Round ${show.round + 1}: the first ${cut()} go through.`;
-  if ($('goal').now !== tell) { $('goal').now = tell; $('goal').replaceChildren(...tell.replace(/\.$/, '').split(/(\{C\}|\{Space\})/).map(t => { if (t[0] !== '{') return t; const k = document.createElement('kbd'); if (t === '{C}') k.textContent = 'C'; else k.innerHTML = '<svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M3 4v8h34V4"/></svg>'; return k; })); } $('goal').hidden = paused || !tell || intro;
+  const fin = showFinish(dt), tell = !show || fin ? '' : show.phase === 'after' ? (survival() ? `${alive()[0] === me ? 'You are' : called(alive()[0]) + ' is'} the last one standing!` : 'Round Over!')
+    : show.phase !== 'play' || P.out ? '' : P.done ? P.rank ? '' : 'You made it! Checking your place.' : race.time > 3 ? '' : survival() ? 'The final! Be the last one left.' : `Round ${show.round + 1}: the first ${cut()} go through.`;
+  put('goal', tell.replace(/\.$/, '')); $('goal').hidden = paused || !tell || intro;
   html('count', `<i>${race.on ? 'Go!' : Math.max(1, Math.ceil(race.count))}</i>`); if (!paused && !intro) countSound($('count').textContent); $('count').hidden = paused || intro || (race.on && race.time > .8);
   // Movement goes away once you know it; the emotes shrink to their numbers and stay
-  const off = P.out || !$('win').hidden; $('moves').classList.toggle('off', !intro && (off || race.time > 9 || stage()));
+  const off = P.out || !!show && ended() || !$('win').hidden; $('moves').classList.toggle('off', !intro && (off || race.time > 9 || stage()));
   if (!touch) { $('feels').classList.toggle('off', off && !stage() && !intro); $('feels').classList.toggle('small', race.time > 9 || stage()); for (const el of $('feels').querySelectorAll('span')) el.classList.toggle('on', P.left > 0 && P.emote === +el.dataset.kind); }
   showGrips(dt, hall);
   renderer.render(scene, camera);
@@ -2219,7 +2261,7 @@ function advance(dt) {
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
 // A party goes on while your tab is in the background and the browser has stopped drawing it
 setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
-window.game = { get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, spy, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
+window.game = { get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, hop, watched, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
 // The slime has been rising since the page opened. Once everybody is awake it covers the screen, then drains into the lake
 (async () => {
   const load = $('load'), goo = $('rise'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stop = { fill: 'forwards' };
