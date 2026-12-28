@@ -1,21 +1,21 @@
 # Modelling Monster Dome characters in Blender
 
-Rules for any AI agent, on any machine. The quality standard is **Snowmancer**: `blender/frostfall/snowmancer.py`, built on `blender/frostfall/studio.py`. Read both before you model anything.
+Rules for any AI agent, on any machine. The quality standard is **Snowmancer**, which the user approved: `blender/frostfall/snowmancer.py`, built on `studio.py` in the same folder. Read both before you model anything.
 
-If `blender/frostfall/` is missing, it is not on your branch yet. Ask the user which branch has it. Do not rebuild it from memory.
+If `blender/frostfall/` is missing, it is not merged into your branch yet. It is on `origin/claude/snowmancer-blender-model-ade60b`. Do not rebuild it from memory.
 
 ## Which pipeline
 
 | | `blender/frostfall/` | `blender/kit.py` + `monster.py` |
 |---|---|---|
-| Use for | all new, high-quality monsters | monsters the game loads today |
+| Use for | all new or upgraded monsters | the older monsters in the game |
 | Renderer | Cycles, `studio()` in `studio.py` | Eevee, `stage()` in `kit.py` |
 | Monster faces | **-y** | **+y** |
 | Origin | ground at z = 0 | middle of the body |
-| Result | pictures and a `.blend` | `.glb` in `models/` and `models/lite/` |
+| Result | pictures, a `.blend`, then a game version | the game version |
 
 - Never copy coordinates from one to the other without turning them round.
-- Frostfall models are **not in the game yet**. They need a lighter mesh and baked materials first. Do not start that unless asked.
+- A Frostfall monster goes into the game only **after the user approves its look**. The steps are below.
 - The older Frostfall monsters (`winter.py`, `santa.py` and so on, on `claude/frostfall-monsters-design-cd974d`) show the idea of each character, not the quality to aim for.
 
 ## How the user wants you to work
@@ -24,9 +24,10 @@ If `blender/frostfall/` is missing, it is not on your branch yet. Ask the user w
 2. **Look at the original artwork first.** The reference sheets are not in the repo. If you do not have them, ask the user to attach them.
 3. If the art and the user's words differ, the user's words win.
 4. Model, check your own drafts, fix what is wrong, then show screenshots in the chat: front, three-quarter, back and a face close-up.
-5. **Stop and wait for a clear yes** before the next monster. Check that Snowmancer itself was approved.
+5. **Stop and wait for a clear yes** before the game version, and before the next monster.
 6. **No big final render sets** unless asked. Small drafts are enough for this user.
-7. Before a big change of design, copy the script to `out/<name>_v1.py` so the user can go back.
+7. **Upgrading a monster the game already has:** keep its design and raise only the quality. Show old and new side by side.
+8. Before a big change of design, copy the script to `out/<name>_v1.py` so the user can go back.
 
 What the user has asked for so far:
 
@@ -94,7 +95,7 @@ mkdir -p blender/frostfall/out && SAMPLES=24 SIZE=.5 BLEND=blender/frostfall/out
 | `SIZE` | 1 | picture scale, 1 = 1200 x 1500 for the whole body |
 | `BLEND` | none | also save a `.blend` here. The folder must exist |
 
-- Views, separated by commas without spaces: `hero`, `front`, `left34`, `side`, `back34`, `back`, `face`, `scarf`, `hat`, `hands`, `feet`. The default is `hero`. Every monster needs the first seven; the rest are its own close-ups.
+- Views, separated by commas without spaces: `hero`, `front`, `left34`, `side`, `back34`, `back`, `face`, `scarf`, `hat`, `hands`, `feet`. The default is `hero`. Every monster needs the first seven; the rest are its own close-ups. `icon` is for the game version.
 - Always give the output folder. Without it, pictures land in `out/` where you stand, which git does not ignore.
 - In PowerShell, set `$env:QUICK='1.6'` and so on first, start with `& $B`, and put the views in quotes.
 - `blender/run.sh` is for the older pipeline. It passes no folder or views, and stops after 280 seconds.
@@ -102,7 +103,7 @@ mkdir -p blender/frostfall/out && SAMPLES=24 SIZE=.5 BLEND=blender/frostfall/out
 
 **Speed.** The draft above takes about a minute on the user's M1 Mac. Expect a few minutes the first time, because Cycles compiles its GPU kernels once. The full-detail `.blend` takes about a minute and a half. Render two or three views, not all eleven.
 
-**Windows graphics card.** `studio.py` only asks for `METAL`, which exists only on a Mac. On Windows that fails safely: the log says `PROBE on the processor`, and Cycles renders on the CPU. The look should be the same, only slower. This comes from reading the code and has not been tried on the PC yet, so check it on your first run. If you see that line, use fewer views and tell the user. Fix it in `studio()` only if they agree, never in a monster file.
+**Graphics card.** `fast()` in `studio.py` tries Metal, OptiX, CUDA, HIP and oneAPI in turn. The log says `PROBE rendering on METAL`, for example, or `PROBE rendering on the processor`, which is slower. It works on the Mac but has never been tried on Windows, so check that line on your first run there and tell the user what it says.
 
 ## Check before you show it
 
@@ -119,15 +120,55 @@ Look at front, three-quarter, side, back and the face close-up. All of these rea
 - [ ] Bark is too shiny or blotchy.
 - [ ] Purples drift to blue. Sample them.
 
+## Put an approved monster in the game
+
+The example is the `GAME` part near the end of `snowmancer.py`. It uses `game.py`, which turns the model to face +y, puts the soles at `SOLE`, and bakes the colours and soft shadows into the points.
+
+- Sort the parts into groups: `body`, `armL`, `armR`, `legL`, `legR`, and `top0`, `top1` and so on for springy parts (his scarf tail and hat).
+- Build the arms and legs again, hanging straight down from their joint, because the game bends them itself. There +y is ahead and `s = 1` is the monster's **own right**.
+- Start the arms inside the body. His first shoulders poked through the snow as brown specks.
+- Give every material a game name and roughness in `LOOK`.
+- Optional shape changes: `rude` and `grip` on the arms, `shut` on the mouth. The eyes are part of the body (`eyes=[]`), so he does not blink.
+
+Then, from the repo root. `N` is a `node_modules` folder outside the repo with `meshoptimizer` and `gltfpack` from npm:
+
+```bash
+M=snowmancer; O=blender/frostfall/out; N=/path/to/node_modules
+GAME=1 QUICK=1.7 "$B" -b --factory-startup --python-exit-code 3 -P blender/frostfall/$M.py
+"$B" -b --factory-startup --python-exit-code 3 -P blender/frostfall/$M.py -- $O icon
+node blender/light.mjs $O $O/fine .0017 "$N/meshoptimizer" $M
+node blender/light.mjs $O $O/lite .007 "$N/meshoptimizer" $M
+"$N/.bin/gltfpack" -i $O/fine/$M.glb -o models/$M.glb -kn -km -vpf -vn 10 -vc 10 -cc
+"$N/.bin/gltfpack" -i $O/lite/$M.glb -o models/lite/$M.glb -kn -km -vpf -vn 8 -cc
+cp $O/icon.webp images/monsters/$M.webp
+node -e "const fs=require('fs'),[f,n,o]=process.argv.slice(1),a=JSON.parse(fs.readFileSync(f));a[n]=JSON.parse(fs.readFileSync(o+'/'+n+'.json'));fs.writeFileSync(f,JSON.stringify(a))" models/monsters.json $M $O
+```
+
+Last, give the art a new version in `index.html`. On Windows:
+
+```bash
+bash blender/stamp.sh .
+```
+
+On macOS, where its `sed -i` fails as written:
+
+```bash
+sed 's/sed -i /sed -i "" /' blender/stamp.sh | bash -s .
+```
+
+- The two Blender runs take about a minute and a half each. Ask for `icon` alone and leave `SIZE` at 1.
+- Aim for about 100k triangles. Snowmancer has 107k (788 KB), and 17k (124 KB) in `lite`. Raise `.0017` for fewer.
+- Do not use `pack.sh` here: it reads `blender/out/`, not `blender/frostfall/out/`.
+- **Play it on a local server before you say it is done:** locker, standing, running, jumping, emotes, and no console errors.
+
 ## Files
 
 - **The scripts are the source of truth.** Commit them, and only when the user asks.
 - `.blend` files and pictures go in `blender/frostfall/out/`, which git ignores. They do not travel to another machine: build them again there.
-- Add files by name. `__pycache__/`, `.DS_Store` and `blender/out/` are not ignored, so `git add blender` would pick them up.
+- Add files by name. `.DS_Store` and `blender/out/` are not ignored, so `git add blender` would pick them up.
 
 ## The older pipeline, in short
 
 - One script per monster, such as `blender/yeti.py`, starting with `from monster import *` and ending with `finish(...)`. Output goes to `blender/out/`.
 - `bash blender/run.sh <full path to script>` builds one. It calls PowerShell, so it is Windows only.
-- `bash blender/pack.sh <game folder> <folder with node_modules>` shrinks everything in `blender/out/`, copies it into `models/`, `models/lite/` and `images/monsters/`, updates `models/monsters.json` and runs `stamp.sh`. It needs `meshoptimizer` and `gltfpack` from npm.
-- `stamp.sh` gives the art a new version number in `index.html`. Its `sed -i` fails on macOS.
+- `bash blender/pack.sh <game folder> <folder with node_modules>` packs everything in `blender/out/` into the game and ends with `stamp.sh`, so that last step fails on macOS.
