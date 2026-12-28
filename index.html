@@ -427,11 +427,17 @@ function ballRamp(z0, every, push) {
   onStep(() => {
     // A ball that rolls into you knocks you over. One you walk into can be pushed, but that is slow going.
     for (const b of balls) if (b.body.isEnabled()) {
-      const c = b.body.translation(), v = b.was || b.body.linvel(); b.was = b.body.linvel();
+      const c = b.body.translation(), v = b.was || b.body.linvel(), w = b.was = b.body.linvel();
+      // Wedged between a bumper and the side: it rolls round the bumper, back to the middle, unless somebody is holding it up
+      b.still = Math.hypot(w.x, w.y, w.z) < .5 && !beans.some(B => !B.P.out && !B.P.away && Math.hypot(pos(B).x - c.x, pos(B).z - c.z) < 2.2) ? (b.still || 0) + STEP : 0;
+      if (b.still > .4) { b.still = 0; b.round = 1.2; b.post = posts.reduce((a, q) => Math.hypot(q[0] - c.x, q[1] - c.z) < Math.hypot(a[0] - c.x, a[1] - c.z) ? q : a);
+        if ((c.x - b.post[0]) * (Math.sign(b.post[0]) || 1) < -.7) { const back = 2 + Math.random() * 2.5; b.body.setLinvel({ x: 0, y: back * .3, z: -back }, true); } } // two side by side in the middle: both roll back a little, one further than the other
+      if (b.round > 0) { b.round -= STEP; const [px, pz] = b.post, s = Math.sign(px) || 1, x = (c.x - px) * s, z = Math.min(c.z - pz, -.2), r = Math.hypot(x, z), vx = (z * 3.6 + x * .5) / r, vz = (-x * 3.6 + z * .5) / r; if (x < -.7) b.round = 0; else b.body.setLinvel({ x: vx * s, y: -vz * .3, z: vz }, true); }
+      const o = b.body.linvel(); if (Math.abs(c.x) > 5.15 && c.x * o.x > 0) b.body.setLinvel({ x: -o.x * .4, y: o.y, z: o.z }, true); // a high bounce turns back at the edge instead of going over it
       for (const B of beans) { const { P } = B; if (P.out || P.away || P.done || !own(B) || P.state === 'knock' || P.state === 'getup') continue; const p = pos(B); if (Math.abs(p.z - c.z) > 2.2 || Math.abs(p.x - c.x) > 2.2) continue;
         axis.copy(UP).applyQuaternion(qa.copy(B.pBody.rotation())); n.copy(p).sub(c); n.addScaledVector(axis, -clamp(n.dot(axis), -HALF, HALF)); const d = n.length(); if (d > 1.15 + RAD + .12) continue; n.divideScalar(d || 1);
         if (v.x * n.x + v.y * n.y + v.z * n.z > 2.2) knock(B, n); else if (B.in.wish.dot(n) < -.2) P.pace = Math.min(P.pace, .45); }
-    } else b.was = null;
+    } else { b.was = null; b.still = b.round = 0; }
     for (const b of balls) if (b.body.isEnabled()) { const p = b.body.translation(); if (p.z > z0 + 3 || p.y < -9) hide(b); }
     if ((timer -= STEP) > 0) return;
     timer = every;
