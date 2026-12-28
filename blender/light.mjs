@@ -5,7 +5,7 @@ for (const name of names) {
   const meta = JSON.parse(fs.readFileSync(`${from}/${name}.parts.json`)), raw = fs.readFileSync(`${from}/${name}.parts.bin`), buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length), groups = {};
   let before = 0, after = 0;
   for (const q of meta.parts) {
-    const far = eps < .003 ? 1 : q.far ?? 1; if (!far) continue; // in the light version: 0 leaves a part out, less than 1 lets it lose more
+    const far = eps < .003 ? q.near ?? 1 : q.far ?? 1; if (!far) continue; // near for the detailed version, far for the light one: 0 leaves a part out, less than 1 lets it lose more
     const f = ([at, n], T = Float32Array) => new T(buf, at, n), P = f(q.P), N = f(q.N), C = f(q.C), I = f(q.I, Uint32Array), n = P.length / 3; before += I.length / 3;
     let lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < P.length; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); } const size = Math.max(...hi.map((h, i) => h - lo[i]));
     const A = new Float32Array(n * 6); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { A[i * 6 + k] = N[i * 3 + k]; A[i * 6 + 3 + k] = C[i * 3 + k]; }

@@ -2064,7 +2064,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'a3b062f4'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '4e1cc2b3'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -2196,9 +2196,9 @@ function setModel(B, s, parts, hue) {
   B.bodyMesh.userData.lid.color.set(tint(lid)); for (const { at: [x, y, z], r, open, tilt, dot } of eyes) makeEye(B, B.face, x, y, z, r, open, tilt, dot);
   B.mouth = { jaws: putPart(B, parts, 'body', B.extras, hue) };
   for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(B, parts, l.pose + (l.side < 0 ? 'L' : 'R'), l.own, hue, l); if (l.pose === 'arm') l.hand = jaws; }
-  tops.forEach((t, i) => { // horns that bob, wings, tails, antennae: each on its own spring
-    const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(B, parts, 'top' + i, g, hue);
-    B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, sway: t.sway ?? 1, carry: !!t.carry, pop: t.pop || 0, most: t.most ?? .13, out: 0, outV: 0, fly: 0, thud: 0, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
+  tops.forEach((t, i) => { // horns that bob, wings, tails, antennae: each on its own spring. on: the number of another one that it hangs from, like the tip of a hat
+    const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]), on = t.on === undefined ? null : B.limbs[4 + t.on]; B.root.add(g); putPart(B, parts, 'top' + i, g, hue);
+    B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, sway: t.sway ?? 1, carry: !!t.carry, pop: t.pop || 0, most: t.most ?? .13, on, hook: on && at.clone().sub(on.root).applyQuaternion(new Q().setFromUnitVectors(UP, on.dir).invert()), damp: t.damp, sink: t.sink, out: 0, outV: 0, fly: 0, thud: 0, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
   });
 }
 function setSkin(B, i, hue = 0) {
@@ -2991,7 +2991,7 @@ function animateBean(B, dt) {
   for (const l of limbs) {
     const root = a1.copy(l.root), arm = l.pose === 'arm', leg = l.pose === 'leg', { side } = l;
     if (leg) root.y += o.up - .02 * run; else { root.y -= .22; const h = jig(root, J); if (l.pose === 'top') turnQ.copy(idleQ).multiply(bendQ.setFromEuler(bent(J, h))); root.x *= sq; root.z *= sq; root.y = (root.y + .72) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
-    root.applyQuaternion(bean.quaternion).add(bean.position);
+    root.applyQuaternion(bean.quaternion).add(bean.position); if (l.on) root.copy(l.hook).multiply(l.on.g.scale).applyQuaternion(l.on.g.quaternion).add(l.on.g.position);
     // Where the hand or foot wants to be, seen from the shoulder or hip. pole: the way the elbow or knee points. swing: the steps, on top of what the springs do
     const d = a2, ph = P.phase + (side > 0 ? Math.PI : 0), sw = Math.sin(ph), big = (rude || hi) && side > 0 && arm; let reach = 1, roll = 0, flat = 1; swing.set(0, 0, 0);
     const via = (ux, uy, uz, fx, fy, fz) => { const e = l.joint.at + l.joint.over / 2; upper.set(ux, uy, uz).normalize(); lower.set(fx, fy, fz).normalize(); pole.copy(upper); d.copy(upper).multiplyScalar(e / l.len).addScaledVector(lower, 1 - e / l.len); reach = 0; };
@@ -3025,7 +3025,7 @@ function animateBean(B, dt) {
     if (reach) d.normalize().multiplyScalar(reach); if (l.joint) l.grow += ((big ? 1.25 : arm ? 1.1 : 1) - l.grow) * (1 - Math.exp(-14 * dt));
     d.multiplyScalar(l.len * (l.grow || 1)).applyQuaternion(bean.quaternion).add(root); if (l.carry) l.tip.y += rise; // goes along with the happy hops instead of being left behind
     if (l.pop && foot) l.vel.addScaledVector(b1.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), foot * .75 * run); // every step rocks the brain a little
-    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? l.pop ? 9 : l.sway < 1 ? 14 : 7 : arm ? 14 : 20;
+    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.damp ?? (l.pose === 'top' ? l.pop ? 9 : l.sway < 1 ? 14 : 7 : arm ? 14 : 20);
     const n = Math.max(1, Math.ceil(dt / (B === me ? .006 : .012))), h = dt / n;
     for (let i = 0; i < n; i++) {
       a3.subVectors(d, l.tip).multiplyScalar(k).addScaledVector(l.vel, -c).addScaledVector(v, c * (loose ? .6 : .9)); if (loose) a3.y -= 22;
@@ -3035,7 +3035,11 @@ function animateBean(B, dt) {
     if (P.ground && l.tip.y < P.groundY + .12) { l.tip.y = P.groundY + .12; l.vel.y = Math.max(0, l.vel.y); }
     a3.subVectors(l.tip, root); if (a3.lengthSq() < 1e-6) a3.copy(down);
     const most = l.len * (l.grow || 1); let len = clamp(a3.length(), most * (l.joint ? .4 : .7), most * 1.15); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
-    if (l.sway < 1) { const rest = d.sub(root).normalize(), off = a3.sub(rest).length(); if (off > 1e-5) { const free = 1 + (l.pop ? l.out / l.pop * .5 : 0); a3.multiplyScalar(within(off * l.sway * free, l.most * free) / off); } a3.add(rest).normalize(); len = l.len + (len - l.len) * l.sway; } // hats sit firmly: they tip a little, never far
+    if (l.sway < 1) {
+      const rest = d.sub(root).normalize(); a3.sub(rest);
+      if (l.sink) { b1.copy(UP).applyQuaternion(bean.quaternion); b1.addScaledVector(rest, -b1.dot(rest)).normalize(); const low = -a3.dot(b1); if (low > 0) a3.addScaledVector(b1, low - within(low, l.sink)); } // free to fly up, but not down through what is under it
+      const off = a3.length(); if (off > 1e-5) { const free = 1 + (l.pop ? l.out / l.pop * .5 : 0); a3.multiplyScalar(within(off * l.sway * free, l.most * free) / off); } a3.add(rest).normalize(); len = l.len + (len - l.len) * l.sway;
+    } // hats sit firmly: they tip a little, never far
     l.g.position.copy(root);
     if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(turnQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); l.g.scale.set(1, len / l.len, 1); if (l.pop) popOut(l, B, v, dt); continue; }
     // The elbow or knee: bend just enough for the hand or foot to get there

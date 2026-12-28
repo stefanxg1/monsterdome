@@ -49,6 +49,26 @@ def tufts(base, rows, down, T=.06, amp=.12, q=1.6, drop=.03, span=.2, strands=5,
         return H, G
     return (lambda p: (base(p) - coat(p)[0]) * .7), (lambda p: coat(p)[1])
 
+def nearest(p, c, T):                      # the stretch of a curve nearest to each point: from sample j to sample k, f of the way
+    q, C = p.astype(np.float32), c.astype(np.float32); j = ((C * C).sum(-1)[None] - 2 * q @ C.T).argmin(1); r = p - c[j]; k = np.clip(j + np.where((r * T[j]).sum(-1) > 0, 1, -1), 0, len(c) - 1); e = c[k] - c[j]; return j, k, np.clip((r * e).sum(-1) / np.maximum((e * e).sum(-1), 1e-12), 0, 1)
+class Locks:                               # thick locks of hair grown together, with strands in them. Each: (points, the way its face looks at every point, half its width, half its depth, seed)
+    def __init__(s, L, k=.012, strands=4, deep=.12, n=7, taper=.62, root=.75):
+        s.k, s.m, s.deep, s.L = k, strands, deep, []
+        for pts, out, w, h, seed in L:
+            c = spline(pts, n); T = np.gradient(c, axis=0); T /= ln(T)[:, None]; S = np.concatenate([[0], np.cumsum(ln(np.diff(c, axis=0)))]); t = S / S[-1]
+            N = spline(out, n); N = N - (N * T).sum(-1)[:, None] * T; N /= ln(N)[:, None]; f = (root + (1 - root) * step(0, .35, t)) * (1 - np.clip((t - .25) / .75, 0, 1) ** 1.5) ** taper
+            s.L.append((c, T, N, np.cross(T, N), w * f + .008, h * f + .008, t, -cone(c, c[0], c[-1], 0, 0).min() + cone(c, c[0], c[-1], 0, 0).max() + max(w, h) + .01, seed))
+    def at(s, p, cap=.25):                 # distance, how deep down between strands and locks, and how far across its lock a point is
+        d, d1, d2 = np.full(len(p), cap), np.full(len(p), cap), np.full(len(p), cap); g, run = np.zeros(len(p)), np.zeros(len(p))
+        for c, T, N, B, W, H, t, R, seed in s.L:
+            i = np.where(cone(p, c[0], c[-1], R, R) < np.minimum(d + s.k, cap))[0]
+            if not len(i): continue
+            q = p[i]; j, k, f = nearest(q, c, T); mix = lambda A: A[j] + (A[k] - A[j]) * (f if A.ndim == 1 else f[:, None]); r = q - mix(c); w, h, u = mix(W), mix(H), mix(t); a, b, z = (r * mix(B)).sum(-1), (r * mix(N)).sum(-1), (r * mix(T)).sum(-1); o = np.minimum(w, h)
+            x = np.sqrt((a / w) ** 2 + (b / h) ** 2 + (z / o) ** 2); v = np.clip(a / w, -1, 1) + .22 * np.sin(u * 5 + seed); y = .5 - .5 * np.cos(v * math.pi * s.m + seed); y = y * step(1., .75, u)
+            D = x * (x - 1) / np.maximum(np.sqrt((a / w ** 2) ** 2 + (b / h ** 2) ** 2 + (z / o ** 2) ** 2), 1e-6) + s.deep * w * y * (b > -.3 * h)
+            first = D < d1[i]; d2[i] = np.where(first, d1[i], np.minimum(d2[i], D)); g[i] = np.where(first, y, g[i]); run[i] = np.where(first, a + .22 * w * np.sin(u * 5 + seed), run[i]); d1[i] = np.minimum(d1[i], D); d[i] = su(d[i], D, s.k)
+        return d, np.maximum(.50 * g, .80 * np.exp(-np.maximum(d2 - d1, 0) / .030)), run
+
 # ---- arms and legs. They are built hanging straight down with +y ahead, the way the game wants them. s = 1 is the monster's own right, which is the left as you look at it
 def limb(name, at, out, fwd, parent): o = joint(name, parent=parent); o.matrix_local = Matrix.Translation(at) @ Matrix.Rotation(math.pi, 4, 'Z') @ Euler((rad(fwd), rad(out), 0)).to_matrix().to_4x4(); return o
 def spring(name, at, way, parent):         # a part that swings by itself in the game (a wing, a tail): z runs along the way it points

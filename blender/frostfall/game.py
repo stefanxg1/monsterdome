@@ -13,17 +13,20 @@ def paint(obs):   # what colour every point has, without any light on it
 def take(obs, kind, name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs: a = o.data.color_attributes.new(name, 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; o.select_set(True)
-    bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.bake(type=kind, target='VERTEX_COLORS'); out = {}
+    out = {}; alone = kind == 'EMIT'       # a part's own colour does not depend on the others: with those out of the way it goes much faster
+    for o in obs if alone else obs[:1]:
+        if alone: [setattr(q, 'hide_render', q != o) for q in bpy.data.objects if q.type == 'MESH']; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type=kind, target='VERTEX_COLORS')
     for o in obs: v = np.zeros(len(o.data.vertices) * 4, np.float32); o.data.color_attributes[name].data.foreach_get('color', v); out[o.name] = v.reshape(-1, 4)[:, :3].astype(float)
     return out
 def area_normals(p, t):
     fn = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); N = np.zeros_like(p)
     for i in range(3): np.add.at(N, t[:, i], fn)
     return N / np.maximum(ln(N), 1e-12)[:, None]
-def game(name, groups, mats, size, tops=(), morphs={}, warm='#4a55c8', dark=.5, **spec):
-    """groups: group -> objects. mats: material -> (the game's name for it, roughness). tops: (at, direction, length, spring, sway) in the sculpture's space, for groups top0, top1... morphs: object -> {name: where its points go, in its own space}"""
+def game(name, groups, mats, size, tops=(), morphs={}, warm='#4a55c8', dark=.5, apart=(), **spec):
+    """groups: group -> objects. mats: material -> (the game's name for it, roughness). tops: (at, direction, length, spring, sway) in the sculpture's space, for groups top0, top1... morphs: object -> {name: where its points go, in its own space}. apart: groups that swing so far that they should leave no shadow on the rest"""
     sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = .5; bpy.context.view_layer.update(); allobs = [o for g in groups.values() for o in g]; C = paint(allobs); sc.cycles.samples = 32
-    still = [g for g in groups if g[:3] not in ('arm', 'leg')]
+    still = [g for g in groups if g[:3] not in ('arm', 'leg') and g not in apart]
     for set_ in [still] + [[g] for g in groups if g not in still]:   # soft shadow in the creases; limbs on their own, they never stay in one place
         obs = [o for g in set_ for o in groups[g]]
         for o in allobs: o.hide_render = o not in obs
