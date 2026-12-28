@@ -324,10 +324,10 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
 /* The three races and the podium are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
    Only what hits you is striped, everything else is one plain colour. It is a soft play park: floors are vinyl crash mats, arches and poles are blown up,
    walls are smooth hard plastic and doors are foam. Vinyl is creased only at its seams. Sugar grain is only on the big gumdrops far away. */
-const SWEETS = {}, parks = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log|raft|petal|deck|lift)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades|cannon)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
+const SWEETS = {}, parks = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log|raft|petal|deck|lift|tang|lilac|belt|chute|trampoline)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades|cannon|vent|ice|boost)/.test(n) ? 'hard' : /^(goo|geyser|spout)/.test(n) && n !== 'geyser_rim' ? 'goo' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
 function wear(o) {
   if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = !!m.userData.stay;
-  if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.castShadow = m.receiveShadow = true; o.group.add(m); }
+  if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.receiveShadow = true; m.castShadow = !/^(tip|goo|boost|geyser_rim|belt|tang|lilac|ice)/.test(o.art); o.group.add(m); }
 }
 // Kinematic obstacles follow a function of time, so they are the same every run
 const mover = (o, fn) => (movers.push({ o, fn, home: o.group.position.clone() }), o);
@@ -347,8 +347,9 @@ const M = {
   ball: paint('#1f8fe0', '#ffffff', 'edge(.28-abs(p.y))'), gold: paint('#ffd43b', null, null, { roughness: .25, metalness: .25 }),
   drum: paint('#ffcf33', '#ff7a45', 'edge(sin(atan(p.z,p.x)*8.))'), tile: paint('#fff0d2', '#36b5f0', 'edge(.75-length(p.xz))'), tileHot: paint('#ff3d8b', '#ffffff', 'edge(.75-length(p.xz))'),
   punch: paint('#ff3d8b', '#ffd43b', 'edge(.6-length(p.yz))'), pad: paint('#24c9b0', '#ffffff', 'edge(.5-fract(length(p.xz)*1.5))'),
+  tangF: paint('#f8963a'), lilacF: paint('#b99af2'), fast: paint('#23b9d6'), slow: paint('#6a40e0'), ice: paint('#a9e6fa', null, null, { roughness: .12 }), goo: paint('#6fd01c', null, null, { roughness: .15 }),
 };
-const TINT = new Map([[M.blueF, 'blue'], [M.blue, 'blue'], [M.yellowF, 'yellow'], [M.bridge, 'yellow'], [M.orange, 'orange'], [M.gold, 'gold'], [M.coralF, 'coral'], [M.creamF, 'yellow'], [M.nightF, 'violet'], [M.nightB, 'aqua']]);
+const TINT = new Map([[M.blueF, 'blue'], [M.blue, 'blue'], [M.yellowF, 'yellow'], [M.bridge, 'yellow'], [M.orange, 'orange'], [M.gold, 'gold'], [M.coralF, 'coral'], [M.creamF, 'yellow'], [M.nightF, 'violet'], [M.nightB, 'aqua'], [M.tangF, 'tang'], [M.lilacF, 'lilac']]);
 const lieX = new Q().setFromAxisAngle(new V3(0, 0, 1), Math.PI / 2), Z = new V3(0, 0, 1);
 let level = null; // what the loaded level owns: { objs, steps, resets, checkpoints, finish }
 const onStep = f => level.steps.push(f), onReset = f => level.resets.push(f);
@@ -901,6 +902,176 @@ function mindgap() {
   });
 }
 
+/* ───────── Turbo Tumble and Sticky Situation: floors and things that change how fast you go ─────────
+   P.pace, P.grip and P.hop say how fast you run, how well you hold on and how high you jump. They are 1 again before every step.
+   level.zones: what changes them, asked for every monster in every step. The pieces are modelled in blender/candy/rush.py */
+const RUSH = { time: 1.15, speed: 12.6, extra: .85, goo: .42, gooHop: .62, ice: .13 };
+const zone = f => (level.zones ??= (onStep(surfaces), onReset(() => { for (const B of beans) B.P.rush = 0; }), [])).push(f);
+function surfaces() {
+  for (const B of beans) {
+    const { P } = B; if (P.out || P.away) continue; const q = B.pBody.translation(); P.inGoo = false;
+    for (const f of level.zones) f(B, q, P);
+    if (P.state === 'knock') P.rush = 0;
+    if (P.rush > 0) { P.rush -= STEP; P.pace *= 1 + RUSH.extra * Math.min(1, P.rush / .35); if (!quiet && Math.random() < .5) burst(new V3(q.x, q.y - .5, q.z + .4), 1, ['#ffffff', '#8ff0ff'], { spread: .7, up: .7, size: .16, life: .45 }); }
+    if (P.inGoo && P.ground && !quiet && Math.hypot(B.in.wish.x, B.in.wish.z) > .3 && Math.random() < .22) burst(new V3(q.x, q.y - .7, q.z), 2, GREEN, { spread: 1.6, up: 2.6, size: .15, life: .5, g: -9 });
+    if (P.inGoo && !P.wasGoo && !quiet) sfx('goo', B); P.wasGoo = P.inGoo || P.wasGoo && !P.ground;
+  }
+}
+const onto = (P, o) => P.ground && P.groundBody === o.body.handle, deco = (pos, art, geo, mat, quat) => add('fixed', pos, [{ geo, mat }], { art, quat });
+// Rivals pick the free way past round things: list() gives [x, z, radius]
+function dodge(list, half, ahead = 5.5) {
+  hint((B, p, I) => {
+    if (B.ai.skip) return; let near = null, best = 1e9, aimX = I.x;
+    for (const c of list()) if (c[1] < p.z + c[2] && c[1] > p.z - ahead - c[2]) (near ??= []).push(c); if (!near) return;
+    for (let x = -half; x <= half; x += .8) { let cost = Math.abs(x - p.x) + Math.abs(x - I.x) * .25; for (const [cx, cz, r] of near) { const d = Math.abs(cx - x); if (d < r + .55) cost += (r + .55 - d) * (6 - Math.max(0, p.z - cz) * .5) + 3; } if (cost < best) { best = cost; aimX = x; } }
+    I.x = aimX;
+  });
+}
+// Arrows on the floor: step on them and you are off
+function boost(x, z, y = 0) {
+  deco([x, y + .02, z], 'boost', new THREE.BoxGeometry(3.4, .08, 3), M.fast);
+  zone((B, q, P) => { if (!P.ground || Math.abs(q.x - x) > 1.95 || Math.abs(q.z - z) > 1.75 || Math.abs(q.y - .8 - y) > .7 || P.state === 'knock') return;
+    if (P.rush < RUSH.time - .35) { sfx('boost', B); P.squashV -= 5; if (!quiet) burst(new V3(q.x, y + .3, q.z), 12, ['#8ff0ff', '#ffffff'], { spread: 3, up: 3, life: .5 }); }
+    P.rush = RUSH.time; const v = vel(B); if (v.z > -RUSH.speed) { v.z = -RUSH.speed; B.pBody.setLinvel(v, true); } });
+  hint((B, p, I) => { if (!B.ai.skip && p.z < z + 8 && p.z > z - .5 && Math.abs(p.x - x) < 3.6 && Math.abs(p.y - y) < 3) I.x = x + B.ai.lane * .6; });
+}
+// A belt that carries you along (speed below 0: to the finish) or back to where you came from. Its arrows show which way
+function belt(z0, z1, x, w, speed, y = 0) {
+  const L = z0 - z1, fast = speed < 0, o = add('fixed', [x, y - .75, (z0 + z1) / 2], [box(w, 1.5, L, fast ? M.fast : M.slow)], { art: `belt_${fast ? 'fast' : 'slow'}_${w}x${L}`.replaceAll('.', '') });
+  zone((B, q, P) => { if (onto(P, o)) P.groundV.z += speed; });
+  const cols = w > 8 ? [-3.7, 0, 3.7] : [0], n = Math.round(L / 3.3), gap = L / n;
+  for (const cx of cols) for (let k = 0; k < n; k++) {
+    const t = deco([x + cx, y + .01, z0], fast ? 'tip_fast' : 'tip_slow', new THREE.BoxGeometry(1.6, .06, .7), M.white), g = t.group;
+    onStep(() => { if (!(g.visible = Math.abs(z0 - L / 2 - camera.position.z) < 75)) return; const s = mod(k * gap + simTime * Math.abs(speed), L), e = Math.min(1, s / .9, (L - s) / .9); g.position.z = fast ? z0 - s : z1 + s; g.scale.set(e, 1, e); });
+  }
+  return o;
+}
+// Two belts side by side: one helps, the other one doesn't
+function beltPair(z0, z1, good, y = 0) {
+  walk(z0, z1, 5.6, y); belt(z0, z1, good * 2.9, 5.6, -5.5, y); belt(z0, z1, -good * 2.9, 5.6, 3.6, y);
+  hint((B, p, I) => { if (p.z > z0 + 5 || p.z < z1 + 1.5) return; const pick = B.ai.belt ??= {}, side = pick[z0] ??= Math.random() < .45 + .5 * (B.ai.skill || .5) ? good : -good; I.x = side * 2.9 + clamp(B.ai.lane, -1, 1) * 1.3; });
+}
+// A wide belt that runs against you, with something riding on it that comes back round underneath
+const riding = (z0, z1, dip, speed, k, n) => { const L = z0 - z1, all = 2 * (L + dip), s = mod(simTime * speed + k * all / n, all); return s < L ? [z1 + s, 0] : s < L + dip ? [z0, L - s] : s < 2 * L + dip ? [2 * z0 - z1 + dip - s, -dip] : [z1, s - all]; };
+function treadmill(z0, z1, speed, n) {
+  walk(z0, z1, 5.8); belt(z0, z1, 0, 12.6, speed);
+  const bars = Array.from({ length: n }, (_, k) => { const at = () => riding(z0, z1, 2.2, speed, k, n), b = bar(11.2, .33, .46, M.hazard), o = mover(add('kin', [0, 0, z1], [b, barCol(b)], { bounce: .2, art: 'hurdle' }), (t, q, p) => { [p.z, p.y] = at(); }); return at; });
+  hint((B, p, I) => { if (B.ai.skip || p.z > z0 + 3 || p.z < z1 - 1) return; for (const at of bars) { const [z, y] = at(), d = p.z - z; if (y > -.8 && d > -.2 && d < 7 * (.27 + B.ai.err)) I.jump = true; } });
+}
+// Slime on the floor: it sticks. Three shapes, each made of a few round blobs
+const GOO = [[[0, 0, 1.7], [1.7, .5, 1.15], [-1.6, -.7, 1.2], [.5, -1.7, .8]], [[0, 0, 1.35], [.9, 1.3, .95], [-1, -1.2, 1]], [[-1.7, .2, 1.25], [0, -.3, 1.45], [1.8, .3, 1.3], [3, -.4, .8]]];
+const gooHere = (q, x, z, kind) => GOO[kind].some(([cx, cz, r]) => (q.x - x - cx) ** 2 + (q.z - z - cz) ** 2 < (r + .1) ** 2);
+const gooGeo = kind => new THREE.CylinderGeometry(1, 1, .1, 24).scale(GOO[kind][0][2], 1, GOO[kind][0][2]).translate(GOO[kind][0][0], 0, GOO[kind][0][1]);
+const gluey = P => { P.inGoo = true; P.pace *= RUSH.goo; P.hop = RUSH.gooHop; P.rush = Math.min(P.rush, .2); };
+const puddle = (x, z, kind, y = 0) => { deco([x, y, z], 'goo_' + kind, gooGeo(kind), M.goo); zone((B, q, P) => { if (P.ground && Math.abs(q.y - .8 - y) < .6 && gooHere(q, x, z, kind)) gluey(P); }); return GOO[kind].map(([cx, cz, r]) => [x + cx, z + cz, r]); };
+function gooBelt(z0, z1, speed, y, spots) { // puddles that ride towards you
+  walk(z0, z1, 5.8, y); belt(z0, z1, 0, 12.6, speed, y); const n = spots.length, all = z0 - z1;
+  const puddles = spots.map(([x, kind], k) => { const { group } = deco([x, y + .05, z0], 'goo_' + kind, gooGeo(kind), M.goo), at = () => z1 + mod(simTime * speed + k * all / n, all); onStep(() => { const s = at(), e = clamp(Math.min(s - z1, z0 - s) / 2.2, 0, 1); group.position.z = s; group.scale.set(e, 1, e); }); return { x, kind, at }; });
+  zone((B, q, P) => { if (P.ground && q.z < z0 && q.z > z1 && Math.abs(q.y - .8 - y) < .6) for (const { x, kind, at } of puddles) { const z = at(); if (Math.min(z - z1, z0 - z) > 1.2 && gooHere(q, x, z, kind)) return gluey(P); } });
+  dodge(() => puddles.flatMap(({ x, kind, at }) => GOO[kind].map(([cx, cz, r]) => [x + cx, at() + cz, r])), 5.2);
+}
+// Four soft paddles that go round. On the side that turns your way they take you along, on the other they push you back
+function turngate(x, z, speed, y = 0) {
+  const parts = [cyl(.55, 1.9, M.gold, { p: [0, .95, 0] })]; for (const k of [0, 1]) parts.push(box(5.9, 1.25, .5, M.hazard, { p: [0, .95, 0], q: new Q().setFromAxisAngle(UP, k * Math.PI / 2) }));
+  spinY(add('kin', [x, y, z], parts, { bounce: .1, art: 'turngate' }), speed);
+}
+function turngates(z, y = 0) { turngate(-3.35, z, 2.1, y); turngate(3.35, z, -2.1, y); hint((B, p, I) => { if (p.z < z + 7 && p.z > z - 2.5 && Math.abs(p.y - y) < 3) I.x = B.ai.skip ? B.ai.side * 4.5 : B.ai.lane * .5; }); }
+// Downhill on a smooth slide: faster and faster, and hard to steer. posts: [x, how far down]
+function chute(z0, len, drop, y0, posts) {
+  walk(z0, z0 - len, 5.2, y0); const q = new Q().setFromAxisAngle(new V3(1, 0, 0), -Math.atan2(drop, len)), hyp = Math.hypot(len, drop), at = (x, along, up) => new V3(x, up, hyp / 2 - along).applyQuaternion(q).add(new V3(0, y0 - drop / 2, z0 - len / 2)).toArray();
+  const o = add('fixed', at(0, hyp / 2, -.75), [box(12.6, 1.5, hyp + .5, M.fast), box(.8, 1.5, hyp, M.white, { p: [-6.3, 1.1, 0] }), box(.8, 1.5, hyp, M.white, { p: [6.3, 1.1, 0] })], { quat: q, art: 'chute' });
+  zone((B, p, P) => { if (onto(P, o)) { P.grip = .3; P.pace = 1.95; } });
+  for (const [x, along] of posts) add('fixed', at(x, along, .7), [cyl(.8, 1.6, M.hazard)], { quat: q, bounce: .6, art: 'bumper' });
+  const spots = posts.map(([x, along]) => [x, at(x, along, 0)[2], 1]); dodge(() => spots, 4.8, 10);
+}
+// Air that carries you: a fan down in the slime blows up through a gap. every: how long one round of blowing and resting takes, 0 is always
+function airlift(z0, z1, top, { x = 0, half = 3.4, every = 0, rest = 1.1, delay = 0 } = {}) {
+  const z = (z0 + z1) / 2, r = 2.6, blows = t => !every || mod(t + delay, every) > rest; let now = 1;
+  add('fixed', [x, -4.6, z], [{ geo: new THREE.TorusGeometry(r, .4, 12, 40).rotateX(Math.PI / 2), mat: M.white }], { art: 'vent' });
+  const fan = add('fixed', [x, -4.6, z], [{ geo: new THREE.BoxGeometry(4.4, .15, .8), mat: M.orange }, { geo: new THREE.BoxGeometry(.8, .15, 4.4), mat: M.orange }], { art: 'vent_blades' }).group; let turn = 0;
+  const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(2.2, .11, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); fan.parent.add(m); level.extra.push(m); return m; });
+  onStep(() => {
+    now += ((blows(simTime) ? 1 : 0) - now) * .12; turn += now * .35; fan.rotation.y = turn;
+    rings.forEach((m, i) => { const k = mod(simTime * .8 + i / 4, 1); m.position.set(x, -4 + k * (top + 5.2), z); m.scale.setScalar(.8 + .45 * k); m.material.opacity = .8 * now * Math.sin(k * Math.PI); });
+    if (now > .5 && !quiet && Math.random() < .3) burst(new V3(x + rand(-r, r), rand(-4, top - 1), z + rand(-r, r)), 1, ['#ffffff'], { spread: .1, up: 7, size: .08, life: .7 });
+  });
+  zone((B, q, P) => {
+    if (P.ground || !blows(simTime) || Math.abs(q.x - x) > half || q.z > z0 + .3 || q.z < z1 - .3 || q.y > top + 2.5 || P.state === 'knock') return;
+    const v = vel(B), up = clamp((top - q.y) * 2.4, -2, 8.5); v.y += (up - v.y) * .16 + (v.y < 1 ? (T.fallExtra - T.gravity) * STEP : -T.gravity * STEP); B.pBody.setLinvel(v, true); P.fallV = Math.max(P.fallV, -4);
+  });
+  hint((B, p, I) => { if (p.z < z0 + 7 && p.z > z1 && p.y < top + 3) I.x = clamp(I.x, x - half * .6, x + half * .6); }); // into the air, not past it
+  return blows;
+}
+// Goes off again and again: first it bubbles, then it throws you up
+function geyser(x, z, delay, y = 0, every = 3.2) {
+  const R1 = 1.35, dome = deco([x, y, z], 'geyser', new THREE.SphereGeometry(R1, 24, 10, 0, 7, 0, 1.4).scale(1, .4, 1), M.goo).group, spout = deco([x, y, z], 'spout', new THREE.CylinderGeometry(.8, 1.1, 4, 20).translate(0, 2, 0), M.goo).group; deco([x, y, z], 'geyser_rim', new THREE.TorusGeometry(R1 + .1, .2, 10, 36).rotateX(Math.PI / 2), M.white);
+  const phase = t => mod(t + delay, every);
+  onStep(() => {
+    const k = phase(simTime), warn = k > every - .9 ? (k - every + .9) / .9 : 0, out = k < .55 ? Math.sin(Math.min(1, k / .55) * Math.PI) ** .6 : 0;
+    dome.scale.set(1 + .06 * warn * Math.sin(k * 40), .5 + warn * 1.7 + .12 * Math.sin(simTime * 3 + x), 1 + .06 * warn * Math.cos(k * 37)); spout.visible = out > .03; spout.scale.set(.7 + .3 * out, Math.max(.05, out), .7 + .3 * out);
+    if (warn && !quiet && Math.random() < .25) burst(new V3(x + rand(-.9, .9), y + .5, z + rand(-.9, .9)), 1, GREEN, { spread: .6, up: 2.5, size: .16, life: .4, g: -8 });
+    if (k < STEP) { noise('geyser', new V3(x, y, z), .8); if (!quiet) burst(new V3(x, y + 1.5, z), 22, GREEN, { spread: 3.5, up: 9, size: .24, life: .9, g: -16 }); }
+  });
+  zone((B, q, P) => { if (phase(simTime) > .3 || P.state === 'knock' || q.y > y + 3 || (q.x - x) ** 2 + (q.z - z) ** 2 > (R1 + .25) ** 2) return; const v = vel(B); if (v.y > 9) return; B.pBody.setLinvel({ x: v.x * .3 + (q.x - x) * 1.2, y: 15.5, z: v.z * .3 + 1.6 }, true); P.ground = false; P.jumped = true; P.air = 1; P.rush = 0; P.squashV += 9; sfx('pad', B, .8); });
+  return t => { const k = phase(t); return k < .4 || k > every - .15; };
+}
+function geysers(z0, rows, step, y = 0) { // rows of two, taking turns
+  rows.forEach(([a, b], i) => { const z = z0 - i * step, hot = [[-2, a], [2, b]].map(([x, d]) => [x, geyser(x, z, d, y)]);
+    hint((B, p, I) => { if (p.z > z + 4.2 || p.z < z - 1.2) return; const at = clamp((p.z - z) / 7, 0, .7), safe = hot.filter(([, f]) => ![at - .2, at, at + .2].some(d => f(simTime + d))); if (B.ai.skip) return; if (safe.length) I.x = safe.sort((m, n) => Math.abs(m[0] - p.x) - Math.abs(n[0] - p.x))[0][0]; else if (p.z > z + 1.8) I.go = 0; }); });
+}
+// Big trampolines that stand in the slime
+function trampoline(x, z, y = 0, launch = 15.2) {
+  walk(z + 2.3, z - 2.3, 1.6, y, x); const o = add('fixed', [x, y - .5, z], [cyl(2.7, 1, M.gold)], { art: 'trampoline' });
+  zone((B, q, P) => { if (!onto(P, o) || P.state === 'knock') return; const v = vel(B); B.pBody.setLinvel({ x: v.x, y: launch, z: v.z }, true); P.ground = P.jumped = false; P.air = 1; P.jumpBuf = 0; P.squashV += 9; o.group.scale.y = .55; sfx('pad', B); if (!quiet) burst(new V3(q.x, y + .3, q.z), 10, ['#ffffff', '#ffd43b'], { spread: 4, up: 3, life: .5 }); });
+  onStep(() => { o.group.scale.y += (1 - o.group.scale.y) * .14; });
+}
+// Slippery floor, and round bumpers that kick you away
+function rink(z0, z1, bumpers) {
+  walk(z0, z1, 7); const o = add('fixed', [0, -.75, (z0 + z1) / 2], [box(14, 1.5, z0 - z1, M.ice)], { art: `ice_14x${z0 - z1}` });
+  zone((B, q, P) => { if (onto(P, o)) P.grip = RUSH.ice; });
+  for (const [x, z] of bumpers) {
+    const { group } = add('fixed', [x, 0, z], [cyl(1.05, 1.7, M.hazard, { p: [0, .85, 0] })], { art: 'popper' });
+    onStep(() => { const s = group.scale; s.x += (1 - s.x) * .12; s.z = s.x; });
+    zone((B, q, P) => { const dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz); if (d > 1.68 || q.y > 2.6 || P.state === 'knock') return; const n = d || 1; B.pBody.setLinvel({ x: dx / n * 9.5, y: 4.2, z: dz / n * 9.5 }, true); P.ground = false; P.air = 1; P.jumped = true; P.rush = 0; P.squashV -= 7; group.scale.x = 1.3; sfx('bump', B); if (!quiet) burst(new V3(x + dx / n, 1, z + dz / n), 10, ['#ffffff', '#ff3d8b', '#ffd43b'], { spread: 4, up: 3, life: .4 }); });
+  }
+  const spots = bumpers.map(([x, z]) => [x, z, 1.5]); dodge(() => spots, 5.8, 8);
+}
+function turbo() {
+  floor(8, -38, 14, M.tangF); gate(-8, 0, M.blue); boost(-3.6, -16); boost(3.6, -16); turngates(-26); for (const x of [-4.2, 0, 4.2]) boost(x, -33.5);
+  floor(-44, -53, 14, M.tangF); gate(-49, 0, M.gold); checkpoint(-47);
+  beltPair(-53, -66, 1); beltPair(-66, -79, -1); beltPair(-79, -92, 1);
+  floor(-92, -100, 14, M.tangF); gate(-96, 0, M.blue); checkpoint(-94);
+  treadmill(-100, -126, 2.6, 7);
+  floor(-126, -137, 14, M.tangF); checkpoint(-128); for (const x of [-4.4, 0, 4.4]) bouncePad(x, -135.5, 0, 19);
+  floor(-139.1, -150.1, 14, M.tangF, 6); checkpoint(-141.5, 6); for (const x of [-4.4, 0, 4.4]) bouncePad(x, -148.6, 6, 19);
+  hint((B, p, I) => { if (!B.P.ground && p.z < -133 && p.z > -153) { I.x = p.x; I.go = 1; } }); // bots fly straight, sideways steering would cost them the landing
+  floor(-152.2, -161.2, 14, M.tangF, 12); gate(-157, 12, M.gold); checkpoint(-155, 12);
+  chute(-161.2, 46, 12, 12, [[-3, 11], [3, 11], [0, 19], [-4, 27], [4, 27], [-1.6, 36], [2.6, 40]]);
+  floor(-207.2, -218.2, 14, M.tangF); gate(-210, 0, M.blue); checkpoint(-209); for (const x of [-4.2, 0, 4.2]) boost(x, -214.4);
+  [-1.4, 1.4, -1.4].forEach((x, i) => { const z = -223.6 - i * 15.4; floor(z, z - 10, 7, M.blueF, 0, x); boost(x, z - 6); });
+  floor(-269.8, -278.8, 14, M.tangF); checkpoint(-272); for (const x of [-4.2, 0, 4.2]) boost(x, -276.6);
+  finish(-278.8, 0, M.tangF);
+}
+function sticky() {
+  floor(8, -50, 14, M.lilacF); gate(-8, 0, M.gold);
+  const pools = [[-3.6, -14, 0], [3.4, -17.5, 1], [.2, -22, 2], [-4.6, -26, 1], [4.2, -28, 0], [-1.2, -31.5, 1], [-4, -36, 2], [4.4, -37, 1], [1.4, -41.5, 0]].flatMap(([x, z, k]) => puddle(x, z, k)); dodge(() => pools, 6); gate(-46.5, 0, M.blue);
+  checkpoint(-46.5);
+  airlift(-50, -61, 2.6); floor(-61, -68, 10, M.lilacF); checkpoint(-63);
+  const a = airlift(-68, -75, 2.6), b = airlift(-75, -82, 2.6, { every: 3.4, rest: .9 }); hint((B, p, I) => { if (p.z < -70 && p.z > -74.6 && !B.P.ground && ![0, .3, .6, .9, 1.2].every(d => b(simTime + d))) I.go = 0; });
+  floor(-82, -91, 14, M.lilacF); gate(-87, 0, M.gold); checkpoint(-85);
+  floor(-91, -121, 8, M.yellowF); geysers(-95.5, [[0, 1.6], [2.4, .8], [.4, 2], [1.6, 0], [.8, 2.4]], 5.2);
+  floor(-121, -128, 14, M.lilacF); gate(-124, 0, M.blue); checkpoint(-123);
+  [[0, -131.6], [2.2, -138.6], [-2.2, -145.6], [0, -152.6]].forEach(([x, z]) => trampoline(x, z));
+  floor(-156.6, -165, 14, M.lilacF); gate(-161, 0, M.gold); checkpoint(-160);
+  rink(-165, -199, [[-3.6, -171], [3.6, -171], [0, -176], [-5, -180.5], [5, -180.5], [-2, -185.5], [2.6, -188], [-5, -191.5], [5, -193], [0, -194.5]]);
+  floor(-199, -207, 14, M.lilacF); gate(-203, 0, M.blue); checkpoint(-201);
+  airlift(-207, -216, 8.4, { half: 5 }); hint((B, p, I) => { if (p.z < -207.5 && p.z > -215.5 && !B.P.ground && p.y < 6.9 && p.z < -211) I.go = 0; });
+  floor(-216, -225, 14, M.lilacF, 6); gate(-221, 6, M.gold); checkpoint(-219, 6);
+  gooBelt(-225, -251, 2, 6, [[-3.6, 0], [3, 2], [-1, 1], [3.8, 0], [-4, 2], [.6, 1]]);
+  floor(-251, -262, 14, M.lilacF, 6); checkpoint(-253, 6); turngates(-257.5, 6);
+  finish(-262, 6, M.lilacF);
+}
+
 /* ───────── The levels, each running along -Z ───────── */
 const LEVELS = [
   { name: 'Candy Sprint', note: 'Race', how: 'Dodge the spinning candy canes and race to the finish', soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
@@ -969,9 +1140,11 @@ const LEVELS = [
   { name: 'Boom Lagoon', note: 'Survival', how: 'Dodge what the cannons shoot and stay on the raft', survival: true, soft: true, park: 3, pitch: .46, sky: ['#d3f5ff', '#3fa4f0'], cloud: '#ffffff', light: [1.9, 2.6], build: lagoon },
   { name: 'Hop Or Flop', note: 'Survival', how: 'Jump over the low arm, stay under the high one and do not fall off', survival: true, soft: true, park: 4, pitch: .5, sky: ['#ffd9ef', '#9a6cf0'], cloud: '#ffffff', light: [1.9, 2.6], build: hopflop },
   { name: 'Mind The Gap', note: 'Survival', how: 'Run through the gaps, jump over the low blocks and stay on the deck', survival: true, soft: true, park: 5, pitch: .5, sky: ['#fff0c4', '#ff9eb4'], cloud: '#ffffff', light: [1.9, 2.6], build: mindgap },
+  { name: 'Turbo Tumble', note: 'Race', how: 'Run over the arrows, pick the fast belt and race to the finish', soft: true, park: 6, sky: ['#d6f6ff', '#2f97ee'], cloud: '#ffffff', light: [1.9, 2.6], build: turbo },
+  { name: 'Sticky Situation', note: 'Race', how: 'Stay out of the sticky slime, ride the air and race to the finish', soft: true, park: 7, sky: ['#ffe4f4', '#a06cf0'], cloud: '#ffffff', light: [1.9, 2.6], build: sticky },
 ];
 // The order you practise them in. A show is four different maps, drawn anew every time: races and survival in any order, and any survival map as the final
-const ORDER = [0, 1, 2, 5, 6, 7, 3], FINAL = 3; let before = [];
+const ORDER = [0, 1, 2, 8, 9, 5, 6, 7, 3], FINAL = 3; let before = [];
 function playlist() {
   for (;;) {
     const last = shuffle(ORDER.filter(i => LEVELS[i].survival))[0], list = [...shuffle(ORDER.filter(i => i !== last)).slice(0, 3), last], races = list.filter(i => !LEVELS[i].survival).length;
@@ -988,8 +1161,9 @@ function loadLevel(i) {
   if (level) for (const o of level.objs) {
     o.group.removeFromParent(); o.group.traverse(m => { if (!m.geometry?.userData.keep) m.geometry?.dispose(); }); world.removeRigidBody(o.body);
   }
+  if (level) for (const m of level.extra) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); }
   moving.length = movers.length = 0; moving.push(...beans.map(B => B.pObj)); simTime = 0;
-  level = { i, objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], carry: new Map(), finish: null };
+  level = { i, extra: [], objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], carry: new Map(), finish: null };
   slime.position.y = -7; star.visible = !LEVELS[i].survival && !LEVELS[i].stage; cam.yaw = 0; cam.pitch = LEVELS[i].pitch ?? (LEVELS[i].survival ? .62 : .36);
   const L = LEVELS[i]; L.build(); level.pads.sort((a, b) => b.a - a.a);
   weather();
@@ -1099,7 +1273,7 @@ function makeBean() {
     }
     return { g, finger, root: new V3(x, y, 0), home: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
   });
-  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: -1, left: 0, felt: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1 };
+  const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: -1, left: 0, felt: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1, pace: 1, grip: 1, hop: 1, rush: 0 };
   const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, eyes: [], mouth: null, mood: .4, limbs, J: jellyOf(), slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
   beans.push(B); return B;
 }
@@ -1634,6 +1808,8 @@ const TIPS = [
   ['A pink ring shows where the next shot lands', 'The middle of the raft tips the least', 'Watch which cannon turns before it shoots'],
   ['The closer to the middle, the slower the arms go by', 'A piece of floor turns pink before it drops', 'Hold {left} to spoil the jump of a rival'],
   ['Purple blocks are too high, striped ones you can jump with {space}', 'Stay in the middle, then every gap is close', 'Use {right} to dash through a gap at the last moment'],
+  ['Blue arrows make you fast, jump at the edge while it lasts', 'Blue belts take you along, purple ones carry you back', 'Go through the turnstiles in the middle, there they push you on'],
+  ['Slime makes you slow and your jump small, so run around it', 'Bubbles mean a geyser is about to go off', 'On the slippery floor, turn early and stay off the bumpers'],
 ], tipKeys = { left: KEYS.left, right: KEYS.right, space: cap('Space') };
 let introOn = false, introFor = null, tipNo = Math.random() * 3 | 0;
 function showIntro() {
@@ -1691,7 +1867,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '3388ce67'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '40f9fef3'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -1718,7 +1894,7 @@ async function loadModels() {
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
 async function loadCandy(loader) {
-  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night', 'podium', 'survive'].map(f => loader.loadAsync(from(f + '.glb')))]);
+  const from = f => 'models/candy/' + f + '?v=' + ART, [sugar, ...files] = await Promise.all([new THREE.TextureLoader().loadAsync(from('sugar.webp')), ...['candy', 'punch', 'night', 'podium', 'survive', 'rush'].map(f => loader.loadAsync(from(f + '.glb')))]);
   sugar.wrapS = sugar.wrapT = THREE.RepeatWrapping; sugar.anisotropy = 8;
   for (const { scene: found } of files) found.updateMatrixWorld(true), found.traverse(m => { if (m.isMesh) { SWEETS[m.name] = m.geometry.applyMatrix4(m.matrixWorld); m.geometry.userData.keep = true; } });
   // glow: colour that shines through the thin skin, rim: lighter where you look along it, soft: how uneven the filling is, deep: darker underneath, so a strong shine does not bleach the colour
@@ -1739,7 +1915,7 @@ if(far<1.2)normal=dent(-vViewPosition,normal,fold*fold*here*.022*exp(-far*(7.+4.
 #include <opaque_fragment>`);
     }; return m;
   };
-  SWEETS.skins = { mat: skin(.28, .75, { glow: 0, rim: .02, soft: .05, deep: .74 }), blown: skin(.27, .7, { glow: .16 }), hard: skin(.22, .6), foam: skin(.62, .3), lamp: skin(.4, .4, { glow: .75, rim: .5 }), sugar: skin(.44, .35, { grain: true, rim: 0, glow: 0 }) }; SWEETS.mat = SWEETS.skins.blown;
+  SWEETS.skins = { mat: skin(.28, .75, { glow: 0, rim: .02, soft: .05, deep: .74 }), blown: skin(.27, .7, { glow: .16 }), hard: skin(.22, .6), foam: skin(.62, .3), lamp: skin(.4, .4, { glow: .75, rim: .5 }), sugar: skin(.44, .35, { grain: true, rim: 0, glow: 0 }), goo: skin(.16, .5, { glow: .06, rim: .12, deep: .8 }) }; SWEETS.mat = SWEETS.skins.blown;
   // Far out in the slime. Candy Sprint: a few big gumdrops, lollipops and clouds
   const puff = (tint, color) => new THREE.MeshStandardMaterial({ color, roughness: 1, emissive: tint, emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade, park = 0) => { const im = new THREE.InstancedMesh(SWEETS[name], shade || SWEETS.skins[madeOf(name)], list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, park < 3 && z < -60 ? z * 1.45 + 27 : z))); im.computeBoundingSphere(); im.castShadow = false; parks[park].add(im); };
   set('drop_rose', [[-30, -7.6, -30, 9], [34, -7.6, -112, 11], [-44, -7.6, -196, 15], [27, -7.6, -224, 8]]); set('drop_lilac', [[38, -7.6, -48, 12], [-34, -7.6, -92, 10], [40, -7.6, -178, 12]]); set('drop_cream', [[-23, -7.6, -40, 5], [29, -7.6, -126, 5.5], [-30, -7.6, -150, 7], [-20, -7.6, -236, 8]]);
@@ -1755,7 +1931,10 @@ if(far<1.2)normal=dent(-vViewPosition,normal,fold*fold*here*.022*exp(-far*(7.+4.
   set('palm', [[-21, -2.4, -22, .55, 3.4], [23, -2.4, -20, .62, .4], [1, -2.4, -34, .66, 1.2], [-13, -2.4, -44, .8, 3.6], [19, -2.4, -46, .85, 5.8], [-30, -2.4, 2, .7, 0], [31, -2.4, 6, .75, 2]], null, 3); set('buoy', [[-9, -1.9, -35, 1.1], [27, -1.9, -8, 1], [-27, -1.9, -12, 1.2], [12, -1.9, -34, .9], [24, -1.9, 20, 1.1], [-22, -1.9, 22, 1]], null, 3);
   set('shroom_rose', [[-23, -9, -24, 1.5], [30, -9, -44, 2.1], [-34, -9, 14, 1.7]], null, 4); set('shroom_gold', [[21, -9, -20, 1.2], [-15, -9, -47, 1.9], [36, -9, 12, 1.8]], null, 4); set('shroom_sea', [[4, -9, -34, 1.3], [-42, -9, -40, 2.3], [27, -9, -2, 1]], null, 4);
   set('cube', [[-21, .3, -24, 1.1, .5], [27, .8, -58, 1.6, .2], [29, .2, 8, 1.2, .9]], null, 5); set('barrel', [[22, .2, -20, 1], [-31, 1, -52, 1.6], [-25, 0, 10, 1.1]], null, 5); set('arch', [[-23, .6, -40, 1.3, .5], [20, .6, -40, 1.3, -.5]], null, 5); set('cone', [[-14, .8, -60, 1.5], [30, .6, -32, 1.3], [-31, .6, -8, 1.3]], null, 5);
-  for (const [park, tint, colour] of [[0, '#ffe3f0', '#ffffff'], [1, '#ffe2c4', '#ffffff'], [2, '#3a4f9a', '#7f9be0'], [3, '#dff6ff', '#ffffff'], [4, '#f3dcff', '#ffffff'], [5, '#ffeccb', '#ffffff']]) for (const k of [0, 1]) set('cloud' + k, Array.from({ length: 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), puff(tint, colour), park);
+  // Turbo Tumble: toy rockets, big hoops and arrows that point the way. Sticky Situation: a garden with giant snails and flowers
+  set('rocket', [[-27, -8, -36, 1.2, .3], [30, -8, -118, 1.4, -.3], [-32, -8, -196, 1.7, .4], [29, -8, -262, 1.4, -.2]], null, 6); set('hoop', [[28, -7, -62, 1.2, .5], [-29, -7, -148, 1.5, -.5], [31, -7, -212, 1.4, .4], [-30, -7, -300, 1.6, -.3]], null, 6); set('pointer', [[-24, -8, -92, 1.1, .25], [25, -8, -168, 1.3, -.25], [-24, -8, -244, 1.2, .25]], null, 6);
+  set('snail_rose', [[-25, -7.4, -30, 1.3, .6], [28, -7.4, -156, 1.5, -.7], [-30, -7.4, -262, 1.8, .5]], null, 7); set('snail_sea', [[27, -7.4, -72, 1.4, -.5], [-28, -7.4, -196, 1.6, .7]], null, 7); set('flower_gold', [[29, -9, -28, 1.1, -.3], [-24, -9, -112, 1.3, .3], [32, -9, -232, 1.5, -.3]], null, 7); set('flower_white', [[-31, -9, -70, 1.4, .3], [24, -9, -116, 1, -.4], [-24, -9, -160, 1.1, .3], [27, -9, -292, 1.5, -.2]], null, 7);
+  for (const [park, tint, colour] of [[0, '#ffe3f0', '#ffffff'], [1, '#ffe2c4', '#ffffff'], [2, '#3a4f9a', '#7f9be0'], [3, '#dff6ff', '#ffffff'], [4, '#f3dcff', '#ffffff'], [5, '#ffeccb', '#ffffff'], [6, '#dff6ff', '#ffffff'], [7, '#f6dcff', '#ffffff']]) for (const k of [0, 1]) set('cloud' + k, Array.from({ length: park > 5 ? 12 : 9 }, (_, i) => [((i + k) % 2 ? 1 : -1) * rand(34, 80), rand(12, 32), 5 - (i * 2 + k) * 15, rand(1, 1.8), rand(-.4, .4)]), puff(tint, colour), park);
   if (level) { for (const o of level.objs) wear(o); weather(); }
 }
 async function loadArena(loader) {
@@ -2012,6 +2191,10 @@ const SOUNDS = {
   happy: [['@happy', .75], ...[0, 1, 2, 3, 4].map(i => ['@jump', .3, 1 + i * .05, i * HOP])],
   laugh: [['@laugh', .75]],
   rude: [['@rude', .6]],
+  boost: [['zip', .5, 1.15], ['whistleup', .35, 1.5, .02], ['@dash', .4, 1.1, .03]],
+  goo: [['splat', .4, 1], ['plop', .3, .9, .04]],
+  bump: [['pad', .5, 1.35], ['toy1', .35, 1.2, .02, .25], ['@oof', .4, 1.1, .03]],
+  geyser: [['splash', .45, 1.2], ['whistleup', .25, 1.2, 0, .4]],
   boom: [['pop', .9, .55], ['plop', .8, .6], ['bonk2', .5, .5]],
   beep: [['bonk', .75, 1.3], ['uipop', .7, .8]],
   go: [['whistle', .35, 1.1], ['partyhorn', .35, 1.1, .12], ['crowd-yay', .5, 1, .1], ['confetti', .45, 1]],
@@ -2028,7 +2211,7 @@ const SOUNDS = {
   hi: [['@hi', .7]],
 };
 // The song and how fast it plays. The lobby song comes back quicker for the final
-const SONGS = [['banana', 1], ['brassy', 1], ['house', 1], ['disco', 1.08]], PARTY = ['disco', 1], songNow = () => inHall() || stage() || !level ? PARTY : SONGS[level.i < 4 ? level.i : level.i - 4];
+const SONGS = [['banana', 1], ['brassy', 1], ['house', 1], ['disco', 1.08]], PARTY = ['disco', 1], songNow = () => inHall() || stage() || !level ? PARTY : SONGS[(level.i < 4 ? level.i : level.i - 4) % 4];
 const clips = {}, tracks = {}, files = {}, voices = {};
 // Where the sound starts and ends in a recording, and how loud it is there
 function measure(b, quiet1, window1) {
@@ -2249,8 +2432,8 @@ function control(B) {
   // Running: push toward the wished speed, measured against whatever we stand on
   if (inControl) {
     const base = P.wind.clone(); if (P.ground) base.add(P.groundV);
-    const dv = wish.clone().multiplyScalar(T.speed * P.speed * P.slow).sub(new V3(v.x - base.x, 0, v.z - base.z));
-    const a = P.held ? T.groundAccel * .3 : P.ground ? T.groundAccel : wish.lengthSq() > .01 ? T.airAccel : 4;
+    const dv = wish.clone().multiplyScalar(T.speed * P.speed * P.slow * P.pace).sub(new V3(v.x - base.x, 0, v.z - base.z));
+    const a = P.held ? T.groundAccel * .3 * P.grip : P.ground ? T.groundAccel * P.grip : wish.lengthSq() > .01 ? T.airAccel : 4;
     dv.clampLength(0, a * STEP); v.add(dv);
     P.lean.lerp(dv.divideScalar(STEP * T.groundAccel), .2);
     if (P.grab) { const d = pos(P.grab).sub(pos(B)); d.y = Math.atan2(-d.x, -d.z) - P.yaw; P.yaw += Math.atan2(Math.sin(d.y), Math.cos(d.y)) * .3; }
@@ -2258,7 +2441,7 @@ function control(B) {
       const d = Math.atan2(-wish.x, -wish.z) - P.yaw; P.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * .2;
     }
     if (P.jumpBuf > 0 && (P.ground || P.air < T.coyote) && !P.jumped && !P.grab && !P.held) {
-      v.y = T.jump + Math.max(0, P.ground ? P.groundV.y : 0); P.jumped = true; P.jumpBuf = 0; P.squashV += 7; sfx('jump', B);
+      v.y = T.jump * P.hop + Math.max(0, P.ground ? P.groundV.y : 0); P.jumped = true; P.jumpBuf = 0; P.squashV += 7; sfx('jump', B);
     }
     if (P.jumped && !hold && v.y > 4) v.y -= 40 * STEP;
     if (dive && !P.done && !P.held) {
@@ -2317,7 +2500,7 @@ function step() {
   for (const B of beans) if (through(B) && !B.P.away) leave(B);
   const live = alive().filter(B => !B.P.away);
   for (const B of live) if (B !== me && own(B)) { think(B); rivalGrab(B, live); chatty(B); }
-  for (const B of live) { probeGround(B); B.P.wind.set(0, 0, 0); }
+  for (const B of live) { probeGround(B); B.P.wind.set(0, 0, 0); B.P.pace = B.P.grip = B.P.hop = 1; }
   for (const f of level.steps) f();
   for (const B of live) { if (own(B)) reach(B, live); B.P.slow = 1; B.P.held = false; }
   for (const { P } of live) if (P.grab) { P.slow = P.grab.P.slow = T.gripSlow; P.grab.P.held = true; }
@@ -2589,7 +2772,7 @@ function render(dt, alpha) {
     domeView(dt);
   } else if (stage()) { // the podium, below the results
     const h = innerHeight; lens(wideView()); camera.position.set(0, 4.2, innerWidth < h ? 11 : 8); camera.lookAt(0, 2, -4); camera.setViewOffset(innerWidth, h, 0, -h * .17, innerWidth, h);
-  } else { lens(wideView()); if (camera.view?.enabled) camera.clearViewOffset(); camera.position.copy(cam.at).addScaledVector(dir, cam.d); camera.lookAt(cam.at); }
+  } else { const fast = watched().P.rush > 0 ? 9 : 0; cam.fast = Math.abs(fast - (cam.fast || 0)) < .05 ? fast : (cam.fast || 0) + (fast - (cam.fast || 0)) * Math.min(1, dt * (fast ? 9 : 3)); lens(wideView() + cam.fast); if (camera.view?.enabled) camera.clearViewOffset(); camera.position.copy(cam.at).addScaledVector(dir, cam.d); camera.lookAt(cam.at); }
   sky.position.copy(camera.position);
   if (!hall) { sun.target.position.copy(eye).setZ(eye.z - 8); sun.position.copy(sun.target.position).add(a2.set(16, 34, 14)); }
 

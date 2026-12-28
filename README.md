@@ -2,7 +2,7 @@
 
 # MONSTERDOME
 
-A silly 3D party platformer for laptops that runs in the browser. Twenty-five monsters, three races, four survival maps, and one crown. Every show draws three knockout rounds and a last-one-standing final at random.
+A silly 3D party platformer for laptops that runs in the browser. Twenty-five monsters, five races, four survival maps, and one crown. Every show draws three knockout rounds and a last-one-standing final at random.
 
 **Play:** https://stefanxg1.github.io/monsterdome/
 
@@ -22,4 +22,4 @@ WASD or arrows to run, Space to jump, move the mouse to look, hold left click to
 
 ## How it works
 
-The game is `index.html`: Three.js for graphics, Rapier for physics, and real recorded sounds in `sounds/` (all public domain, see [the credits](sounds/CREDITS.md)). The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. The arena of The Last Drop (`models/arena/`) comes from `blender/arena/`: its tiles, walls, slime-spitting heads, crowd and crown. The pieces of Candy Sprint, Punch Alley, Midnight Mayhem and the podium (`models/candy/`) come from `blender/candy/`. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
+The game is `index.html`: Three.js for graphics, Rapier for physics, and real recorded sounds in `sounds/` (all public domain, see [the credits](sounds/CREDITS.md)). The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. The arena of The Last Drop (`models/arena/`) comes from `blender/arena/`: its tiles, walls, slime-spitting heads, crowd and crown. The pieces of Candy Sprint, Punch Alley, Midnight Mayhem, Turbo Tumble, Sticky Situation and the podium (`models/candy/`) come from `blender/candy/`. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
