@@ -525,19 +525,29 @@ function windmill(z, speed, r = 4.3) {
     const at = Math.atan2(-p.x, -3.7); if ([.15, .3, .45].some(d => { const a = mod((simTime + d) * speed - at, Math.PI / 2); return Math.min(a, Math.PI / 2 - a) < .32; })) I.go = 0;
   });
 }
-// Gusts across the path, swapping sides
+// The white rings a fan breathes out: they grow, and fade in and out. now is how hard the fan blows, put(at, k) places a ring that is k (0 to 1) along its way
+function airRings(parent, n, sideways) {
+  const rings = Array.from({ length: n }, () => { const geo = new THREE.TorusGeometry(2.2, .11, 8, 40), m = new THREE.Mesh(sideways ? geo.rotateY(Math.PI / 2) : geo.rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); parent.add(m); level.extra.push(m); return m; });
+  return (speed, now, put) => rings.forEach((m, i) => { const k = mod(simTime * speed + i / n, 1); put(m.position, k); m.scale.setScalar(.8 + .45 * k); m.material.opacity = .8 * now * Math.sin(k * Math.PI); m.visible = m.material.opacity > .01; });
+}
+// Gusts across the path, swapping sides. Only the side that blows turns its fans, and shows its air
 function wind(z0, z1, strength) {
-  const n = 3;
+  const n = 3, fans = [];
   for (let i = 0; i < n * 2; i++) {
     const side = i % 2 ? 1 : -1, z = z0 + (z1 - z0) * ((i >> 1) + .5) / n;
-    const lie = new Q().setFromAxisAngle(Z, Math.PI / 2), blades = [0, 1, 2].map(k => ({ geo: new RoundedBoxGeometry(.2, 4.4, .7, 2, .08), mat: M.orange, q: new Q().setFromAxisAngle(new V3(1, 0, 0), k * Math.PI / 3) }));
-    add('fixed', [side * 10, -2.5, z], [{ geo: new THREE.CylinderGeometry(.3, .3, 9, 16), mat: M.pole }, { geo: new THREE.TorusGeometry(2.5, .3, 12, 36).rotateY(Math.PI / 2), mat: M.white, p: [0, 5, 0] }], { art: 'fan' });
-    mover(add('kin', [side * 10, 2.5, z], [{ geo: new THREE.SphereGeometry(.5, 16, 12), mat: M.gold }, ...blades], { art: 'blades' }), (t, q) => q.setFromAxisAngle(new V3(1, 0, 0), t * 9));
+    const lie = new Q().setFromAxisAngle(Z, Math.PI / 2), blades = [0, 1, 2].map(k => ({ geo: new RoundedBoxGeometry(.2, 4.4, .7, 2, .08), mat: M.orange, q: new Q().setFromAxisAngle(new V3(1, 0, 0), k * Math.PI / 3) })), f = { side, z, now: 0, turn: i };
+    const post = add('fixed', [side * 10, -2.5, z], [{ geo: new THREE.CylinderGeometry(.3, .3, 9, 16), mat: M.pole }, { geo: new THREE.TorusGeometry(2.5, .3, 12, 36).rotateY(Math.PI / 2), mat: M.white, p: [0, 5, 0] }], { art: 'fan' });
+    mover(add('kin', [side * 10, 2.5, z], [{ geo: new THREE.SphereGeometry(.5, 16, 12), mat: M.gold }, ...blades], { art: 'blades' }), (t, q) => q.setFromAxisAngle(new V3(1, 0, 0), f.turn));
+    f.rings = airRings(post.group.parent, 4, true); fans.push(f);
   }
   onStep(() => {
     const s = Math.sin(simTime * .9), gust = Math.sign(s) * Math.min(1, Math.abs(s) * 1.6) * strength, p = pBody.translation();
     for (const { P, pBody } of beans) { const q = pBody.translation(); if (q.z < z0 && q.z > z1) P.wind.x = gust; }
-    if (Math.abs(p.z - (z0 + z1) / 2) < 30 && Math.random() < .35) { burst(new V3(-Math.sign(gust) * rand(3, 9), rand(.3, 3), rand(z1, z0)), 1, ['#ffffff'], { spread: .1, up: .1, size: .07, life: 1 }); parts[(pi + N - 1) % N].v.x = gust * 3; }
+    for (const f of fans) {
+      const { side, z } = f; f.now += (Math.max(0, -side * gust / strength) - f.now) * .12; f.turn += f.now * .35; const seen = clamp((Math.abs(camera.position.z - z) - 3) / 4, 0, 1); // right beside the camera it would only be in the way
+      f.rings(.45, f.now * seen, (at, k) => at.set(side * (9.4 - 14.6 * k), 2.5, z));
+      if (f.now > .5 && seen > .5 && !quiet && Math.abs(p.z - z) < 30 && Math.random() < .3) { burst(new V3(side * rand(-1, 9), 2.5 + rand(-2, 2), z + rand(-2, 2)), 1, ['#ffffff'], { spread: .1, up: .1, size: .08, life: .7 }); parts[(pi + N - 1) % N].v.x = -side * 7; }
+    }
   });
 }
 // Moving floor. rows: for every row the way its three lanes go (1 on, -1 back), or one number for a row that pushes everybody sideways
@@ -1003,10 +1013,10 @@ function airlift(z0, z1, top, { x = 0, half = 3.4, every = 0, rest = 1.1, delay 
   const z = (z0 + z1) / 2, r = 2.6, blows = t => !every || mod(t + delay, every) > rest; let now = 1;
   add('fixed', [x, -4.6, z], [{ geo: new THREE.TorusGeometry(r, .4, 12, 40).rotateX(Math.PI / 2), mat: M.white }], { art: 'vent' });
   const fan = add('fixed', [x, -4.6, z], [{ geo: new THREE.BoxGeometry(4.4, .15, .8), mat: M.orange }, { geo: new THREE.BoxGeometry(.8, .15, 4.4), mat: M.orange }], { art: 'vent_blades' }).group; let turn = 0;
-  const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(2.2, .11, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); fan.parent.add(m); level.extra.push(m); return m; });
+  const rings = airRings(fan.parent, 4);
   onStep(() => {
     now += ((blows(simTime) ? 1 : 0) - now) * .12; turn += now * .35; fan.rotation.y = turn;
-    rings.forEach((m, i) => { const k = mod(simTime * .8 + i / 4, 1); m.position.set(x, -4 + k * (top + 5.2), z); m.scale.setScalar(.8 + .45 * k); m.material.opacity = .8 * now * Math.sin(k * Math.PI); });
+    rings(.8, now, (at, k) => at.set(x, -4 + k * (top + 5.2), z));
     if (now > .5 && !quiet && Math.random() < .3) burst(new V3(x + rand(-r, r), rand(-4, top - 1), z + rand(-r, r)), 1, ['#ffffff'], { spread: .1, up: 7, size: .08, life: .7 });
   });
   zone((B, q, P) => {
