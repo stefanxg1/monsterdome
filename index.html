@@ -157,8 +157,8 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #win{position:fixed;inset:7vh 16px auto;display:grid;justify-items:center;pointer-events:none}
 #win>div{display:grid;justify-items:center;pointer-events:auto;text-align:center;padding:0 34px 26px;min-width:min(480px,100%);animation:drop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes drop{from{transform:translateY(-60px) scale(.8)}}
 #win h2{font-size:58px;margin:-26px 0 6px;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:none;transform:rotate(-2deg)}#win p{margin:6px 0 16px;font-size:18px;max-width:46ch}
-#roster{display:grid;grid-template-columns:repeat(6,62px);justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
-#roster i{width:62px;height:58px;border-radius:16px;border:3px solid var(--ink);background-color:#8a4bee!important}#roster .me{background-color:var(--sun)!important;box-shadow:0 0 0 3px #fff}#roster .lost{filter:grayscale(1);opacity:.4}
+#roster{display:grid;grid-template-columns:repeat(10,minmax(0,62px));justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
+#roster i{height:58px;border-radius:16px;border:3px solid var(--ink);background-color:#8a4bee!important}#roster .me{background-color:var(--sun)!important;box-shadow:0 0 0 3px #fff}#roster .lost{filter:grayscale(1);opacity:.4}
 
 #xp{display:grid;justify-items:center;gap:12px;margin:0 0 20px;font:400 21px/1.2 var(--show)}#xp>b{font-weight:400;font-size:26px;color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}#xp .xpbar{font-size:17px;width:410px;max-width:100%;margin:6px 0 4px 10px}#xp p{display:flex;align-items:center;gap:8px;margin:0;font:400 20px/1.2 var(--show)}#xp img{width:56px;height:56px;margin:-8px 0}
 
@@ -706,7 +706,7 @@ function arena() {
     layers.push({ y, list, base: new THREE.Color(colours[n]), group: o.group });
   }
   // How it looks: the Blender tiles, or plain ones until those are in
-  let shards = null, broken = []; const SHARDS = 72, at = [];
+  let shards = null, broken = []; const SHARDS = 120, at = [];
   const crowd = (geo, mat, n, to) => { const im = new THREE.InstancedMesh(geo, mat, n); im.receiveShadow = true; im.frustumCulled = false; to.add(im); return im; };
   level.dress = () => {
     for (const L of layers) {
@@ -1373,8 +1373,8 @@ function makeBean() {
   beans.push(B); return B;
 }
 const me = makeBean(), { P, pBody, bean } = me;
-const RIVALS = matchMedia('(pointer:coarse)').matches ? 7 : 11; // fewer on phones
-for (let i = 0; i < RIVALS; i++) makeBean();
+const MOST = 20; // monsters in every game, you included: friends first, bots in the empty places
+while (beans.length < MOST) makeBean();
 const rivals = beans.slice(1);
 const vel = B => new V3().copy(B.pBody.linvel()), pos = B => new V3().copy(B.pBody.translation());
 const marker = new THREE.Mesh(new THREE.ConeGeometry(.2, .34, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: '#ff3d8b' })); scene.add(marker);
@@ -1402,7 +1402,7 @@ const survival = () => !!LEVELS[level.i].survival, alive = () => beans.filter(B 
 const through = B => B.P.done && !B.P.lost && !!level.finish && !!show && show.phase !== 'board';
 const shuffle = (a, roll = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = roll(i) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const GRID = [[0, 2.2], [-4.4, 2.2], [4.4, 2.2], ...[-5.1, -1.7, 1.7, 5.1].map(x => [x, -.4]), ...[-5, -2.5, 0, 2.5, 5].map(x => [x, -3])];
+const GRID = [[0, 2.2], [-4.4, 2.2], [4.4, 2.2], ...[-5.1, -1.7, 1.7, 5.1].map(x => [x, -.4]), ...[-5, -2.5, 0, 2.5, 5].map(x => [x, -3]), [-2.2, 2.2], [2.2, 2.2], ...[-5.5, -3.3, -1.1, 1.1, 3.3, 5.5].map(x => [x, -5.4])];
 function restart() {
   counted = ''; Object.assign(race, { count: 3, on: false, time: 0, finished: 0, over: false }); $('win').hidden = true;
   for (const f of level.resets) f();
@@ -1414,7 +1414,7 @@ function restart() {
     if (!i) B.slot = G[0]; else if (inIt) B.slot = slots.pop();
     if (party?.k && inIt && !cheer) B.slot = shuffle(G.slice(0, here.length), k => dice(k + .5))[party.seats.filter(o => here.includes(o)).indexOf(B)];
     B.net = null;
-    if (cheer) { const k = show.order.indexOf(B), a = (k - 7) * .27; B.slot = k < 3 ? [PODIUM[k][0], -4, PODIUM[k][1], Math.PI] : [Math.sin(a) * 9, -1 - Math.cos(a) * 7.5, 0, Math.PI - a * .6]; B.P.done = i > 0 && !B.peer; }
+    if (cheer) { const k = show.order.indexOf(B), back = k > 11, a = (k - (back ? 15.5 : 7)) * .27, far = back ? 11 : 9; B.slot = k < 3 ? [PODIUM[k][0], -4, PODIUM[k][1], Math.PI] : [Math.sin(a) * far, -1 - Math.cos(a) * (far - 1.5), 0, Math.PI - a * .6]; B.P.done = i > 0 && !B.peer; }
     if (i) { const skill = show ? show.skill[i] : Math.random(); B.P.speed = .9 + .1 * skill; B.ai = { skill, lane: rand(-1, 1), side: Math.random() < .5 ? -1 : 1, n: Math.random() * 60 | 0, delay: rand(.05, .45), roll: 0, door: {}, padErr: {}, home: [rand(-6, 6), rand(4, 12)] }; }
     respawn(B);
   });
@@ -1432,9 +1432,9 @@ function dressRivals() {
 const place = B => stage() ? 1 + show.order.indexOf(B) : B.P.rank || 1 + race.finished + alive().filter(o => o !== B && !o.P.rank && o.pObj.p1.z < B.pObj.p1.z).length;
 
 /* ───────── The show: three knockout rounds, races and survival maps, then a survival final and one crown ───────── */
-const cuts = () => beans.length > 8 ? [9, 6, 4] : [6, 4, 3], ROUND_LIMIT = 120;
+const CUTS = [15, 10, 6], ROUND_LIMIT = 120;
 let show = null, watching = null;
-const called = B => B.name || SKINS[B.skin].name, cutAt = r => Math.min(cuts()[r], show.field.length - 1), cut = () => cutAt(show.round), upNext = () => LEVELS[show.list[show.round + 1]], stillIn = () => show.field.includes(me) && !P.out;
+const called = B => B.name || SKINS[B.skin].name, cutAt = r => Math.min(CUTS[r], show.field.length - 1), cut = () => cutAt(show.round), upNext = () => LEVELS[show.list[show.round + 1]], stillIn = () => show.field.includes(me) && !P.out;
 function startShow() {
   show = { round: 0, list: playlist(), field: [...beans], order: [], skill: beans.map(() => Math.random()), phase: 'play', clock: 0, t: 0, auto: false, finalists: beans.length };
   crown.removeFromParent(); $('win').hidden = true; dressRivals(); loadLevel(show.list[0]);
@@ -1498,7 +1498,6 @@ const crown = new THREE.Group();
    Everyone runs the whole level. You control your own monster, so it never lags; the host also runs the bots
    and decides places and rounds. All of it travels as "presence" in a live room named after the party code.
    On claude.ai the room is the page's own; anywhere else browsers connect straight to the host with PeerJS. */
-const MOST = 10; // players in one party, the host included
 const STATES = ['run', 'dive', 'knock', 'getup'], PHASES = ['play', 'after', 'board', 'end'], CODE = 'BCDFGHJKMNPQRTVWXY346789';
 const cent = x => Math.round(x * 100) / 100, wait = ms => new Promise(ok => setTimeout(ok, ms)), nick = n => String(n ?? '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 12);
 const seated = list => (Array.isArray(list) ? list : []).map(i => party.seats[i]).filter(Boolean);
@@ -1569,10 +1568,11 @@ function net(dt) {
 
 /* The lobby: before the show, everyone in the party stands together on the start line. It is only for show, so no physics. */
 const inLobby = () => paused && !!party && !party.k, folk = new Map(); // player id -> { B, spot, y, v, name, e }
-const SPOTS = [[0, 1.5], [-1.8, .75], [1.8, .75], [-1, -1.05], [1, -1.05], [-3.1, -.55], [3.1, -.55], [0, -2.75], [-2.25, -2.6], [2.25, -2.6]]; // x, z on the stage: yours is in front
+const SPOTS = [[0, 1.5], [-1.8, .75], [1.8, .75], [-1, -1.05], [1, -1.05], [-3.1, -.55], [3.1, -.55], [0, -2.75], [-2.25, -2.6], [2.25, -2.6],
+  [-3.6, 1.1], [3.6, 1.1], [-4.9, -.3], [4.9, -.3], [-4.3, -2.4], [4.3, -2.4], [-1, -4.6], [1, -4.6], [-2.9, -4.1], [2.9, -4.1]]; // x, z on the stage: yours is in front
 const puff = f => burst(a1.copy(f.B.bean.position), 16, ['#ffffff', '#ffd43b', '#ff3d8b'], { spread: 3, up: 3.5, size: .16, life: .6, g: -5 });
 function gather(list) {
-  const here = list.filter(p => !party.missed || !p.presence.p).slice(0, MOST - 1); if (here.length > rivals.length) grow();
+  const here = list.filter(p => !party.missed || !p.presence.p).slice(0, MOST - 1);
   for (const [id, f] of folk) if (!here.some(p => p.peer === id)) { puff(f); f.B.lob = null; folk.delete(id); }
   for (const { peer, presence: { n, s, e } } of here) {
     const skin = clamp(s | 0, 0, SKINS.length - 1); let f = folk.get(peer);
@@ -1607,8 +1607,8 @@ function follow(h, now) {
   const seat = h.q.findIndex(q => q[0] === party.id);
   if (seat < 0) { party.missed = h.k; if (party.k) { const k = h.k; toLobby(); party.missed = k; } return; } // joined too late, or was away too long
   if (h.k !== party.k) {
-    grow(); const rest = [...rivals]; party.k = h.k; party.r = -1; party.seed = h.s | 0;
-    party.seats = h.q.slice(0, 12).map(([peer, skin, hue], i) => { if (i === seat) return me; const B = rest.shift(); B.peer = peer || null; B.name = null; B.seen = B.heard = now; setSkin(B, clamp(skin | 0, 0, SKINS.length - 1), +hue || 0); return B; });
+    const rest = [...rivals]; party.k = h.k; party.r = -1; party.seed = h.s | 0;
+    party.seats = h.q.slice(0, MOST).map(([peer, skin, hue], i) => { if (i === seat) return me; const B = rest.shift(); B.peer = peer || null; B.name = null; B.seen = B.heard = now; setSkin(B, clamp(skin | 0, 0, SKINS.length - 1), +hue || 0); return B; });
   } else h.q.forEach(([peer], i) => { const B = party.seats[i]; if (B && B !== me && !peer && B.peer) B.peer = B.name = B.net = null; });
   if (h.r !== party.r) {
     party.r = h.r; party.off = null; $('win').hidden = true;
@@ -1636,9 +1636,8 @@ function pace(dt) {
   const behind = now / 1000 + party.off + .05 - simTime;
   return behind > .4 ? dt + Math.min(behind, .13) : behind < -.4 ? 0 : dt * (1 + clamp(behind, -.15, .15));
 }
-function grow() { while (beans.length < 12) { const B = makeBean(); B.pBody.setEnabled(false); B.P.out = true; rivals.push(B); setSkin(B, 0); } }
 function startParty() {
-  grow(); const now = performance.now(), friends = others().slice(0, MOST - 1);
+  const now = performance.now(), friends = others().slice(0, MOST - 1);
   party.k = party.shows = (party.shows || 0) + 1; party.r = 0; party.seed = Math.random() * 1e9 | 0; party.seats = [...beans];
   rivals.forEach((B, i) => { const p = friends[i]; B.peer = p ? p.peer : null; B.name = p ? nick(p.presence.n) : null; B.seen = B.heard = now; B.last = null; if (p) setSkin(B, clamp(p.presence.s | 0, 0, SKINS.length - 1)); });
   startShow(); if (paused) closeMenu();
