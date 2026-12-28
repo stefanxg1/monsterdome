@@ -215,7 +215,7 @@ const T = {
   diveForward: 2, diveMax: 9.2, diveUp: 3.6, diveGrip: .55, diveLie: .3,
   uprightSpring: 170, uprightDamp: 13,      // underdamped, so the body wobbles
   jelly: .8, settle: 1.6,                   // how much bodies bend, stretch and ripple, and how quickly that dies down; only for show
-  knockAt: 7.8, knockUp: 4, knockExtra: 2.5, knockSpin: 7, knockMin: .8, knockMax: 2.6,
+  knockAt: 7.8, diveKnock: 4.5, knockUp: 4, knockExtra: 2.5, knockSpin: 7, knockMin: .8, knockMax: 2.6,
 };
 const STEP = 1 / 60, UP = new V3(0, 1, 0);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -422,8 +422,16 @@ function ballRamp(z0, every, push) {
   const balls = Array.from({ length: 9 }, (_, i) => add('dyn', [0, -40 - i * 4, z0 - 15], [ball(1.15, M.ball)], { density: .45, bounce: .35, damp: .5, art: 'gumball' }));
   const hide = b => { b.body.setEnabled(false); b.group.visible = false; };
   balls.forEach(hide);
-  let timer = 0, next = 0;
+  let timer = 0, next = 0; const axis = new V3(), n = new V3();
+  const posts = [[-3.2, 6], [3.2, 6], [0, -2], [-3.6, -9], [3.6, -9]].map(([x, a]) => [x, at(x, a, 0)[2], .95]); dodge(() => [...posts, ...balls.filter(b => b.body.isEnabled()).map(b => { const p = b.body.translation(), v = b.body.linvel(); return [p.x + v.x * .3, p.z, 1.35]; })], 5, 9);
   onStep(() => {
+    // A ball that rolls into you knocks you over. One you walk into can be pushed, but that is slow going.
+    for (const b of balls) if (b.body.isEnabled()) {
+      const c = b.body.translation(), v = b.was || b.body.linvel(); b.was = b.body.linvel();
+      for (const B of beans) { const { P } = B; if (P.out || P.away || P.done || !own(B) || P.state === 'knock' || P.state === 'getup') continue; const p = pos(B); if (Math.abs(p.z - c.z) > 2.2 || Math.abs(p.x - c.x) > 2.2) continue;
+        axis.copy(UP).applyQuaternion(qa.copy(B.pBody.rotation())); n.copy(p).sub(c); n.addScaledVector(axis, -clamp(n.dot(axis), -HALF, HALF)); const d = n.length(); if (d > 1.15 + RAD + .12) continue; n.divideScalar(d || 1);
+        if (v.x * n.x + v.y * n.y + v.z * n.z > 2.2) knock(B, n); else if (B.in.wish.dot(n) < -.2) P.pace = Math.min(P.pace, .45); }
+    } else b.was = null;
     for (const b of balls) if (b.body.isEnabled()) { const p = b.body.translation(); if (p.z > z0 + 3 || p.y < -9) hide(b); }
     if ((timer -= STEP) > 0) return;
     timer = every;
@@ -2542,6 +2550,22 @@ function knock(B, dv) {
 }
 
 const own = B => !party?.k || B === me || (party.host && !B.peer);
+// The sideways knock of the last step (by), and whether a wall or an obstacle gave it (hard). The ground never does, however hard we land or brake on it:
+// that is whatever faces up, or is lower than our middle, like the edge of the next piece of floor. Anything bouncy is an obstacle from every side.
+const bodies = new Set(beans.map(B => B.pCol.handle)), wallRay = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
+function bumped(B, was) {
+  const { P, pBody, pCol } = B, now = vel(B), dv = now.clone().sub(was).setY(0), by = new V3(); let ground = false, hard = false, any = false; if (dv.lengthSq() < .04) return { by, hard };
+  const p = pBody.translation();
+  world.contactPairsWith(pCol, c => world.contactPair(pCol, c, (m, flip) => {
+    let j = 0; for (let i = m.numContacts(); i--;) j += m.contactImpulse(i); if (j <= 0) return; any = true;
+    const n = m.normal(), s = (flip ? 1 : -1), x = n.x * s, y = n.y * s, z = n.z * s, side = Math.hypot(x, z), other = bodies.has(c.handle);
+    if (!other && !(c.restitution() > 0)) { Object.assign(wallRay.origin, p); wallRay.dir.x = -x / side; wallRay.dir.z = -z / side; if (y > .5 || c.castRay(wallRay, 1.6, true) < 0) { ground = true; return; } }
+    by.x += x * j / MASS; by.z += z * j / MASS; if (!other) hard = true;
+  }));
+  const most = by.length(); if (!any) by.copy(dv); else if (most > 0) { by.divideScalar(most); by.multiplyScalar(clamp(dv.dot(by), 0, most * 1.5)); }
+  if (ground && !hard && P.state === 'dive') { const v0 = Math.hypot(was.x, was.z), lost = v0 - Math.hypot(now.x, now.z); if (lost > 3.7) { const k = (v0 - 3.7) / v0; pBody.setLinvel({ x: was.x * k, y: now.y, z: was.z * k }, true); } } // from high up we slide on as after any other dive
+  return { by, hard };
+}
 function step() {
   simTime += STEP;
   if (race.on) { if (!ended() || show) race.time += STEP; } else if ((race.count -= STEP) <= 0) race.on = true;
@@ -2561,9 +2585,9 @@ function step() {
   world.step();
   for (const o of moving) sync(o);
   live.forEach((B, i) => {
-    // Any sudden sideways change of speed in the step was a collision. Hard enough, and we go limp.
-    B.P.hit.multiplyScalar(.7).add(vel(B).sub(before[i]).setY(0));
-    if (own(B) && B.P.hit.length() > T.knockAt * (B.P.padded === simTime ? 1.8 : 1) && B.P.state !== 'knock') knock(B, B.P.hit);
+    // Bumped into something hard enough, and we go limp. A dive needs less for that, but only against walls and obstacles.
+    if (!own(B)) return; const { P } = B, { by, hard } = bumped(B, before[i]); P.hit.multiplyScalar(.7).add(by);
+    if (P.state !== 'knock' && P.hit.length() > (hard && P.state === 'dive' ? T.diveKnock : T.knockAt) * (P.padded === simTime ? 1.8 : 1)) knock(B, P.hit);
   });
   // A dive into somebody bowls them over
   live.forEach((A, i) => {
