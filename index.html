@@ -1865,13 +1865,13 @@ function playerInput() {
 const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true, gold: 0, passes: {}, day: '' };
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
 
-/* ───────── Battle pass: every show earns XP, every level gives gold or a monster ───────── */
+/* ───────── Battle pass: every show earns XP, practice does not, every level gives gold or a monster ───────── */
 // A placeholder is a monster that is still to come. Give it the name of one in SKINS once that exists
 const PASSES = { frostfall: { season: 1, name: 'Frostfall', top: 21, monsters: { 4: 'Reindeer', 8: 'Icebreaker', 12: 'Jingle', 16: 'Santa', 21: 'Snowmancer' }, chests: [6, 10, 14, 18] } }, PASS = 'frostfall', pass = PASSES[PASS];
 const giftAt = l => l in pass.monsters ? { monster: pass.monsters[l] || 'Mystery Monster', soon: !pass.monsters[l] } : pass.chests.includes(l) ? { gold: 250, chest: true } : { gold: 100 };
 const toNext = l => Math.min(80 + 20 * l, 500); // XP from level l to the one after it
 function passNow() { let level = 1, xp = save.passes[PASS]; while (level < pass.top && xp >= toNext(level)) xp -= toNext(level++); return { level, xp, need: level < pass.top ? toNext(level) : 0 }; }
-let run = { got: 0, gifts: [], done: new Set() }; // what this show, or this go at a practice level, has earned
+let run = { got: 0, gifts: [], done: new Set() }; // what this show has earned
 function gain(n) {
   const was = passNow().level; save.passes[PASS] += n; run.got += n;
   for (let l = was + 1; l <= passNow().level; l++) { const g = giftAt(l); save.gold += g.gold || 0; run.gifts.push(l); }
@@ -1892,11 +1892,10 @@ function tally() {
   if (!isIn || !show.wasIn || decider() || show.phase === 'end') return;
   played(r); award('through' + r, [25, 35, 50][r]); if (!survival() && P.rank === 1) award('first' + r, 20);
 }
-function practised(best) { run = { got: 0, gifts: [], done: new Set() }; gain(best ? 25 : 10); }
 const xpBar = ({ level, xp, need }) => `<div class="xpbar"><em><b>${level}</b></em><span>Battle Pass Level</span><span>${need ? `${xp} / ${need} XP` : 'Complete!'}</span><u><i style="width:${need ? xp / need * 100 : 100}%"></i></u></div>`;
 const giftPic = l => { const g = giftAt(l), skin = g.soon || !g.monster ? null : SKINS.find(s => s.name === g.monster); return skin ? `images/monsters/${skin.file}.webp?v=${ART}` : `images/pass/${g.monster ? 1 + Object.keys(pass.monsters).indexOf(String(l)) : g.chest ? 'chest' : 'gold'}.webp?v=${ART}`; };
-function drawXp() { // on the results
-  $('xp').hidden = !run.got; if (!run.got) return;
+function drawXp() { // on the results of a show. In practice, run still holds what the last show earned
+  $('xp').hidden = !show || !run.got; if ($('xp').hidden) return;
   const gifts = run.gifts.map(l => { const g = giftAt(l); return `<img src="${giftPic(l)}" alt="">${g.gold ? `${g.gold} Gold` : g.monster}`; });
   $('xp').innerHTML = `<b>+${run.got} XP${run.daily ? ' With Today’s Bonus' : ''}</b>${xpBar(passNow())}${gifts.length ? `<p>Level Up!${gifts.join('')}</p>` : ''}`;
 }
@@ -2818,7 +2817,6 @@ function eliminate(B) {
 function survived() {
   if (show) return sfx(P.rank === 1 ? 'win' : 'out');
   const best = save.best[level.i], better = !best || race.time > best; if (better) { save.best[level.i] = race.time; store(); }
-  if (race.time >= 20) practised(better); else run.got = 0;
   showResult(P.rank === 1 ? 'Last One Standing!' : 'Splat!', `${nth(P.rank)} of ${beans.length}. You lasted ${race.time.toFixed(1)} seconds.`);
 }
 function showResult(title, text) {
@@ -2837,7 +2835,6 @@ function progress(B) {
   if (B !== me) return;
   const best = save.best[level.i], better = !best || race.time < best; if (better) { save.best[level.i] = race.time; store(); }
   if (show) return sfx(P.rank === 1 ? 'win' : 'finish');
-  practised(better);
   showResult(P.rank === 1 ? 'You Won!' : 'You Made It!', `${nth(P.rank)} of ${beans.length} in ${race.time.toFixed(1)} seconds, with ${P.falls} ${P.falls === 1 ? 'knockdown' : 'knockdowns'}.`);
 }
 
