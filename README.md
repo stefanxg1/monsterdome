@@ -16,11 +16,13 @@ The hanger at the top opens the locker, where you pick your monster and your nam
 
 ## Battle pass
 
-The crown at the top opens the battle pass, and so does the badge with your level and XP in the bottom left of the play page. Season 1 is **Frostfall**: 21 levels with gold, chests of gold and five new monsters: Reindeer at level 4, Icebreaker at 8, Jingle at 12, Santa at 16 and Snowmancer at 21. Reaching the level puts the monster in your locker.
+The crown at the top opens all battle passes, four cards in a row. One pass is active at a time, and only that one earns XP; the others keep their progress. A card opens the rewards of its pass, and the arrow there leads back. The badge with your level and XP in the bottom left of the play page goes straight to the active pass. Season 1 is **Frostfall**: 21 levels with gold, chests of gold and five new monsters: Reindeer at level 4, Icebreaker at 8, Jingle at 12, Santa at 16 and Snowmancer at 21. Reaching the level puts the monster in your locker.
 
 Every show earns XP: 25 for playing a round, 25, 35 and 50 for getting through rounds one to three, 20 for coming first in a race and 150 for the crown. Playing with a friend makes that a quarter more, and the first show of the day adds 100. Practice earns no XP, only best times. Progress is kept in your browser, like your crowns.
 
-The logo and the backdrop of a season are `images/pass/<season>.webp` and `<season>-wide.webp`. The stage, the snow around it and the falling flakes are 3D, in `winter` in `index.html`. The backdrop of the play page and the locker is `images/lobby.webp`; the lake of slime in front of it is 3D and ends at the rim painted in the picture, so a new picture may need another shoreline in `lake.goo`. The podium after a show stands in the same lake, in front of the same picture; its drums, stages and confetti are in `FINALE` in `index.html`.
+Season 2, **Cursed Hollow**, only has its card so far. To open it, replace `soon: true` in `PASSES` with its levels, monsters and chests, and add its logo and backdrop.
+
+The logo, the backdrop and the card of a season are `images/pass/<season>.webp`, `<season>-wide.webp` and `<season>-card.webp`. The stage, the snow around it and the falling flakes are 3D, in `winter` in `index.html`. The backdrop of the play page and the locker is `images/lobby.webp`; the lake of slime in front of it is 3D and ends at the rim painted in the picture, so a new picture may need another shoreline in `lake.goo`. The podium after a show stands in the same lake, in front of the same picture; its drums, stages and confetti are in `FINALE` in `index.html`.
 
 To put a real monster in the pass, add it to `SKINS` with the season as the last word of its line, and write its name in `PASSES` in `index.html`.
 

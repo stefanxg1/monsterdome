@@ -33,9 +33,9 @@ kbd svg{height:16px}.wasd{display:grid;grid-template-columns:repeat(3,22px);gap:
 
 /* Lobby: sized like the drawing it comes from, 1672 by 941, where 1rem is 100 of its pixels */
 html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
-#c{transition:filter .35s,transform .35s}body:is([data-at=choose],[data-at=join],[data-at=practice]) #c{filter:blur(.05rem) saturate(1.1);transform:scale(1.02)}
+#c{transition:filter .35s,transform .35s}body:is([data-at=choose],[data-at=join],[data-at=practice],[data-at=passes]) #c{filter:blur(.05rem) saturate(1.1);transform:scale(1.02)}
 #menu{position:fixed;inset:0;pointer-events:none;color:#fff}#menu>*{position:absolute;margin:0;pointer-events:auto}
-#menu::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .35s;background:linear-gradient(#3b1588cc,#4a1fa066 40%,#4a1fa000 75%)}body:is([data-at=choose],[data-at=join],[data-at=practice]) #menu::before{opacity:1}body[data-at=pause] #menu::before{opacity:1;background:#2a0d5eb0}
+#menu::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .35s;background:linear-gradient(#3b1588cc,#4a1fa066 40%,#4a1fa000 75%)}body:is([data-at=choose],[data-at=join],[data-at=practice],[data-at=passes]) #menu::before{opacity:1}body[data-at=pause] #menu::before{opacity:1;background:#2a0d5eb0}
 #logo{left:.24rem;top:.16rem;width:2.6rem}#logo img{display:block;width:100%;height:auto}
 #tabs{left:50%;top:.2rem;translate:-50%;display:flex;gap:.06rem;padding:.06rem;background:#3a1488;border:var(--line);border-radius:.36rem;box-shadow:inset 0 .05rem 0 #260a63,0 .05rem 0 #2a0d5e44}
 #tabs button{width:1.24rem;min-height:.66rem;padding:0 0 .04rem;display:grid;place-items:center;color:#d9c6ff;background:none;box-shadow:none;border-color:transparent;border-radius:.28rem}#tabs svg{width:.4rem;height:.4rem;transition:transform .2s cubic-bezier(.3,2,.5,1)}
@@ -53,7 +53,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 .shiny{overflow:hidden}.shiny::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-40%;width:22%;background:#ffffff80;transform:skewX(-20deg);pointer-events:none}.shiny:hover::after{left:130%;transition:left .6s ease-out}
 
 /* Screens with a title: how to play, which level, party code */
-#choose,#practice,#joining{inset:0;pointer-events:none!important}#choose>*,#practice>*,#joining>*{pointer-events:auto}
+#choose,#practice,#joining,#passes{inset:0;pointer-events:none!important}#choose>*,#practice>*,#joining>*,#passes>*{pointer-events:auto}
 .head{position:absolute;left:0;right:0;top:1.2rem;text-align:center;pointer-events:none!important}.head h2{display:inline-block;position:relative;font-size:.72rem;text-shadow:0 .06rem 0 var(--ink)}.head p{font:800 .235rem/1.3 Nunito,system-ui,sans-serif;color:#e6d8ff;margin-top:.06rem}
 .head h2::before,.head h2::after{content:"";position:absolute;top:0;width:.46rem;height:.56rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56'%3E%3Cpath d='M22 7l15 15M6 40l24 2' stroke='%23ffc81f' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}.head h2::before{left:-.72rem}.head h2::after{right:-.72rem;transform:scaleX(-1)}
 .deals{position:absolute;left:0;right:0;top:2.74rem;display:flex;justify-content:center;gap:.2rem}
@@ -83,6 +83,18 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 .tiles button[aria-pressed=true]{--c:var(--sun);--d:#e08a00;color:var(--ink);transform:scale(1.05) rotate(-2deg);box-shadow:inset 0 -.06rem 0 var(--d),0 0 0 3px #fff;z-index:1}.tiles button[aria-pressed=true]:hover{transform:scale(1.09) rotate(-3deg)}
 #who1{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.16rem;margin-top:.2rem;font:400 .22rem var(--show)}#menu #hostname{height:.58rem}
 
+/* All battle passes: four cards in a row, and more rows to scroll to. Fewer than four stand in the middle */
+#passlist{position:absolute;inset:2.4rem 0 0;list-style:none;margin:0;padding:.24rem max(.3rem,50% - 7.92rem) .6rem;display:grid;grid-template-columns:repeat(auto-fit,3.76rem);grid-auto-rows:3.95rem;justify-content:center;align-content:start;gap:.26rem;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a98af0 transparent;mask:linear-gradient(#0000,#000 .2rem calc(100% - .5rem),#0000);animation:cards .4s cubic-bezier(.2,1.3,.4,1)}@keyframes cards{from{transform:translateY(.5rem);opacity:0}}
+#passlist li{--deep:#33208f;position:relative;overflow:hidden;border-radius:.44rem;background:var(--deep);box-shadow:0 0 0 .05rem #d3bcff,0 .1rem 0 .05rem #2a0d5e66;transition:transform .25s cubic-bezier(.2,1.8,.4,1),box-shadow .2s}#passlist img{display:block;width:100%;transition:transform .3s cubic-bezier(.2,2,.4,1)}#passlist li::after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(#0000,var(--deep) 72%);pointer-events:none}
+#passlist .on{box-shadow:0 0 0 .07rem #fff6d8,0 0 0 .12rem var(--sun),0 0 .4rem .16rem #ffc81fb0}#passlist li:not(.soon):is(:hover,:has(.open:focus-visible)){transform:translateY(-.06rem) scale(1.02);z-index:1}#passlist li:not(.soon):hover img{transform:scale(1.04)}#passlist li:not(.soon,.on):hover,#passlist li:has(.open:focus-visible){box-shadow:0 0 0 .08rem #fff,0 .16rem 0 .06rem #2a0d5e66}#passlist li:has(.open:active){transform:scale(.985)}
+#passlist .open{position:absolute;inset:0;z-index:2;min-height:0;border:0;border-radius:inherit;background:none;box-shadow:none;transform:none;filter:none;outline:none}
+#passlist .foot{position:absolute;left:.24rem;right:.2rem;bottom:.2rem;z-index:3;height:.56rem;display:flex;align-items:center;justify-content:center;gap:.18rem;pointer-events:none;font:400 .23rem/1.1 var(--show)}#passlist .foot button{pointer-events:auto;flex:1;min-height:.56rem;padding:0 .2rem .05rem;font-size:.27rem;border-radius:.24rem}
+#passlist .foot p{flex:1;display:grid;grid-template-columns:1fr auto;gap:.06rem}#passlist u{grid-column:1/3;height:.17rem;padding:.025rem;border-radius:.1rem;background:#160640}#passlist u i{display:block;height:100%;min-width:.12rem;border-radius:.1rem;background:linear-gradient(#ffe682 0 38%,var(--sun) 38%)}
+#passlist .more{flex:none;width:.5rem;height:.5rem;padding:.07rem;color:var(--violet);background:var(--cream);border-radius:50%;box-shadow:0 .04rem 0 #160640;transition:transform .2s cubic-bezier(.3,2,.5,1)}#passlist li:hover .more{transform:translateX(.04rem) scale(1.08)}
+#passlist .active{position:absolute;left:.16rem;top:.16rem;z-index:3;display:flex;align-items:center;gap:.08rem;padding:.06rem .2rem .09rem .14rem;pointer-events:none;font:400 .24rem/1.2 var(--show);background:#158a35;border:.035rem solid var(--ink);border-radius:.3rem;box-shadow:inset 0 .03rem 0 #ffffff59}#passlist .active svg{width:.24rem;height:.24rem}
+#passlist .soon{--deep:#1b1446;box-shadow:0 0 0 .05rem #8f78c9,0 .1rem 0 .05rem #2a0d5e66}#passlist .soon img{filter:saturate(.75) brightness(.72)}#passlist .soon b{display:flex;align-items:center;gap:.1rem;padding:.09rem .24rem .12rem .18rem;font-weight:400;font-size:.25rem;color:#e9dcff;background:#35137f;border:.03rem solid #8f78c9;border-radius:.3rem}#passlist .soon b svg{width:.26rem;height:.26rem}
+#allpasses{left:.44rem;top:1.95rem;bottom:auto;translate:none;min-width:0;width:.68rem;height:.64rem;padding:0 0 .05rem;border-radius:.22rem}#allpasses svg{width:.34rem;height:.34rem}#allpasses:hover svg{transform:translateX(-.04rem)}#passon{left:1.26rem;top:1.95rem;min-height:.64rem;padding:0 .34rem .05rem;font-size:.27rem;border-radius:.22rem}
+
 /* Battle pass: the season on the left, the next monster on the stage, all rewards in a row along the bottom */
 #pass{inset:0;pointer-events:none!important}#pass button{pointer-events:auto}#pass>*{position:absolute}
 #season{left:1.31rem;top:2.67rem;width:5.2rem;margin:0;line-height:0}#season img{width:100%;filter:drop-shadow(0 .06rem 0 #2a0d5e55)}
@@ -103,7 +115,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #track>button{position:absolute;top:52%;translate:0 -50%;width:.56rem;min-height:.74rem;padding:0 0 .05rem;display:grid;place-items:center;border-radius:.2rem}#track>button svg{width:.28rem;height:.28rem}#track>button:disabled{--c:#a58cd6;--d:#7d62b5;pointer-events:none}#earlier{left:-.08rem}#later{right:-.08rem}
 #dots{position:absolute;left:50%;bottom:-.14rem;translate:-50%;display:flex;gap:.12rem;padding:.08rem .24rem .1rem;background:#2c1069;border-radius:0 0 .2rem .2rem}#dots i{width:.17rem;height:.17rem;border-radius:50%;background:#7d52dc}#dots .on{background:var(--sun)}
 @media(max-aspect-ratio:3/2){#major::after{display:none}}
-@media(max-height:540px){#pass>*{zoom:.78}#season{left:1.13rem;top:2.5rem}#passbar{top:4.38rem;font-size:.22rem}#major{top:2.45rem}#track{bottom:.3rem}#gifts .big span{font-size:.19rem}}
+@media(max-height:540px){#pass>*{zoom:.78}#season{left:1.13rem;top:2.5rem}#passbar{top:4.38rem;font-size:.22rem}#major{top:2.45rem}#track{bottom:.3rem}#gifts .big span{font-size:.19rem}#allpasses{left:.3rem;top:2.45rem}#passon{left:3.7rem;top:1.86rem}}
 @media(max-height:375px){#pass>*{zoom:.71}}
 #gold{display:flex;align-items:center;gap:.08rem;padding:0 .18rem 0 .12rem;height:.6rem;font:400 .26rem var(--show);background:var(--violet);border:var(--line);border-radius:.2rem;box-shadow:inset 0 -.06rem 0 var(--deep),0 .05rem 0 var(--ink)}#gold svg{width:.32rem}#crowns{margin-right:0!important}#gold{margin-right:.3rem}
 
@@ -245,7 +257,8 @@ body.caught[data-at=""]:has(#win[hidden]) canvas{cursor:none}#load.ready{cursor:
 <section id="practice" hidden><div class="head"><h2>Practice A Level</h2><p>Just you and the bots, as often as you like</p></div><div id="levels" class="deals"></div><button class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
 <form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your Name<input id="myname" autocomplete="nickname" maxlength="20"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
 <section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="20"></div></section>
-<section id="pass" hidden><h2 id="season"></h2><div id="passbar"></div><div id="major" aria-live="polite"></div>
+<section id="passes" hidden><div class="head"><h2>Battle Passes</h2><p>Only your active pass earns XP. Switch whenever you like</p></div><ul id="passlist"></ul></section>
+<section id="pass" hidden><button class="back soft" id="allpasses" data-to="passes" aria-label="All Battle Passes" title="All Battle Passes"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 14H5M13 5l-9 9 9 9"/></svg></button><h2 id="season"></h2><div id="passbar"></div><button id="passon" hidden>Activate</button><div id="major" aria-live="polite"></div>
 <div id="track"><ol id="gifts"></ol><button id="earlier" class="soft" aria-label="Earlier Rewards"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5l-9 9 9 9"/></svg></button><button id="later" class="soft" aria-label="Later Rewards"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l9 9-9 9"/></svg></button><div id="dots" aria-hidden="true"></div></div></section>
 <section id="lobby" class="card" hidden><p id="codebox"><span>Party Code</span><b id="shown"></b></p><button id="copy" class="blue">Copy Code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
 <div id="moods" hidden></div>
@@ -1902,19 +1915,22 @@ function playerInput() {
 }
 
 // Remembered on this device only
-const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true, gold: 0, passes: {}, day: '' };
+const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true, gold: 0, pass: 'frostfall', passes: {}, day: '' };
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
 
 /* ───────── Battle pass: every show earns XP, practice does not, every level gives gold or a monster ───────── */
-// A placeholder is a monster that is still to come. Give it the name of one in SKINS once that exists
-const PASSES = { frostfall: { season: 1, name: 'Frostfall', top: 21, monsters: { 4: 'Reindeer', 8: 'Icebreaker', 12: 'Jingle', 16: 'Santa', 21: 'Snowmancer' }, chests: [6, 10, 14, 18] } }, PASS = 'frostfall', pass = PASSES[PASS];
-const giftAt = l => l in pass.monsters ? { monster: pass.monsters[l] || 'Mystery Monster', soon: !pass.monsters[l] } : pass.chests.includes(l) ? { gold: 250, chest: true } : { gold: 100 };
+// A placeholder is a monster that is still to come. Give it the name of one in SKINS once that exists.
+// A pass that is `soon` only has its card on the page with all passes. One pass at a time is active (save.pass) and gets all XP
+const PASSES = { frostfall: { season: 1, name: 'Frostfall', top: 21, monsters: { 4: 'Reindeer', 8: 'Icebreaker', 12: 'Jingle', 16: 'Santa', 21: 'Snowmancer' }, chests: [6, 10, 14, 18] }, hollow: { season: 2, name: 'Cursed Hollow', soon: true } }, OPEN = Object.keys(PASSES).filter(key => !PASSES[key].soon);
+const bigOnes = key => Object.keys(PASSES[key].monsters).map(Number); // the levels with a monster
+const giftAt = (l, key = save.pass, { monsters, chests } = PASSES[key]) => l in monsters ? { monster: monsters[l] || 'Mystery Monster', soon: !monsters[l] } : chests.includes(l) ? { gold: 250, chest: true } : { gold: 100 };
 const toNext = l => Math.min(80 + 20 * l, 500); // XP from level l to the one after it
-function passNow() { let level = 1, xp = save.passes[PASS]; while (level < pass.top && xp >= toNext(level)) xp -= toNext(level++); return { level, xp, need: level < pass.top ? toNext(level) : 0 }; }
+function passNow(key = save.pass) { const { top } = PASSES[key]; let level = 1, xp = save.passes[key] || 0; while (level < top && xp >= toNext(level)) xp -= toNext(level++); return { level, xp, need: level < top ? toNext(level) : 0 }; }
+function activate(key) { save.pass = key; if (save.passes[key] === undefined) { save.passes[key] = 0; save.gold += giftAt(1).gold || 0; } } // level 1 is a present
 let run = { got: 0, gifts: [], done: new Set() }; // what this show has earned
 function gain(n) {
-  const was = passNow().level; save.passes[PASS] += n; run.got += n;
-  for (let l = was + 1; l <= passNow().level; l++) { const g = giftAt(l); save.gold += g.gold || 0; run.gifts.push(l); }
+  const was = passNow().level; save.passes[save.pass] += n; run.got += n;
+  for (let l = was + 1; l <= passNow().level; l++) { const g = giftAt(l); save.gold += g.gold || 0; run.gifts.push({ l, pic: giftPic(l), ...g }); }
   store();
 }
 function award(what, n) { // friends make it a quarter more
@@ -1933,17 +1949,17 @@ function tally() {
   played(r); award('through' + r, [25, 35, 50][r]); if (!survival() && P.rank === 1) award('first' + r, 20);
 }
 const xpBar = ({ level, xp, need }) => `<div class="xpbar"><em><b>${level}</b></em><span>Battle Pass Level</span><span>${need ? `${xp} / ${need} XP` : 'Complete!'}</span><u><i style="width:${need ? xp / need * 100 : 100}%"></i></u></div>`;
-const seasonLogo = () => `images/pass/${PASS}.webp?v=${ART}`;
-const giftPic = l => { const g = giftAt(l), skin = g.soon || !g.monster ? null : SKINS.find(s => s.name === g.monster); return skin ? `images/monsters/${skin.file}.webp?v=${ART}` : `images/pass/${g.monster ? 1 + Object.keys(pass.monsters).indexOf(String(l)) : g.chest ? 'chest' : 'gold'}.webp?v=${ART}`; };
+const seasonLogo = key => `images/pass/${key}.webp?v=${ART}`;
+const giftPic = (l, key = save.pass) => { const g = giftAt(l, key), skin = g.soon || !g.monster ? null : SKINS.find(s => s.name === g.monster); return skin ? `images/monsters/${skin.file}.webp?v=${ART}` : `images/pass/${g.monster ? 1 + bigOnes(key).indexOf(l) : g.chest ? 'chest' : 'gold'}.webp?v=${ART}`; };
 // On the podium: everything the whole show has earned, each on a tile of its own
 function drawGains() {
-  const { level, xp, need } = passNow(), gifts = run.gifts.map(l => ({ l, ...giftAt(l) })), gold = gifts.reduce((n, g) => n + (g.gold || 0), 0), chest = gifts.find(g => g.chest) || gifts.find(g => g.gold), up = gifts.length ? '<span>Level Up!</span>' : '', won = show.order[0] === me;
+  const { level, xp, need } = passNow(), { gifts } = run, gold = gifts.reduce((n, g) => n + (g.gold || 0), 0), chest = gifts.find(g => g.chest) || gifts.find(g => g.gold), up = gifts.length ? '<span>Level Up!</span>' : '', won = show.order[0] === me;
   const tile = (pic, big, small, note = '') => `<li>${pic}<div><b>${big}</b><small>${small}</small></div>${note}</li>`;
-  $('xp').innerHTML = `<h3>Your Rewards</h3><ul id="gains"><li class="lvl"><em><b>${level}</b></em><div><b>+${run.got} XP</b><u><i style="--was:${up || !need ? 0 : Math.max(0, xp - run.got) / need * 100}%;width:${need ? xp / need * 100 : 100}%"></i></u><small>${need ? `${need - xp} XP To Level ${level + 1}` : 'Battle Pass Complete'}</small></div>${up || (run.daily ? '<span>Today’s Bonus</span>' : '')}</li>${won ? tile(CROWN, '+1', 'Crown') : ''}${gold ? tile(`<img src="${giftPic(chest.l)}" alt="">`, '+' + gold, 'Gold') : ''}${gifts.filter(g => g.monster).map(g => tile(`<img src="${giftPic(g.l)}" alt="">`, g.monster, 'New Monster')).join('')}</ul>`;
+  $('xp').innerHTML = `<h3>Your Rewards</h3><ul id="gains"><li class="lvl"><em><b>${level}</b></em><div><b>+${run.got} XP</b><u><i style="--was:${up || !need ? 0 : Math.max(0, xp - run.got) / need * 100}%;width:${need ? xp / need * 100 : 100}%"></i></u><small>${need ? `${need - xp} XP To Level ${level + 1}` : 'Battle Pass Complete'}</small></div>${up || (run.daily ? '<span>Today’s Bonus</span>' : '')}</li>${won ? tile(CROWN, '+1', 'Crown') : ''}${gold ? tile(`<img src="${chest.pic}" alt="">`, '+' + gold, 'Gold') : ''}${gifts.filter(g => g.monster).map(g => tile(`<img src="${g.pic}" alt="">`, g.monster, 'New Monster')).join('')}</ul>`;
 }
 function drawXp() { // on the results of a show. In practice, run still holds what the last show earned
   $('xp').hidden = !show || !run.got; if ($('xp').hidden) return; if (stage()) return drawGains();
-  const gifts = run.gifts.map(l => { const g = giftAt(l); return `<img src="${giftPic(l)}" alt="">${g.gold ? `${g.gold} Gold` : g.monster}`; });
+  const gifts = run.gifts.map(g => `<img src="${g.pic}" alt="">${g.gold ? `${g.gold} Gold` : g.monster}`);
   $('xp').innerHTML = `<b>+${run.got} XP${run.daily ? ' With Today’s Bonus' : ''}</b>${xpBar(passNow())}${gifts.length ? `<p>Level Up!${gifts.join('')}</p>` : ''}`;
 }
 
@@ -2084,12 +2100,12 @@ const SKINS = [
   // Rewards of the Frostfall battle pass, from the first to the last: in the locker once you reach their level, and no bot wears them
   ['Reindeer', 'hop', '#c97a35', '#5a2b26', .74, 'frostfall'], ['Icebreaker', 'pound', '#3d3560', '#ffa51c', .72, 'frostfall'], ['Jingle', 'dance', '#f6f7ff', '#7a38dd', .76, 'frostfall'], ['Santa', 'tipsy', '#e8202c', '#3b3044', .92, 'frostfall'], ['Snowmancer', 'grump', '#fbfaff', '#8b532f', 1.16, 'frostfall'],
 ].map(([name, idle, a, b, crown, season]) => ({ name, season, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] })), FREE = SKINS.map((_, i) => i).filter(i => !SKINS[i].season); // the ones anybody can pick
-const owned = i => !SKINS[i].season || SKINS[i].season === PASS && Object.keys(pass.monsters).some(l => pass.monsters[l] === SKINS[i].name && l <= passNow().level);
+const owned = i => !SKINS[i].season || OPEN.includes(SKINS[i].season) && bigOnes(SKINS[i].season).some(l => PASSES[SKINS[i].season].monsters[l] === SKINS[i].name && l <= passNow(SKINS[i].season).level); // kept when another pass is active
 // Placeholders for a battle pass whose monsters are still to come. Kept by name, so nobody can pick them and no bot wears them
 [['flex', '#57c8f5', '#2a86d8'], ['hop', '#ff8a3d', '#e0521f'], ['dance', '#ff6fb8', '#d63c93'], ['cackle', '#25c2a5', '#128476'], ['roar', '#8f5cf0', '#5b2fb8']].forEach(([idle, a, b], i) => { SKINS['frost' + (i + 1)] = { ...SKINS[0], name: 'Mystery Monster', idle, a, b, limb: a, foot: b, file: 'pass/' + (i + 1), early: true }; });
 // What this device remembers can only be read here, once the list of monsters is there
-try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = nick(d.name); if (d.crowns > 0) save.crowns = d.crowns | 0; if (d.gold > 0) save.gold = d.gold | 0; if (typeof d.day === 'string') save.day = d.day; for (const id in d.passes) if (d.passes[id] >= 0) save.passes[id] = d.passes[id] | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
-if (save.passes[PASS] === undefined) { save.passes[PASS] = 0; save.gold += giftAt(1).gold; } // level 1 is a present
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = nick(d.name); if (d.crowns > 0) save.crowns = d.crowns | 0; if (OPEN.includes(d.pass)) save.pass = d.pass; if (d.gold > 0) save.gold = d.gold | 0; if (typeof d.day === 'string') save.day = d.day; for (const id in d.passes) if (d.passes[id] >= 0) save.passes[id] = d.passes[id] | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+activate(save.pass);
 if (!owned(save.skin)) save.skin = 0; // a reward whose level is not reached
 // Googly eye: white ball, a pupil that looks around, and an eyelid
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
@@ -2105,7 +2121,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '4e1cc2b3'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '384f616f'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -2130,7 +2146,7 @@ async function loadModels() {
     };
     const jobs = {}; fetchMonster = i => jobs[i] ||= load(i).catch(e => { delete jobs[i]; throw e; }); const arena = Promise.all([loadArena(loader).catch(e => console.warn('Using the simple arena', e)), loadCandy(loader).catch(e => console.warn('Using the simple candy', e))]);
     await fetchMonster(me.skin); await Promise.all(SKINS.map((s, i) => fetchMonster(i).catch(e => console.warn('Using the simple ' + s.name, e)))); await arena;
-    await pictures; for (const l of bigOnes()) await fetchMonster(skinOf(l)).catch(() => {}); // the battle pass's monsters, ready before anybody looks
+    await pictures; for (const l of bigOnes(save.pass)) await fetchMonster(skinOf(l)).catch(() => {}); // the battle pass's monsters, ready before anybody looks
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
 async function loadCandy(loader) {
@@ -2392,10 +2408,10 @@ const winter = new THREE.Group(); winter.visible = false; dome.add(winter);
   const fall = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: domeTime, px: { value: 1 } }, vertexShader: 'attribute float seed;uniform float t,px;varying float o;void main(){vec3 q=position;q.y=mod(q.y-t*(1.1+seed*1.3),18.)-1.5;q.x+=sin(t*.7+seed*40.)*.7;o=smoothstep(-1.5,0.,q.y)*(.55+seed*.4);vec4 v=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(px*(.05+seed*.06)/-v.z,px*.011);}', fragmentShader: 'varying float o;void main(){gl_FragColor=vec4(1.,1.,1.,o*smoothstep(.5,.22,length(gl_PointCoord-.5)));}' }));
   fall.frustumCulled = false; fall.renderOrder = 3; winter.add(fall); winter.fall = fall;
 }
-// Painted backdrops: one behind the lake of slime, and the battle pass's own
-const backdrops = {}, pictures = Promise.all(Object.entries({ lobby: 'images/lobby.webp', pass: `images/pass/${PASS}-wide.webp` }).map(([name, file]) => new THREE.TextureLoader().loadAsync(`${file}?v=${ART}`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; backdrops[name] = t; }).catch(e => console.warn('No backdrop', e))));
+// Painted backdrops: one behind the lake of slime, and one for every battle pass
+const backdrops = {}, pictures = Promise.all([['lobby', 'images/lobby.webp'], ...OPEN.map(key => [key, `images/pass/${key}-wide.webp`])].map(([name, file]) => new THREE.TextureLoader().loadAsync(`${file}?v=${ART}`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; backdrops[name] = t; }).catch(e => console.warn('No backdrop', e))));
 function paintDome() { // snow for the battle pass, slime everywhere else
-  const on = dome.visible, cold = on && inHall() && page === 'pass' && !!backdrops.pass, pic = on && backdrops[cold ? 'pass' : 'lobby'] || null;
+  const on = dome.visible, cold = on && inHall() && page === 'pass' && !!backdrops[viewing], pic = on && backdrops[cold ? viewing : 'lobby'] || null;
   if (pic !== scene.background) { if (cold !== winter.visible) view.on = false; for (const o of dome.children) if (o !== plinth && o !== stands) o.visible = o === winter ? cold : o === lake ? !cold : !pic; scene.background = pic; weather(); }
   if (!pic) return lake.goo.material.uniforms.pic.value.set(0, 0, 0, 0);
   const a = innerWidth / innerHeight, b = pic.image.width / pic.image.height, { repeat, offset } = pic; repeat.set(Math.min(1, a / b), Math.min(1, b / a)); offset.set((1 - repeat.x) / 2 * (cold || !inHall() ? 1 : 1 + view.side / .17), (1 - repeat.y) / 2); // fills the screen from the middle, and moves along with the stage in the locker
@@ -2444,30 +2460,41 @@ function domeView(dt) {
 let paused = true;
 const faceIcon = i => `url(images/monsters/${SKINS[i].file}.webp?v=${ART}) center/contain no-repeat`;
 const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3 + INTRO) : !ended();
-let page = 'home'; // home, locker, pass, choose, join, practice; or pause, in the middle of a game
-const BACK = { locker: 'home', pass: 'home', choose: 'home', join: 'choose', practice: 'choose' }, DEEP = ['choose', 'join', 'practice'], inHall = () => paused && page !== 'pause';
+let page = 'home'; // home, locker, passes, pass, choose, join, practice; or pause, in the middle of a game
+const BACK = { locker: 'home', passes: 'home', pass: 'passes', choose: 'home', join: 'choose', practice: 'choose' }, DEEP = ['choose', 'join', 'practice', 'passes'], inHall = () => paused && page !== 'pause';
 const FOV = 36, wideView = () => innerWidth < innerHeight ? 72 : 58, lens = f => { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } };
 let typed = false; addEventListener('keydown', () => { typed = true; }, true); addEventListener('pointerdown', () => { typed = false; }, true); // only with the keyboard is something picked out for you
 const aim = el => typed || el === $('code') ? el?.focus({ preventScroll: true }) : document.activeElement?.blur();
 function go(to) {
-  if (to === 'pass') { giftPage = Math.max(0, FROM.findLastIndex(l => l <= passNow().level)); shown = nextBig(); }
-  page = to; tell(''); drawMenu(); if (to === 'pass') drawPass();
+  if (to === 'pass') { giftPage = Math.floor((passNow(viewing).level - 1) / PAGE); shown = nextBig(); }
+  page = to; tell(''); drawMenu(); if (to === 'pass') drawPass(); if (to === 'passes') drawPasses();
   if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, all, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (!l.survival && LEVELS[all[n + 1]]?.survival ? '<i></i>' : '')).join('');
   if (to === 'join') $('myname').value = save.name || SKINS[save.skin].name;
-  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').querySelector(`[data-i="${save.skin}"]`) }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
+  const first = { passes: $('passlist').querySelector(`[data-open="${viewing}"]`), pass: $('allpasses'), home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').querySelector(`[data-i="${save.skin}"]`) }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
 }
-let giftPage = 0, shown = 0; const PAGE = 7, FROM = Array.from({ length: Math.ceil(pass.top / PAGE) }, (_, i) => 1 + i * PAGE), CROWN = '<svg class="crn" viewBox="0 0 32 26" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M4 23L2 7l8 5 6-10 6 10 8-5-2 16z"/></svg>'; // seven levels on a page, every level once
-const bigOnes = () => Object.keys(pass.monsters).map(Number), nextBig = () => bigOnes().find(l => l > passNow().level) ?? pass.top;
-const skinOf = l => pass.monsters[l] ? SKINS.findIndex(s => s.name === pass.monsters[l]) : 'frost' + (1 + bigOnes().indexOf(l));
-function drawPass() {
-  const now = passNow(), big = shown, g = giftAt(big), got = big <= now.level;
-  if (!$('season').firstChild) $('season').innerHTML = `<img src="${seasonLogo()}" alt="Season ${pass.season}: ${pass.name}">`; $('passbar').innerHTML = xpBar(now);
-  $('major').innerHTML = `<span>${got ? 'Unlocked' : big === nextBig() ? 'Next Major Reward' : 'Major Reward'}</span><h3>${g.monster}</h3><p>${g.soon ? 'New Monster, Coming Soon' : 'New Monster'}</p><b>${CROWN}${got ? 'All Yours!' : `Unlock At Level ${big}`}</b>`;
-  $('gifts').innerHTML = Array.from({ length: Math.min(PAGE, pass.top - FROM[giftPage] + 1) }, (_, i) => FROM[giftPage] + i).map(l => {
-    const g = giftAt(l), got = l <= now.level, what = g.monster || '×' + g.gold;
-    return `<li class="${got ? 'got' : ''}${l === now.level ? ' now' : ''}"><em>${l}</em><button data-l="${l}" ${g.monster ? `class="big" aria-pressed="${l === shown}"` : 'tabindex="-1"'} aria-label="Level ${l}: ${g.monster || g.gold + ' gold'}${got ? ', unlocked' : ''}"><img src="${giftPic(l)}" alt=""><span>${what}</span></button></li>`;
+let viewing = save.pass, giftPage = 0, shown = 0; const PAGE = 7, CROWN = '<svg class="crn" viewBox="0 0 32 26" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M4 23L2 7l8 5 6-10 6 10 8-5-2 16z"/></svg>', TICK = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17l7 7L26 9"/></svg>'; // the pass on screen, and seven of its levels on a page
+const nextBig = () => bigOnes(viewing).find(l => l > passNow(viewing).level) ?? PASSES[viewing].top;
+const skinOf = l => { const { monsters } = PASSES[viewing]; return monsters[l] ? SKINS.findIndex(s => s.name === monsters[l]) : 'frost' + (1 + bigOnes(viewing).indexOf(l)); };
+// All battle passes. The whole card opens a pass, only the yellow button makes it the active one
+function drawPasses() {
+  $('passlist').innerHTML = Object.entries(PASSES).map(([key, { name, top, soon }]) => {
+    const art = `<img src="images/pass/${key}-card.webp?v=${ART}" alt="${soon ? name : ''}">`; if (soon) return `<li class="soon">${art}<div class="foot"><b><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linejoin="round" aria-hidden="true"><path d="M10 14V10a6 6 0 0 1 12 0v4"/><path d="M6 14h20v13H6z" fill="currentColor"/></svg>Coming Soon</b></div></li>`;
+    const { level, xp, need } = passNow(key), on = key === save.pass;
+    return `<li class="${on ? 'on' : ''}">${art}<button class="open" data-open="${key}" aria-label="${name}${on ? ', active' : ''}: level ${level} of ${top}. View rewards"></button>${on ? `<span class="active">${TICK}Active</span>` : ''}<div class="foot">${on ? `<p><span>Level ${level}</span><span>${need ? `${xp} / ${need} XP` : 'Complete!'}</span><u><i style="width:${need ? xp / need * 100 : 100}%"></i></u></p>` : `<button data-on="${key}" aria-label="Activate ${name}">Activate</button>`}<svg class="more" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7l7 7-7 7"/></svg></div></li>`;
   }).join('');
-  $('dots').innerHTML = FROM.map((_, i) => `<i class="${i === giftPage ? 'on' : ''}"></i>`).join(''); $('earlier').disabled = !giftPage; $('later').disabled = giftPage === FROM.length - 1;
+}
+function turnOn(key) { activate(key); store(); sfx('pick'); drawMenu(); }
+$('passlist').onclick = e => { const { open, on } = e.target.closest('button')?.dataset ?? {}; if (open) { viewing = open; go('pass'); } if (on) { turnOn(on); drawPasses(); aim($('passlist').querySelector(`[data-open="${on}"]`)); } };
+$('passon').onclick = () => { turnOn(viewing); drawPass(); aim($('allpasses')); };
+function drawPass() {
+  const pass = PASSES[viewing], pages = Math.ceil(pass.top / PAGE), from = 1 + giftPage * PAGE, now = passNow(viewing), big = shown, g = giftAt(big, viewing), got = big <= now.level;
+  if ($('season').dataset.key !== viewing) $('season').innerHTML = `<img src="${seasonLogo(viewing)}" alt="Season ${pass.season}: ${pass.name}">`; $('season').dataset.key = viewing; $('passbar').innerHTML = xpBar(now); $('passon').hidden = viewing === save.pass;
+  $('major').innerHTML = `<span>${got ? 'Unlocked' : big === nextBig() ? 'Next Major Reward' : 'Major Reward'}</span><h3>${g.monster}</h3><p>${g.soon ? 'New Monster, Coming Soon' : 'New Monster'}</p><b>${CROWN}${got ? 'All Yours!' : `Unlock At Level ${big}`}</b>`;
+  $('gifts').innerHTML = Array.from({ length: Math.min(PAGE, pass.top - from + 1) }, (_, i) => from + i).map(l => {
+    const g = giftAt(l, viewing), got = l <= now.level, what = g.monster || '×' + g.gold;
+    return `<li class="${got ? 'got' : ''}${l === now.level ? ' now' : ''}"><em>${l}</em><button data-l="${l}" ${g.monster ? `class="big" aria-pressed="${l === shown}"` : 'tabindex="-1"'} aria-label="Level ${l}: ${g.monster || g.gold + ' gold'}${got ? ', unlocked' : ''}"><img src="${giftPic(l, viewing)}" alt=""><span>${what}</span></button></li>`;
+  }).join('');
+  $('dots').innerHTML = Array.from({ length: pages }, (_, i) => `<i class="${i === giftPage ? 'on' : ''}"></i>`).join(''); $('earlier').disabled = !giftPage; $('later').disabled = giftPage === pages - 1;
 }
 $('earlier').onclick = () => { giftPage--; drawPass(); }; $('later').onclick = () => { giftPage++; drawPass(); };
 $('gifts').onclick = e => { const b = e.target.closest('.big'); if (b && +b.dataset.l !== shown) { shown = +b.dataset.l; sfx('pick'); drawPass(); } };
@@ -2475,20 +2502,20 @@ $('gifts').onclick = e => { const b = e.target.closest('.big'); if (b && +b.data
 let prize = null;
 function showPrize(dt) {
   const on = inHall() && page === 'pass'; if (!on) { if (prize) prize.B.root.visible = false; return; }
-  if (!prize) { const B = makeBean(); beans.pop(); B.pBody.setEnabled(false); B.near = true; prize = { B, spot: 0, y: 0, v: 0, hi: true, l: 0 }; }
+  if (!prize) { const B = makeBean(); beans.pop(); B.pBody.setEnabled(false); B.near = true; prize = { B, spot: 0, y: 0, v: 0, hi: true, skin: null }; }
   const { B } = prize, i = skinOf(shown);
-  if (prize.l !== shown) { if (MODELS[i]) { prize.l = shown; setSkin(B, i); prize.y = .9; prize.v = 0; } else if (fetchMonster && !prize.wait) { prize.wait = true; fetchMonster(i).catch(e => console.warn('No monster for the stage', e)).finally(() => setTimeout(() => { prize.wait = false; }, 500)); } }
-  B.root.visible = B.face.visible = prize.l === shown; if (!B.root.visible) return;
+  if (prize.skin !== i) { if (MODELS[i]) { prize.skin = i; setSkin(B, i); prize.y = .9; prize.v = 0; } else if (fetchMonster && !prize.wait) { prize.wait = true; fetchMonster(i).catch(e => console.warn('No monster for the stage', e)).finally(() => setTimeout(() => { prize.wait = false; }, 500)); } }
+  B.root.visible = B.face.visible = prize.skin === i; if (!B.root.visible) return;
   standLobby(prize, dt); B.P.yaw += view.turn; B.bean.quaternion.setFromAxisAngle(UP, B.P.yaw); animateBean(B, dt); // it looks at the camera, which stands a bit to the side here
 }
 function drawMenu() {
   const hall = inHall(), lead = !party || party.host, home = page === 'home'; document.body.dataset.at = paused ? page : '';
-  const on = { logo: hall, tabs: hall, play: home && lead, topass: home, waiting: home && !lead, choose: page === 'choose', practice: page === 'practice', joining: page === 'join', locker: page === 'locker', lobby: home && !!party, moods: hall && !!party && !DEEP.includes(page) && page !== 'locker' && page !== 'pass', pass: page === 'pass', pause: page === 'pause' };
+  const on = { logo: hall, tabs: hall, play: home && lead, topass: home, waiting: home && !lead, choose: page === 'choose', practice: page === 'practice', joining: page === 'join', locker: page === 'locker', lobby: home && !!party, moods: hall && !!party && !DEEP.includes(page) && page !== 'locker' && page !== 'pass', passes: page === 'passes', pass: page === 'pass', pause: page === 'pause' };
   for (const id in on) $(id).hidden = !on[id];
-  $('tabplay').ariaCurrent = page === 'locker' || page === 'pass' ? null : 'page'; $('tabpass').ariaCurrent = page === 'pass' ? 'page' : null; $('tablocker').ariaCurrent = page === 'locker' ? 'page' : null;
+  $('tabplay').ariaCurrent = page === 'locker' || page.startsWith('pass') ? null : 'page'; $('tabpass').ariaCurrent = page.startsWith('pass') ? 'page' : null; $('tablocker').ariaCurrent = page === 'locker' ? 'page' : null;
   if (party) { $('shown').textContent = party.code; party.drawn = ''; drawParty(); }
   const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Menu'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back To The Game' : 'Back To The Podium' : 'Keep Going'; $('quit').textContent = party?.k ? 'Leave The Party' : show ? 'Leave The Show' : 'Leave The Level';
-  const lvl = passNow(); $('topass').children[1].innerHTML = xpBar(lvl); $('topass').ariaLabel = `Battle Pass, ${pass.name}: Level ${lvl.level}, ${lvl.need ? `${lvl.xp} of ${lvl.need} XP` : 'complete'}`; if (!$('topass').children[0].src) $('topass').children[0].src = seasonLogo();
+  const lvl = passNow(); $('topass').children[1].innerHTML = xpBar(lvl); $('topass').ariaLabel = `Battle Pass, ${PASSES[save.pass].name}: Level ${lvl.level}, ${lvl.need ? `${lvl.xp} of ${lvl.need} XP` : 'complete'}`; const logo = seasonLogo(save.pass); if ($('topass').children[0].getAttribute('src') !== logo) $('topass').children[0].src = logo;
   if (document.activeElement !== $('hostname')) { $('hostname').value = save.name; $('hostname').placeholder = SKINS[save.skin].name; }
   const mine = SKINS.map((_, i) => i).filter(owned); if ($('skins').children.length !== mine.length) $('skins').innerHTML = mine.map(i => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${SKINS[i].name}</b></button>`).join('');
   [...$('skins').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === save.skin));
@@ -2502,7 +2529,7 @@ function openMenu() {
   const live = party ? !!party.k : inPlay(); go(live ? 'pause' : 'home'); if (live) aim($('resume')); mixAudio();
 }
 function closeMenu() { const playing = page === 'pause'; paused = false; $('menu').hidden = true; document.body.dataset.at = ''; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) playing ? $('win').hidden = false : restart(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); catchMouse(); startAudio(); mixAudio(); }
-$('tabplay').onclick = () => go('home'); $('tablocker').onclick = () => go('locker'); $('tabpass').onclick = $('topass').onclick = () => go('pass');
+$('tabplay').onclick = () => go('home'); $('tablocker').onclick = () => go('locker'); $('tabpass').onclick = () => { viewing = save.pass; go('passes'); }; $('topass').onclick = () => { viewing = save.pass; go('pass'); };
 $('play').onclick = () => { startAudio(); party ? startParty() : go('choose'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => go(b.dataset.to);
 $('host').onclick = async () => { $('host').classList.add('busy'); try { await hostParty(); } finally { $('host').classList.remove('busy'); } }; $('join').onclick = () => go('join'); $('train').onclick = () => go('practice');
