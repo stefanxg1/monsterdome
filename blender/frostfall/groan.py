@@ -107,9 +107,13 @@ def face(p):
     g = gape(p, True); d = d - F * .020 * np.exp(-((g - .020) / .032) ** 2)   # lips
     d = d + F * lines(x, z, CREASES); return ss(d, gape(p), .024)
 def rough(p): return .0055 * lumps(p, .52, 1) + .0006 * lumps(p, .14, 2)
-BOWL = ((0, 0, .690), (.565, .545, .33))
+BOWL = ((0, 0, .690), (.565, .545, .33)); LINING = (BOWL[0], (.590, .570, .355))   # the bone reaches all the way round the bowl, seen when the brain pops out
+def bowl(p, b, m):                         # what is scooped out for the brain; the bone swells over the eye sockets, so that no eye shows inside
+    d = ell(p, *b)
+    for _, _, c, r in EYES: d = ss(d, ball(p, c, r + m), .03)
+    return d
 def hide(p):   # all of the skin
-    d = face(p) + rough(p) + .004 * spots(p); t = torn(p); d = d - .007 * np.exp(-(t / .035) ** 2); d = every(.014, d, t); d = ss(d, ell(p, *BOWL), .01)
+    d = face(p) + rough(p) + .004 * spots(p); t = torn(p); d = d - .007 * np.exp(-(t / .035) ** 2); d = every(.014, d, t); d = ss(d, bowl(p, LINING, .030), .01)
     h = hole(p); return ss(d - .010 * np.exp(-(h / .03) ** 2), h, .022)
 def body_low(p): return step(0, -1., p[..., 2])
 def ring(p): return np.max([1 - step(r * .95, r * 1.55, ln(p - q) * (1 + .05 * lumps(p, .3, 5))) for _, q, _, r in EYES], 0)
@@ -118,8 +122,8 @@ sculpt('Body skin', hide, (-.90, -.86, -1.06), (.90, .84, .74), .0065, FLESH.m, 
 # the bone of the skull, a bowl for the brain
 CRACKS = [([(.10, .02), (.115, -.05), (.09, -.09), (.12, -.15)], .007, .014), ([(-.78, .02), (-.74, -.06), (-.78, -.12)], .007, .013), ([(1.25, .02), (1.22, -.07), (1.27, -.14)], .008, .014)]
 cracks = lambda p: lines(-turn(p) * .66, sky(p), CRACKS)
-def skull(p): d = every(.05, shape(p) + .020 + .5 * rough(p), sky(p) + .006 * lumps(p, .3, 6), .38 - p[..., 2]); return ss(d + cracks(p), ell(p, *BOWL), .035)
-sculpt('Skull', skull, (-.74, -.80, .34), (.74, .72, .80), .006, BONE.m, parent=root, dip=lambda p: np.maximum(np.clip(cracks(p) / .010, 0, 1), .55 * np.exp(-((torn(p) - .008) / .018) ** 2)))
+def skull(p): d = every(.05, shape(p) + .020 + .5 * rough(p), sky(p) + .006 * lumps(p, .3, 6), .29 - p[..., 2]); return ss(d + cracks(p), bowl(p, BOWL, .058), .035)
+sculpt('Skull', skull, (-.74, -.80, .25), (.74, .72, .80), .006, BONE.m, parent=root, dip=lambda p: np.maximum.reduce([np.clip(cracks(p) / .010, 0, 1), .55 * np.exp(-((torn(p) - .008) / .018) ** 2), .45 * step(.70, .42, p[..., 2]) * (np.abs(bowl(p, BOWL, .058)) < .03)]))
 
 # ---- scars, sewn up with black thread
 under = lambda p: np.minimum(hide(p), skull(p))   # skin or bone, whichever is on top
@@ -331,7 +335,7 @@ if os.environ.get('GAME'):
     LOOK = {'Zombie skin': ('skin', .42), 'Bone': ('teeth', .4), 'Shirt cotton': ('felt', .75), 'Collar cotton': ('felt', .75), 'Trouser wool': ('felt', .85), 'Tie silk': ('toy', .42), 'Shoe leather': ('toy', .3), 'Shoe sole': ('toy', .6), 'Shoelace': ('toy', .7), 'Brain': ('skin', .24), 'Fork metal': ('toy', .25), 'Tooth': ('teeth', .2), 'Tongue': ('teeth', .22), 'Gums': ('teeth', .25), 'Surgeon thread': ('toy', .55), 'Slime': ('teeth', .1)}
     K = .70; look = [dict(at=[round(float(v), 3) for v in (-c[0] * K, c[2] * K, c[1] * K)], r=round(r * K, 3), open=o, tilt=t, dot=False) for (_, _, c, r), o, t in zip(EYES, (1.15, .25), (0, -.15))]
     game('groan', G, LOOK, K, [((0, 0, MID + .657), (-.05, 0, 1), .3, 95, 1)], MORPH, warm='#3a4a5a', dark=.5, eyes=look, lid='#86ab78', arm=[.52, -.13], leg=[.24, HIP], wide=.5)
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'groan.json'); j = json.load(open(f)); j['tops'] = [{k: v for k, v in dict(t, carry=True).items() if (k, v) != ('sway', 1)} for t in j['tops']]; json.dump(j, open(f, 'w'))   # the brain hops along when he is happy
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'groan.json'); j = json.load(open(f)); j['tops'] = [{k: v for k, v in dict(t, carry=True, sway=.5, most=.2, pop=.34).items() if (k, v) != ('sway', 1)} for t in j['tops']]; json.dump(j, open(f, 'w'))   # the brain hops along when he is happy, sways a little, and floats up to pop out of the skull when he falls
     f = f[:-5] + '.parts.json'; j = json.load(open(f)); small = ('Stitches', 'Lace', 'Collar', 'Tie', 'Fang', 'Rib', 'Gums', 'Drool', 'Sleeve', 'Torn', 'Shin', 'Fork')
     for q in j['parts']: q['far'] = 0 if q['name'].startswith('Yarn') else .15 if q['name'].startswith(small) else .5   # what the light version can do without
     json.dump(j, open(f, 'w')); sys.exit(0)
