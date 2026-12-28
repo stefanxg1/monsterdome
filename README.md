@@ -16,7 +16,7 @@ The hanger at the top opens the locker, where you pick your monster and your nam
 
 ## Battle pass
 
-The crown at the top opens the battle pass. Season 1 is **Frostfall**: 20 levels with gold, chests of gold and five new monsters: Reindeer at level 4, Icebreaker at 8, Jingle at 12, Santa at 16 and Snowmancer at 20. Reaching the level puts the monster in your locker.
+The crown at the top opens the battle pass. Season 1 is **Frostfall**: 21 levels with gold, chests of gold and five new monsters: Reindeer at level 4, Icebreaker at 8, Jingle at 12, Santa at 16 and Snowmancer at 21. Reaching the level puts the monster in your locker.
 
 Every show earns XP: 25 for playing a round, 25, 35 and 50 for getting through rounds one to three, 20 for coming first in a race and 150 for the crown. Playing with a friend makes that a quarter more, and the first show of the day adds 100. Practice gives 10, or 25 for a new best. Progress is kept in your browser, like your crowns.
 
