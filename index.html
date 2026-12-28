@@ -1209,9 +1209,11 @@ const mouthGeo = new THREE.ExtrudeGeometry(smile, { depth: .16, bevelEnabled: fa
 for (const g of [bodyGeo, ballGeo, lidGeo, mouthGeo]) g.userData.keep = true;
 const legGeo = new THREE.LatheGeometry(new THREE.SplineCurve([[.125, -.36], [.13, -.26], [.16, -.13], [.2, 0], [.2, .12], [.13, .22], [0, .25]].map(p => new THREE.Vector2(...p))).getPoints(20).map(p => p.setX(Math.max(0, p.x))), 24);
 const fingerGeo = new THREE.CapsuleGeometry(.055, .2, 6, 12).translate(0, -.12, 0); // only comes out for the emote
+// Elbows and knees: where the bend starts, how long it is, and where the hand or foot begins (that part never stretches)
+const JOINT = { arm: { at: .09, over: .19, end: .33 }, leg: { at: .03, over: .2, end: .3 } };
 // Noodle arms and chunky legs: side x, height, length, thickness, pose, spring strength
 const LIMBS = [[-.5, .2, .46, .07, 'arm', 260], [.5, .2, .46, .07, 'arm', 260], [-.23, -.32, .34, 0, 'leg', 700], [.23, -.32, .34, 0, 'leg', 700]]
-  .map(([x, y, len, r, pose, k]) => ({ x, y, len, pose, k, rodGeo: pose === 'leg' ? legGeo : new THREE.CapsuleGeometry(r, len, 6, 12).translate(0, -len / 2, 0) }));
+  .map(([x, y, len, r, pose, k]) => ({ x, y, len, pose, k, joint: JOINT[pose], rodGeo: pose === 'leg' ? legGeo : new THREE.CapsuleGeometry(r, len, 6, 12).translate(0, -len / 2, 0) }));
 
 /* Jelly: a body bends, bulges, twists and ripples. The shader does it to the body, jig() does the same sum for whatever sits on it. */
 const JELLY = `uniform vec4 jA;uniform vec3 jB;
@@ -1248,6 +1250,46 @@ function jellied({ J }, m) {
   return J.mats.get(m);
 }
 const DEPTH = { isDepth: true };
+/* Arms and legs bend at the elbow and the knee like a soft tube, and a foot can tip at the ankle. lA: which way it bends (x, z), how far, stretch. lB: where the bend starts, how long it is, ankle, where the hand or foot begins */
+const BEND = `uniform vec4 lA,lB;
+float reachOf(float y){return y<0.?y:min(y,lB.w)*lA.w+max(0.,y-lB.w);}
+float downOf(vec3 p){return .8*max(0.,-p.z-.1)-p.y;}
+vec3 limb(vec3 p){p.y=-reachOf(-p.y);float q=downOf(p),k=lB.z*smoothstep(.2,.31,q),c=cos(k),s=sin(k),y=p.y+.33;p.y=p.z*s+y*c-.33;p.z=p.z*c-y*s;
+float t=-p.y-lB.x,m=clamp(q-lB.x,0.,lB.y),a=lA.z*m/lB.y,R=lB.y/lA.z,h=dot(p.xz,lA.xy);c=cos(a);s=sin(a);
+p.xz+=lA.xy*(R*(1.-c)+(t-m)*s+h*c-h);p.y=h*s-lB.x-R*s-(t-m)*c;return p;}
+vec3 limbN(vec3 p,vec3 n){p.y=-reachOf(-p.y);float q=downOf(p),k=lB.z*smoothstep(.2,.31,q),c=cos(k),s=sin(k);n=vec3(n.x,n.z*s+n.y*c,n.z*c-n.y*s);
+float a=lA.z*clamp((q-lB.x)/lB.y,0.,1.),h=dot(n.xz,lA.xy);c=cos(a);s=sin(a);n.xz+=lA.xy*(h*c-n.y*s-h);n.y=h*s+n.y*c;return n;}
+`;
+function bendy(l, m) { // this limb's own copy of a shared material
+  if (!l.mats.has(m)) {
+    const c = keep(m.isDepth ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }) : m.clone()); l.mats.set(m, c);
+    c.onBeforeCompile = s => { Object.assign(s.uniforms, l.u); s.vertexShader = BEND + s.vertexShader.replace('#include <defaultnormal_vertex>', 'objectNormal=limbN(position,objectNormal);\n#include <defaultnormal_vertex>').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\ntransformed=limb(transformed);'); made(c, s); };
+    c.customProgramCacheKey = () => MADE[c.name] ? 'limb made' : 'limb';
+  }
+  return l.mats.get(m);
+}
+function ringed(geo, gap, from, to) { // cuts a limb into rings, so there is something to bend
+  const names = Object.keys(geo.attributes), morphs = Object.keys(geo.morphAttributes), src = [...names.map(n => geo.attributes[n]), ...morphs.flatMap(n => geo.morphAttributes[n])], n0 = geo.attributes.position.count;
+  const offs = []; let W = 0; for (const a of src) { offs.push(W); W += a.itemSize; } const y0 = offs[names.indexOf('position')] + 1; // everything about a point side by side
+  let count = n0, V = new Float32Array(W * n0 * 3); src.forEach((a, k) => { const s = a.itemSize; for (let i = 0; i < n0; i++) for (let c = 0; c < s; c++) V[i * W + offs[k] + c] = a.getComponent(i, c); });
+  const cuts = []; for (let y = from; y > to; y -= gap) cuts.push(y);
+  let tri = geo.index ? geo.index.array : Uint32Array.from({ length: n0 }, (_, i) => i); const done = [], made = cuts.map(() => new Map());
+  const between = (a, b, k) => { if (a > b) [a, b] = [b, a]; const key = a * 2097152 + b; let m = made[k].get(key); if (m === undefined) { if ((count + 1) * W > V.length) { const w = new Float32Array(V.length * 2); w.set(V); V = w; } m = count++; const A = a * W, B = b * W, M = m * W, t = (cuts[k] - V[A + y0]) / (V[B + y0] - V[A + y0]); for (let c = 0; c < W; c++) V[M + c] = V[A + c] + (V[B + c] - V[A + c]) * t; V[M + y0] = cuts[k]; made[k].set(key, m); } return m; };
+  const split = (a, b, c, k) => { // from the top cut down
+    const ya = V[a * W + y0], yb = V[b * W + y0], yc = V[c * W + y0], low = Math.min(ya, yb, yc) + 1e-4, high = Math.max(ya, yb, yc) - 1e-4; while (k < cuts.length && cuts[k] >= high) k++; if (k === cuts.length || cuts[k] <= low) { done.push(a, b, c); return; }
+    const v = [a, b, c], s = [ya, yb, yc].map(y => Math.abs(y - cuts[k]) < 1e-4 ? 0 : y > cuts[k] ? 1 : -1), above = [], below = [];
+    for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; if (s[i] >= 0) above.push(v[i]); if (s[i] <= 0) below.push(v[i]); if (s[i] * s[j] < 0) { const m = between(v[i], v[j], k); above.push(m); below.push(m); } }
+    for (let i = 1; i + 1 < above.length; i++) done.push(above[0], above[i], above[i + 1]); for (let i = 1; i + 1 < below.length; i++) split(below[0], below[i], below[i + 1], k + 1);
+  };
+  for (let i = 0; i < tri.length; i += 3) split(tri[i], tri[i + 1], tri[i + 2], 0);
+  const out = new THREE.BufferGeometry(), put = k => { const s = src[k].itemSize, a = new Float32Array(count * s); for (let i = 0; i < count; i++) for (let c = 0; c < s; c++) a[i * s + c] = V[i * W + offs[k] + c]; return new THREE.BufferAttribute(a, s); };
+  let k = 0; for (const n of names) out.setAttribute(n, put(k++)); for (const n of morphs) out.morphAttributes[n] = geo.morphAttributes[n].map(() => put(k++));
+  out.morphTargetsRelative = geo.morphTargetsRelative; out.setIndex(done); out.userData = geo.userData; out.computeBoundingSphere(); return out;
+}
+// Where the end of a limb is when the joint bends by q, how far it has to bend to bring the end this close (far), and how much the limb then turns away from the straight line
+const tipX = (j, S, len, q) => j.at * S + j.over * S / q * Math.sin(q) + (len - (j.at + j.over) * S) * Math.cos(q), tipY = (j, S, len, q) => j.over * S / q * (1 - Math.cos(q)) + (len - (j.at + j.over) * S) * Math.sin(q);
+function fold(j, S, len, far) { let lo = .001, hi = 2.3; for (let i = 0; i < 11; i++) { const q = (lo + hi) / 2; if (Math.hypot(tipX(j, S, len, q), tipY(j, S, len, q)) > far) lo = q; else hi = q; } return lo; }
+const leaning = (j, S, len, q) => Math.atan2(tipY(j, S, len, q), tipX(j, S, len, q));
 function jig(p, { u: { jA: { value: A }, jB: { value: C } } }) {
   const h = Math.max(0, (p.y + .66) / 1.35), f = 1 + A.z * (.9 - 2 * Math.min(h, 1.1)) + C.x * Math.sin(h * 9 - C.y) * Math.min(1, h * 6), a = C.z * h, c = Math.cos(a), s = Math.sin(a), x = p.x * (f + A.w), z = p.z * (f - A.w);
   p.x = c * x + s * z; p.z = c * z - s * x; p.y -= (A.x * p.x + A.y * p.z) * h * 1.3; p.x += A.x * h * h; p.z += A.y * h * h; return h;
@@ -1262,7 +1304,7 @@ function makeBean() {
   const limbMat = soft('#ffffff'), footMat = limbMat.clone();
   const bodyMesh = mesh(bodyGeo, limbMat.clone(), shape);
   // Arms and legs: weighted tips on springs, dragged about by the body's motion
-  const limbs = LIMBS.map(({ x, y, len, pose, k, rodGeo }) => {
+  const limbs = LIMBS.map(({ x, y, len, pose, k, joint, rodGeo }) => {
     const g = new THREE.Group(), side = Math.sign(x); root.add(g);
     mesh(rodGeo, limbMat, g);
     let finger;
@@ -1271,7 +1313,7 @@ function makeBean() {
       mesh(ballGeo, limbMat, g, 0, -len, 0).scale.setScalar(.155); mesh(ballGeo, limbMat, g, -side * .13, -len + .05, -.06).scale.setScalar(.07);
       if (side > 0) { finger = mesh(fingerGeo, limbMat, g, 0, -len - .08, 0); finger.scale.setScalar(.01); finger.visible = false; }
     }
-    return { g, finger, root: new V3(x, y, 0), home: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3() };
+    return { g, finger, joint, root: new V3(x, y, 0), home: new V3(x, y, 0), len, pose, side, k, tip: new V3(), vel: new V3(), pole: new V3(0, -1, 0), grow: 1, roll: 0, turn: .001, mats: new Map(), u: { lA: { value: new THREE.Vector4(0, 1, .001, 1) }, lB: { value: new THREE.Vector4(joint.at, joint.over, 0, joint.end) } } };
   });
   const P = { state: 'run', yaw: 0, stand: 1, ground: false, groundN: new V3(0, 1, 0), groundV: new V3(), groundY: 0, air: 0, jumpBuf: 0, t: 0, hit: new V3(), phase: rand(0, 6), squash: 1, squashV: 0, cp: 0, jumped: false, done: false, rank: 0, lean: new V3(), falls: 0, wind: new V3(), groundBody: -1, speed: 1, tackled: false, emote: -1, left: 0, felt: 0, still: 0, idleT: 0, grab: null, hang: null, pull: null, grabT: 0, grabWait: 0, mantle: 0, hung: false, held: false, slow: 1, pace: 1, grip: 1, hop: 1, rush: 0 };
   const B = { P, pBody, pCol, pObj: { body: pBody, group: bean, p0: new V3(), p1: new V3(), q0: new Q(), q1: new Q() }, root, bean, torso, shape, face, extras, bodyMesh, limbMat, footMat, eyes: [], mouth: null, mood: .4, limbs, J: jellyOf(), slot: [0, 2.2], in: { wish: new V3(), hold: false, dive: false, grab: false }, ai: {} };
@@ -1893,7 +1935,7 @@ async function loadModels() {
     };
     const load = async i => {
       const s = SKINS[i], parts = { spec: specs[s.file], lite: {} };
-      await Promise.all([['', parts], ['lite/', parts.lite]].map(async ([dir, to]) => { const { scene: found } = await grab(`models/${dir}${s.file}.glb`); for (const o of [...found.children]) to[o.name] = o; found.traverse(dress); }));
+      await Promise.all([['', parts], ['lite/', parts.lite]].map(async ([dir, to]) => { const { scene: found } = await grab(`models/${dir}${s.file}.glb`); for (const o of [...found.children]) { to[o.name] = o; if (/^(arm|leg)/.test(o.name)) o.traverse(m => { if (m.isMesh) m.geometry = ringed(m.geometry, dir ? .05 : .027, -.02, -.33); }); } found.traverse(dress); }));
       MODELS[i] = parts; for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
     };
     const arena = Promise.all([loadArena(loader).catch(e => console.warn('Using the simple arena', e)), loadCandy(loader).catch(e => console.warn('Using the simple candy', e))]);
@@ -1988,14 +2030,14 @@ function livePit(dt) { // breathing heads, bubbling foam and a turning crown
   PIT.heads.forEach((h, i) => { const k = Math.sin(t * 1.7 + i * 1.6) * .012; h.scale.set(1 - k, 1 + k, 1 - k); });
   for (const m of PIT.foam) { m.position.y = slime.position.y + Math.sin(t * 3 + m.userData.w) * .18 - .1; m.scale.setScalar(m.userData.s * (1 + .15 * Math.sin(t * 4.3 + m.userData.w * 2))); }
 }
-function putPart(B, parts, name, to, hue) { const jaws = []; for (const [set, list] of [[parts, B.fine], [parts.lite, B.lite]]) if (set[name]) { const g = new THREE.Group(); to.add(g); list.push(g); g.visible = (list === B.fine) === B.near; jaws.push(...putPiece(set[name], g, hue, name === 'body' && B)); } return jaws; }
-function putPiece(from, to, hue, B) { // a rival in another colour gets its skin recoloured, not its costume
+function putPart(B, parts, name, to, hue, l) { const jaws = []; for (const [set, list] of [[parts, B.fine], [parts.lite, B.lite]]) if (set[name]) { const g = new THREE.Group(); to.add(g); list.push(g); g.visible = (list === B.fine) === B.near; jaws.push(...putPiece(set[name], g, hue, name === 'body' ? m => jellied(B, m) : l && (m => bendy(l, m)))); } return jaws; }
+function putPiece(from, to, hue, own) { // a rival in another colour gets its skin recoloured, not its costume
   const jaws = [];
   from.traverse(m => {
     if (!m.isMesh) return;
     let geo = m.geometry;
     if (hue && /^(skin|ice|gel|stone|felt|fur)$/.test(m.material.name)) { geo = geo.clone(); geo.userData = {}; const c = geo.attributes.color, k = new THREE.Color(); for (let i = 0; i < c.count; i++) { k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).offsetHSL(hue, 0, 0); c.setXYZ(i, k.r, k.g, k.b); } }
-    const n = mesh(geo, B ? jellied(B, m.material) : m.material, to); if (B) n.customDepthMaterial = jellied(B, DEPTH); n.castShadow = !m.material.transparent; if (n.morphTargetInfluences) jaws.push(n);
+    const n = mesh(geo, own ? own(m.material) : m.material, to); if (own) n.customDepthMaterial = own(DEPTH); n.castShadow = !m.material.transparent; if (n.morphTargetInfluences) jaws.push(n);
   });
   return jaws;
 }
@@ -2003,7 +2045,7 @@ function setModel(B, s, parts, hue) {
   const { eyes, lid, arm, leg, tops, calm, wide, hover } = parts.spec; B.shape.scale.set(1, 1, 1); B.calm = calm; B.wide = wide; B.hover = hover;
   B.bodyMesh.userData.lid.color.set(tint(lid)); for (const { at: [x, y, z], r, open, tilt, dot } of eyes) makeEye(B, B.face, x, y, z, r, open, tilt, dot);
   B.mouth = { jaws: putPart(B, parts, 'body', B.extras, hue) };
-  for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(B, parts, l.pose + (l.side < 0 ? 'L' : 'R'), l.own, hue); if (l.pose === 'arm') l.hand = jaws; }
+  for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(B, parts, l.pose + (l.side < 0 ? 'L' : 'R'), l.own, hue, l); if (l.pose === 'arm') l.hand = jaws; }
   tops.forEach((t, i) => { // horns that bob, wings, tails, antennae: each on its own spring
     const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(B, parts, 'top' + i, g, hue);
     B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, sway: t.sway ?? 1, carry: !!t.carry, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
@@ -2618,7 +2660,7 @@ function showFinish(dt) {
 }
 
 /* ───────── Per-frame animation ───────── */
-const FRONT = new V3(0, 0, 1), a1 = new V3(), a2 = new V3(), a3 = new V3(), down = new V3(0, -1, 0), ax = new V3(), ay = new V3(), az = new V3(), armM = new THREE.Matrix4();
+const FRONT = new V3(0, 0, 1), a1 = new V3(), a2 = new V3(), a3 = new V3(), b1 = new V3(), b2 = new V3(), upper = new V3(), lower = new V3(), swing = new V3(), pole = new V3(), down = new V3(0, -1, 0), ax = new V3(), ay = new V3(), az = new V3(), armM = new THREE.Matrix4();
 // What each monster does when left standing. o is the pose to fill in, e fades the move in and out, t is seconds into it.
 // x, y, z: lean, turn, tilt. s: stretch. up: hop height. arms: [side, up, forward] for the left and right arm.
 const IDLE = {
@@ -2642,6 +2684,7 @@ const IDLE = {
   pushup(o, e, t) { const h = Math.sin(t * 7) * .5 + .5; o.x += .24 * e; o.s += (h - .55) * .26 * e; o.y += Math.sin(t * 1.75) * .22 * e; o.arms = [[.75, -.75, .55], [.75, -.75, .55]]; o.mood = .7; },
 };
 const FIRM = { Goo: 1.3, Jelly: 1.3, Boulder: .35 }; // slime and jelly wobble the most, stone hardly at all
+const RESTS = { Chomp: .85 }; // arms that lie on something wide, like a swim ring, instead of hanging down
 const idleQ = new Q(), idleE = new THREE.Euler(), bendQ = new Q(), turnQ = new Q(), dv = new V3(), goal = new V3(), within = (x, most) => most * Math.tanh(x / most); // stops softly
 // The jelly springs. Every kick, bump, start, stop and turn sets them off; o is the pose of the moment, foot is set when one comes down.
 function wobble(B, v, dt, o, run, foot) {
@@ -2698,52 +2741,77 @@ function animateBean(B, dt) {
   const wide = Math.abs(B.mood) < .08 ? .08 : B.mood; 
   if (mouth.jaws) for (const m of mouth.jaws) m.morphTargetInfluences[0] = 1 - clamp(B.calm ? (B.mood - .72) * 3 : B.mood, 0, 1);
   else { mouth.m.scale.y = mouth.h * wide; mouth.tongue.visible = wide > .6; mouth.bite.visible = !limp; }
-  P.cheer = P.done ? (P.cheer || 0) + dt : 0;
+  P.cheer = P.done ? (P.cheer || 0) + dt : 0; const lean = RESTS[SKINS[B.skin].name] || 0;
   for (const l of limbs) {
-    const root = a1.copy(l.root); if (l.pose === 'leg') root.y += o.up; else { root.y -= .22; const h = jig(root, J); if (l.pose === 'top') turnQ.copy(idleQ).multiply(bendQ.setFromEuler(bent(J, h))); root.x *= sq; root.z *= sq; root.y = (root.y + .72) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
+    const root = a1.copy(l.root), arm = l.pose === 'arm', leg = l.pose === 'leg', { side } = l;
+    if (leg) root.y += o.up - .02 * run; else { root.y -= .22; const h = jig(root, J); if (l.pose === 'top') turnQ.copy(idleQ).multiply(bendQ.setFromEuler(bent(J, h))); root.x *= sq; root.z *= sq; root.y = (root.y + .72) * S; root.applyQuaternion(idleQ); root.y += bob - .5; }
     root.applyQuaternion(bean.quaternion).add(bean.position);
-    const sw = Math.sin(P.phase + (l.side > 0 ? Math.PI : 0)), d = a2;
+    // Where the hand or foot wants to be, seen from the shoulder or hip. pole: the way the elbow or knee points. swing: the steps, on top of what the springs do
+    const d = a2, ph = P.phase + (side > 0 ? Math.PI : 0), sw = Math.sin(ph), big = (rude || hi) && side > 0 && arm; let reach = 1, roll = 0, flat = 1; swing.set(0, 0, 0);
+    const via = (ux, uy, uz, fx, fy, fz) => { const e = l.joint.at + l.joint.over / 2; upper.set(ux, uy, uz).normalize(); lower.set(fx, fy, fz).normalize(); pole.copy(upper); d.copy(upper).multiplyScalar(e / l.len).addScaledVector(lower, 1 - e / l.len); reach = 0; };
     if (l.pose === 'top') { d.copy(l.dir); if (B.hover && !limp) { const beat = lt * (5 + (P.ground ? run * 7 : 9)) + B.slot[0], w = P.ground ? .16 + run * .25 : .5; if (Math.abs(d.x) > .7) d.y += Math.sin(beat) * w; else if (d.z > .8) d.x += Math.sin(beat * .8) * w * 1.5; } d.applyQuaternion(turnQ); }
-    else if (l.pose === 'leg') P.state === 'dive' ? d.set(l.side * .15, -1, .1) : P.ground ? d.set(0, -1, sw * 1.1 * run) : d.set(l.side * .25, -1, -.5 * l.side);
-    else if (P.hang) d.set(l.side * (.15 + B.wide * .6), 1, -.55);
-    else if (B.in.grab && !still1 && P.state === 'run' && !P.done) d.set(l.side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1);
-    else if (rude && l.side > 0) d.set(.42 + B.wide, 1 + Math.sin(P.left * 14) * .16, -.12);
-    else if (hi && l.side > 0) d.set(.62 + B.wide * .7 + Math.sin(P.felt * 12) * .5, 1, -.1);
-    else if (joy && P.state === 'run') d.set(l.side * (.6 + B.wide), .35 + hop * .9, -.05);
-    else if (ha > .1 && P.state === 'run') d.set(l.side * .9, giggle * .8 - .55, -.55);
-    else if (P.done) d.set(l.side * (.5 + B.wide), 1, 0);
-    else if (P.state === 'dive') d.set(l.side * (.25 + B.wide), 1, -.1);
-    else if (!P.ground) d.set(l.side * (1 + B.wide), .75, 0);
-    else {
-      d.set(l.side * .75, -.8, -sw * 1.2 * run);
-      if (o.arms) { const [ox, oy, oz] = o.arms[l.side < 0 ? 0 : 1]; d.normalize().lerp(a3.set(l.side * ox, oy, -oz).normalize(), e).applyQuaternion(idleQ); }
+    else if (leg) {
+      pole.set(side * .12, 0, -1);
+      if (P.state === 'dive') { d.set(side * .15, -1, .1); reach = .96; }
+      else if (P.hang) { d.set(side * .18, -1, Math.sin(lt * 7 + side) * .3); reach = .9; flat = .3; }
+      else if (!P.ground) { d.set(side * .25, -1, -.5 * side); reach = side > 0 ? .8 : .86; flat = .3; }
+      else { // a step: the foot pushes off behind, folds up under the body and lands in front
+        d.set(0, -1, 0); const lift = Math.max(0, -Math.cos(ph + .45)), a = 1.05 * run * sw, r = 1 - run * (.03 + .52 * lift);
+        swing.set(0, 1 - Math.cos(a) * r, Math.sin(a) * r).multiplyScalar(l.len); flat = lift > 0 ? .3 : .75;
+      }
+    } else {
+      pole.set(side * .5, -.7, .5);
+      if (P.hang) { d.set(side * (.15 + B.wide * .6), 1, -.55); reach = .97; }
+      else if (B.in.grab && !still1 && P.state === 'run' && !P.done) { d.set(side * (P.grab ? .2 : .4), P.grab ? .1 : .3, -1); reach = .94; }
+      else if (rude && side > 0) via(.75 + B.wide, .3, -.1, .3, 1 + Math.sin(P.left * 14) * .16, -.12);
+      else if (hi && side > 0) via(.8 + B.wide, .4, -.1, .3 + B.wide * .4 + Math.sin(P.felt * 12) * .7, 1, -.1);
+      else if (joy && P.state === 'run') { d.set(side * (.6 + B.wide), .35 + hop * .9, -.05); reach = .92; }
+      else if (ha > .1 && P.state === 'run') { d.set(side * .9, giggle * .8 - .55, -.55); reach = .86; }
+      else if (P.done) via(side * (.9 + B.wide), .45, 0, side * (.3 + B.wide * .5), 1, 0);
+      else if (P.state === 'dive') { d.set(side * (.25 + B.wide), 1, -.1); reach = .97; }
+      else if (!P.ground) via(side * (1 + B.wide), .3, .1, side * (.7 + B.wide), 1, -.15);
+      else { // hanging by the side; running lifts the forearms and swings each arm against its leg
+        const at = (a, b) => via(side, -.8 * Math.cos(a) + .7 * lean, -.8 * Math.sin(a), side * (.45 + .25 * lean), -Math.cos(a + b) + .85 * lean, -Math.sin(a + b) - .45 * lean), rest = .35 + .7 * run; at(-.08 - .1 * run, rest); roll = 1;
+        if (run > .01) { b1.copy(d); at(-.08 + run * (.9 * sw - .1), rest + .45 * run * sw); swing.subVectors(d, b1).multiplyScalar(l.len); d.copy(b1); }
+        if (o.arms) { const [ox, oy, oz] = o.arms[side < 0 ? 0 : 1]; b1.set(side * ox, oy, -oz).normalize().multiplyScalar(.92).applyQuaternion(idleQ); d.lerp(b1, e); pole.lerp(b1.set(side * .5, -.7, .5), e); roll = 1 - e; }
+      }
     }
-    d.normalize().multiplyScalar(l.len * ((rude || hi) && l.side > 0 && l.pose === 'arm' ? 1.25 : 1)).applyQuaternion(bean.quaternion).add(root); if (l.carry) l.tip.y += rise; // goes along with the happy hops instead of being left behind
-    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? l.sway < 1 ? 14 : 7 : l.pose === 'arm' ? 14 : 20;
+    if (reach) d.normalize().multiplyScalar(reach); if (l.joint) l.grow += ((big ? 1.25 : arm ? 1.1 : 1) - l.grow) * (1 - Math.exp(-14 * dt));
+    d.multiplyScalar(l.len * (l.grow || 1)).applyQuaternion(bean.quaternion).add(root); if (l.carry) l.tip.y += rise; // goes along with the happy hops instead of being left behind
+    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? l.sway < 1 ? 14 : 7 : arm ? 14 : 20;
     const n = Math.max(1, Math.ceil(dt / (B === me ? .006 : .012))), h = dt / n;
     for (let i = 0; i < n; i++) {
       a3.subVectors(d, l.tip).multiplyScalar(k).addScaledVector(l.vel, -c).addScaledVector(v, c * (loose ? .6 : .9)); if (loose) a3.y -= 22;
       l.vel.addScaledVector(a3, h); l.tip.addScaledVector(l.vel, h);
     }
-    if (l.pose === 'leg' && o.up) l.tip.y = Math.max(l.tip.y, P.groundY + .12 + o.up);
+    if (leg && o.up) l.tip.y = Math.max(l.tip.y, P.groundY + .12 + o.up);
     if (P.ground && l.tip.y < P.groundY + .12) { l.tip.y = P.groundY + .12; l.vel.y = Math.max(0, l.vel.y); }
     a3.subVectors(l.tip, root); if (a3.lengthSq() < 1e-6) a3.copy(down);
-    let len = clamp(a3.length(), l.len * .7, l.len * ((rude || hi) && l.side > 0 && l.pose === 'arm' ? 1.3 : 1.15)); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
+    const most = l.len * (l.grow || 1); let len = clamp(a3.length(), most * (l.joint ? .4 : .7), most * 1.15); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
     if (l.sway < 1) { const rest = d.sub(root).normalize(), off = a3.sub(rest).length(); if (off > 1e-5) a3.multiplyScalar(within(off * l.sway, .13) / off); a3.add(rest).normalize(); len = l.len + (len - l.len) * l.sway; } // hats sit firmly: they tip a little, never far
     l.g.position.copy(root);
-    if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(turnQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); }
-    else if (l.pose === 'arm') { // palms keep facing the way the body does, whichever way the arm points
-      ay.copy(a3).negate(); az.set(0, 0, 1).applyQuaternion(bean.quaternion); ax.crossVectors(ay, az);
-      if (ax.lengthSq() > .001) { ax.normalize(); az.crossVectors(ax, ay); l.g.quaternion.setFromRotationMatrix(armM.makeBasis(ax, ay, az)); }
-      if (l.hand) { // fingers: the rude one, and a grip for holding on
-        const ease = 1 - Math.exp(-16 * dt), up = rude && l.side > 0 ? 1 : 0, hold = up || hi && l.side > 0 ? 0 : P.hang || P.grab ? .9 : limp || P.state === 'dive' || !P.ground ? 0 : run * .75;
-        for (const m of l.hand) { const f = m.morphTargetInfluences; f[0] += (up - f[0]) * ease; f[1] += (hold - f[1]) * ease; }
-      } else if (l.finger) { const f = l.finger; f.scale.setScalar(f.scale.x + ((rude ? 1 : .01) - f.scale.x) * (1 - Math.exp(-20 * dt))); f.visible = f.scale.x > .05; }
-    }
-    else l.g.quaternion.setFromUnitVectors(down, a3);
-    if (l.pose === 'leg') l.g.quaternion.multiply(qa.setFromAxisAngle(UP, P.yaw)); l.g.scale.set(1, len / l.len, 1);
+    if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(turnQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); l.g.scale.set(1, len / l.len, 1); continue; }
+    // The elbow or knee: bend just enough for the hand or foot to get there
+    const { at, over, end } = l.joint, { lA: { value: A }, lB: { value: C } } = l.u, ease = 1 - Math.exp(-14 * dt), hand = l.len - end;
+    l.pole.lerp(pole.normalize(), ease); b2.copy(l.tip).add(swing.applyQuaternion(bean.quaternion)); if (leg && P.ground) b2.y = Math.max(b2.y, P.groundY + .12);
+    a3.subVectors(b2, root); len = a3.length() || 1e-3; a3.divideScalar(len); const stretch = clamp((len - hand) / end, l.grow, l.grow * 1.15), full = end * stretch + hand, near = len / (end * l.grow + hand);
+    const far = full * (near > .95 ? 1 - .05 * Math.exp((.95 - near) / .05) : near), want = fold(l.joint, stretch, full, l.own ? far : 1e3); l.turn += clamp(want - l.turn, -26 * dt, 26 * dt); // never quite straight and never in one go, or the joint would snap
+    const bow = Math.max(l.turn, .001), away = leaning(l.joint, stretch, full, bow);
+    ax.copy(l.pole).applyQuaternion(bean.quaternion); ax.addScaledVector(a3, -ax.dot(a3)); if (ax.lengthSq() < 1e-6) ax.set(0, 0, 1).applyQuaternion(bean.quaternion).addScaledVector(a3, -a3.dot(ax)); ax.normalize();
+    upper.copy(a3).multiplyScalar(Math.cos(away)).addScaledVector(ax, Math.sin(away)); lower.copy(a3).multiplyScalar(Math.sin(away)).addScaledVector(ax, -Math.cos(away)); // along the upper half, and the way the lower half goes
+    ay.copy(upper).negate(); az.set(0, 0, 1).applyQuaternion(bean.quaternion); // palms keep facing the way the body does, whichever way the arm points
+    if (leg) ax.set(1, 0, 0).applyQuaternion(bean.quaternion).addScaledVector(ay, -ax.dot(ay)); else ax.crossVectors(ay, az); // a foot always points ahead, however high the knee goes
+    if (ax.lengthSq() > .001) { ax.normalize(); az.crossVectors(ax, ay); l.g.quaternion.setFromRotationMatrix(armM.makeBasis(ax, ay, az)); l.roll += (roll - l.roll) * ease; if (arm) l.g.quaternion.multiply(qa.setFromAxisAngle(UP, -side * l.roll)); }
+    b1.copy(lower).applyQuaternion(qa.copy(l.g.quaternion).invert()); const wide = Math.hypot(b1.x, b1.z) || 1; A.set(b1.x / wide, b1.z / wide, bow, stretch); C.set(at * stretch, over * stretch, 0, end);
+    if (leg) { b1.copy(upper).multiplyScalar(Math.cos(bow)).addScaledVector(lower, Math.sin(bow)).applyQuaternion(qa.copy(bean.quaternion).invert()); l.foot = (l.foot || 0) + (-Math.atan2(b1.z, -b1.y) * flat - (l.foot || 0)) * (1 - Math.exp(-25 * dt)); C.z = limp ? 0 : clamp(l.foot, -.9, .9); }
+    else if (l.hand) { // fingers: the rude one, and a grip for holding on
+      const quick = 1 - Math.exp(-16 * dt), up = rude && side > 0 ? 1 : 0, hold = up || hi && side > 0 ? 0 : P.hang || P.grab ? .9 : limp || P.state === 'dive' || !P.ground ? 0 : run * .75;
+      for (const m of l.hand) { const f = m.morphTargetInfluences; f[0] += (up - f[0]) * quick; f[1] += (hold - f[1]) * quick; }
+    } else if (l.finger) { const f = l.finger; f.scale.setScalar(f.scale.x + ((rude ? 1 : .01) - f.scale.x) * (1 - Math.exp(-20 * dt))); f.visible = f.scale.x > .05; }
+    if (!l.own) l.g.scale.set(1, clamp(len / l.len, .7, 1.3), 1); else l.g.scale.set(1, 1, 1);
   }
 }
+
 
 function render(dt, alpha) {
   for (const o of moving) { o.group.position.lerpVectors(o.p0, o.p1, alpha); o.group.quaternion.slerpQuaternions(o.q0, o.q1, alpha); }
