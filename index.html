@@ -79,6 +79,31 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 .tiles button[aria-pressed=true]{--c:var(--sun);--d:#e08a00;color:var(--ink);transform:scale(1.05) rotate(-2deg);box-shadow:inset 0 -.06rem 0 var(--d),0 0 0 3px #fff;z-index:1}.tiles button[aria-pressed=true]:hover{transform:scale(1.09) rotate(-3deg)}
 #who1{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.16rem;margin-top:.2rem;font:400 .22rem var(--show)}#menu #hostname{height:.58rem}
 
+/* Battle pass: the season on the left, the next monster on the stage, all rewards in a row along the bottom */
+#pass{inset:0;pointer-events:none!important}#pass button{pointer-events:auto}#pass>*{position:absolute}
+#season{left:.86rem;top:1.98rem;width:6.1rem;margin:0;line-height:0}#season img{width:100%;filter:drop-shadow(0 .06rem 0 #2a0d5e55)}
+#fresh{left:.98rem;top:4.24rem;display:flex;align-items:center;gap:.12rem;padding:.08rem .24rem .12rem .16rem;font:400 .24rem/1.2 var(--show);background:#5b2dc0;border:.035rem solid var(--ink);border-radius:.26rem;box-shadow:inset 0 .03rem 0 #9a70f5,0 .05rem 0 #2a0d5e55}#fresh svg{width:.3rem;height:.3rem}
+#passbar{left:.94rem;top:4.95rem;font-size:.235rem}
+.xpbar{position:relative;display:grid;grid-template-columns:1fr auto;gap:.2em .6em;width:25.6em;padding:.46em 1.4em .72em 4.5em;font:400 1em/1.15 var(--show);color:#fff;text-align:left;background:linear-gradient(#43208f,#2f1270);border:.16em solid var(--ink);border-radius:1.35em;box-shadow:inset 0 .12em 0 #7a50d8,0 .22em 0 #2a0d5e66}
+.xpbar u{grid-column:1/3;height:.92em;border-radius:.5em;background:#1f0852;text-decoration:none}.xpbar u i{display:block;height:100%;min-width:.9em;border-radius:.5em;background:linear-gradient(#ffe682 0 38%,var(--sun) 38%);box-shadow:0 0 0 .1em #fff3c4,0 0 .5em #ffc81f80;transition:width .9s cubic-bezier(.3,1,.4,1)}
+.xpbar em{position:absolute;left:-.35em;top:50%;translate:0 -52%;width:4.1em;height:4.6em;display:grid;place-items:center;padding-bottom:.3em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 92'%3E%3Cpath d='M41 4l34 10v33c0 21-14 33-34 41C21 80 7 68 7 47V14z' fill='%237d45ea' stroke='%232a0d5e' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M41 12l26 8v27c0 15-10 24-26 31C25 71 15 62 15 47V20z' fill='none' stroke='%23c9a8ff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M41 12l26 8v14C50 30 32 32 15 40V20z' fill='%23fff' opacity='.18'/%3E%3C/svg%3E") center/contain no-repeat}.xpbar em b{font:400 1.75em/1 var(--show);-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill}
+#major{right:.62rem;top:2.5rem;width:4.4rem;padding:.46rem .3rem .3rem .62rem}#major::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#8a4df0e6,#5a2bc8e0);border:.035rem solid #d3b2ff;border-radius:.4rem;transform:skewX(-9deg);box-shadow:0 0 0 .035rem var(--ink),0 .08rem 0 .035rem #2a0d5eaa,inset 0 .05rem 0 #ffffff40}#major>*{position:relative}
+#major span{position:absolute;left:.62rem;top:-.27rem;padding:.07rem .26rem .12rem;font:400 .25rem/1.2 var(--show);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:linear-gradient(#ffffff59 0 46%,#fff0 46%) var(--sun);border:.04rem solid var(--ink);border-radius:.2rem;box-shadow:inset 0 -.05rem 0 #e08a00;transform:rotate(-3deg)}#major h3{margin:0;font:400 .43rem/1.1 var(--show);white-space:nowrap;-webkit-text-stroke:.12rem var(--ink);paint-order:stroke fill;text-shadow:0 .05rem 0 var(--ink)}#major p{margin:.06rem 0 .15rem;font:400 .25rem/1.2 var(--show)}#major b{display:inline-flex;align-items:center;gap:.12rem;padding:.08rem .26rem .12rem .18rem;font:400 .27rem/1.2 var(--show);background:#35137f;border-radius:.24rem}#major .crn{width:.4rem}
+#major::after{content:"";position:absolute;left:-.62rem;top:.1rem;width:.42rem;height:.52rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56'%3E%3Cpath d='M22 7l15 15M6 40l24 2' stroke='%23ffc81f' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:scaleX(-1)}
+#track{left:.44rem;right:.44rem;bottom:.46rem;padding:.13rem .74rem .34rem;background:linear-gradient(#43208f,#2c1069);border:.035rem solid #a98af0;border-radius:.38rem;box-shadow:0 0 0 .04rem var(--ink),0 .1rem 0 .04rem #2a0d5e66}
+#gifts{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:.14rem}#gifts li{flex:0 0 calc((100% - .84rem)/7);min-width:0;display:grid;justify-items:center}#gifts em{position:relative;z-index:1;min-width:.62rem;margin-bottom:-.09rem;padding:.02rem .16rem .06rem;text-align:center;font:400 .27rem/1.2 var(--show);background:linear-gradient(#8f63ee,#6a3bd0);border:.03rem solid var(--ink);border-radius:.18rem}
+#gifts button{position:relative;width:100%;height:1.82rem;min-height:0;padding:0;font:400 .27rem/1.1 var(--show);color:#fff;background:linear-gradient(#7a4bdc,#5830b4);border:.035rem solid #9f7af0;border-radius:.24rem;box-shadow:0 0 0 .03rem var(--ink),inset 0 -.06rem 0 #45239a}#gifts button:not(.big){pointer-events:none}#gifts button.big{background:radial-gradient(circle at 50% 42%,#e58bff,#a23cf0 78%);border-color:#ecc2ff;box-shadow:0 0 0 .03rem var(--ink),inset 0 -.06rem 0 #7a22c4}
+#gifts img{position:absolute;left:50%;top:-.05rem;width:1.56rem;height:1.56rem;translate:-50%;transition:transform .25s cubic-bezier(.2,2,.4,1)}#gifts .big img{top:-.12rem;width:1.72rem;height:1.72rem}#gifts .big:hover{transform:translateY(-.05rem) scale(1.03)}#gifts .big:hover img{transform:scale(1.08) rotate(-3deg)}#gifts button span{position:absolute;left:0;right:0;bottom:.13rem;-webkit-text-stroke:.07rem var(--ink);paint-order:stroke fill}#gifts .big span{left:.07rem;right:.07rem;bottom:.09rem;padding:.03rem 0 .06rem;font-size:.2rem;-webkit-text-stroke:0;background:#43188f;border-radius:.14rem}
+#gifts .big::before{content:"";position:absolute;inset:.08rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23fff6d0'%3E%3Cpath d='M12 6q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10zM89 30q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8zM9 54q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6z'/%3E%3C/svg%3E") top/100% auto no-repeat}
+#gifts .now em{color:var(--ink);background:linear-gradient(#ffe07a,var(--sun))}#gifts .now button{border-color:#ffd84a;border-width:.055rem;box-shadow:0 0 0 .03rem var(--ink),0 0 .26rem .07rem #ffd23fd0,inset 0 -.06rem 0 #45239a}#gifts [aria-pressed=true]{outline:.045rem solid #fff;outline-offset:.03rem}
+#gifts .got button::after{content:"";position:absolute;right:.04rem;top:.04rem;width:.4rem;height:.4rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%232fc043' stroke='%232a0d5e' stroke-width='3'/%3E%3Cpath d='M12 20.500l6 6 10.500-12' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#track>button{position:absolute;top:52%;translate:0 -50%;width:.56rem;min-height:.74rem;padding:0 0 .05rem;display:grid;place-items:center;border-radius:.2rem}#track>button svg{width:.28rem;height:.28rem}#track>button:disabled{--c:#a58cd6;--d:#7d62b5;pointer-events:none}#earlier{left:-.08rem}#later{right:-.08rem}
+#dots{position:absolute;left:50%;bottom:-.14rem;translate:-50%;display:flex;gap:.12rem;padding:.08rem .24rem .1rem;background:#2c1069;border-radius:0 0 .2rem .2rem}#dots i{width:.17rem;height:.17rem;border-radius:50%;background:#7d52dc}#dots .on{background:var(--sun)}
+@media(max-aspect-ratio:3/2){#major::after{display:none}}
+@media(max-height:540px){#pass>*{zoom:.78}#fresh{display:none}#season{top:2.2rem}#passbar{top:4.38rem;font-size:.22rem}#major{top:2.45rem}#track{bottom:.3rem}#gifts .big span{font-size:.19rem}}
+@media(max-height:375px){#pass>*{zoom:.71}}
+#gold{display:flex;align-items:center;gap:.08rem;padding:0 .18rem 0 .12rem;height:.6rem;font:400 .26rem var(--show);background:var(--violet);border:var(--line);border-radius:.2rem;box-shadow:inset 0 -.06rem 0 var(--deep),0 .05rem 0 var(--ink)}#gold svg{width:.32rem}#crowns{margin-right:0!important}#gold{margin-right:.3rem}
+
 /* Your party, where you wait for each other */
 #lobby{left:.28rem;top:2.2rem;width:3.3rem;display:grid;gap:.12rem;padding:.14rem .16rem .22rem;border-radius:.32rem;animation:slideL .4s cubic-bezier(.2,1.3,.4,1)}@keyframes slideL{from{transform:translateX(-1.4rem);opacity:0}}
 #codebox span{font:400 .2rem var(--show);color:#e0ccff;letter-spacing:.04em}#codebox b{display:block;font:400 .7rem/1 var(--show);letter-spacing:.1em;color:var(--sun);-webkit-text-stroke:.09rem var(--ink);paint-order:stroke fill;user-select:text;-webkit-user-select:text}
@@ -135,6 +160,8 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #roster{display:grid;grid-template-columns:repeat(10,minmax(0,62px));justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
 #roster i{height:58px;border-radius:16px;border:3px solid var(--ink);background-color:#8a4bee!important}#roster .me{background-color:var(--sun)!important;box-shadow:0 0 0 3px #fff}#roster .lost{filter:grayscale(1);opacity:.4}
 
+#xp{display:grid;justify-items:center;gap:12px;margin:0 0 20px;font:400 21px/1.2 var(--show)}#xp>b{font-weight:400;font-size:26px;color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}#xp .xpbar{font-size:17px;width:410px;max-width:100%;margin:6px 0 4px 10px}#xp p{display:flex;align-items:center;gap:8px;margin:0;font:400 20px/1.2 var(--show)}#xp img{width:56px;height:56px;margin:-8px 0}
+
 /* Opening: the key art with slime along the bottom. The slime then fills the screen and drains into the lobby's lake.
    The small blurred copy in the background shows until the picture has arrived */
 #load{position:fixed;inset:0;z-index:9;overflow:hidden;color:#fff;text-align:center;background:#6a2bd9 url(images/keyart-soft.jpg) 50% 0/cover}
@@ -171,12 +198,12 @@ body.caught[data-at=""]:has(#win[hidden]) canvas{cursor:none}#load.ready{cursor:
 <div id="fin" hidden role="status"><div><h2 id="fintitle"></h2><p id="fintext"></p></div></div>
 <div id="watch" hidden><h3>Watching</h3><span id="nexthow"></span><i id="whoface"></i><b><em id="whom"></em><small id="where"></small></b><span id="prevhow"></span></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
-<div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
+<div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><div id="xp" hidden></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
 <button id="open" class="icon pink" aria-label="Menu" title="Menu (Esc)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><kbd>Esc</kbd></button>
 <div id="menu" hidden>
 <h1 id="logo"><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1>
-<nav id="tabs" aria-label="Pages"><button id="tabplay" aria-label="Play" title="Play"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M9 6l17 10L9 26z"/></svg></button><button id="tablocker" aria-label="Locker" title="Locker"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.300v.8L3.6 24.200c-1.6 1.1-.8 3.3 1 3.300h22.800c1.8 0 2.6-2.2 1-3.300L16 16.3"/></svg></button></nav>
-<div id="top"><span id="crowns" role="img"></span><button id="music" class="icon blue" aria-label="Music"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/><path class="off" d="M3 3l18 18" stroke="#ff2d6f" stroke-width="4"/></svg></button><button id="sfx" class="icon blue" aria-label="Sounds"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5v5h4l5 4.5v-14l-5 4.5z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12" fill="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff2d6f" stroke-width="3.5"/></svg></button></div>
+<nav id="tabs" aria-label="Pages"><button id="tabplay" aria-label="Play" title="Play"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M9 6l17 10L9 26z"/></svg></button><button id="tabpass" aria-label="Battle Pass" title="Battle Pass"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M6 25L4 10l7 5 5-9 5 9 7-5-2 15z"/></svg></button><button id="tablocker" aria-label="Locker" title="Locker"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.300v.8L3.6 24.200c-1.6 1.1-.8 3.3 1 3.300h22.800c1.8 0 2.6-2.2 1-3.300L16 16.3"/></svg></button></nav>
+<div id="top"><span id="crowns" role="img"></span><span id="gold" role="img"></span><button id="music" class="icon blue" aria-label="Music"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/><path class="off" d="M3 3l18 18" stroke="#ff2d6f" stroke-width="4"/></svg></button><button id="sfx" class="icon blue" aria-label="Sounds"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5v5h4l5 4.5v-14l-5 4.5z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12" fill="none"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff2d6f" stroke-width="3.5"/></svg></button></div>
 <p id="note" role="status" hidden><span id="words"></span><button id="bots" hidden>Play With Bots</button></p>
 <button id="play" class="shiny"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l19 11L8 27z"/></svg>Play!</button>
 <p id="waiting" hidden><i></i><i></i><i></i>Waiting For The Host</p>
@@ -188,6 +215,8 @@ body.caught[data-at=""]:has(#win[hidden]) canvas{cursor:none}#load.ready{cursor:
 <section id="practice" hidden><div class="head"><h2>Practice A Level</h2><p>Just you and the bots, as often as you like</p></div><div id="levels" class="deals"></div><button class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
 <form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your Name<input id="myname" autocomplete="nickname" maxlength="20"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
 <section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="20"></div></section>
+<section id="pass" hidden><h2 id="season"></h2><div id="fresh"></div><div id="passbar"></div><div id="major" aria-live="polite"></div>
+<div id="track"><ol id="gifts"></ol><button id="earlier" class="soft" aria-label="Earlier Rewards"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5l-9 9 9 9"/></svg></button><button id="later" class="soft" aria-label="Later Rewards"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l9 9-9 9"/></svg></button><div id="dots" aria-hidden="true"></div></div></section>
 <section id="lobby" class="card" hidden><p id="codebox"><span>Party Code</span><b id="shown"></b></p><button id="copy" class="blue">Copy Code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
 <div id="moods" hidden></div>
 <section id="pause" class="card" hidden><h2 id="pausehead">Menu</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
@@ -1394,10 +1423,10 @@ function restart() {
 // Nobody shares your skin. Repeats get a random colour shift, so the crowd is different every race.
 function dressRivals() {
   if (party?.k) {
-    const taken = beans.filter(B => B === me || B.peer).map(B => B.skin), pool = shuffle(SKINS.map((_, i) => i).filter(i => !taken.includes(i)));
-    return rivals.filter(B => !B.peer).forEach((B, i) => pool.length > i ? setSkin(B, pool[i]) : setSkin(B, Math.random() * SKINS.length | 0, rand(.2, .8)));
+    const taken = beans.filter(B => B === me || B.peer).map(B => B.skin), pool = shuffle(FREE.filter(i => !taken.includes(i)));
+    return rivals.filter(B => !B.peer).forEach((B, i) => pool.length > i ? setSkin(B, pool[i]) : setSkin(B, FREE[Math.random() * FREE.length | 0], rand(.2, .8)));
   }
-  const pool = shuffle(SKINS.map((_, i) => i).filter(i => i !== save.skin));
+  const pool = shuffle(FREE.filter(i => i !== save.skin));
   rivals.forEach((B, i) => setSkin(B, pool[i % pool.length], i < pool.length ? 0 : rand(.2, .8)));
 }
 const place = B => stage() ? 1 + show.order.indexOf(B) : B.P.rank || 1 + race.finished + alive().filter(o => o !== B && !o.P.rank && o.pObj.p1.z < B.pObj.p1.z).length;
@@ -1433,6 +1462,7 @@ function endRound() {
 }
 const ordinal = B => nth(1 + (show.order.includes(B) ? beans.length - show.order.length + show.order.indexOf(B) : show.field.indexOf(B)));
 function scoreboard() {
+  tally();
   show.phase = 'board'; const next = upNext(), through = show.field.includes(me), out = show.wasIn && !through;
   show.auto = true; show.t = 8;
   const to = cutAt(show.round + 1), coming = show.round === 2 ? `Next is the final: ${next.name}.` : `Next: ${next.name}. The ${next.survival ? 'last' : 'first'} ${to} go through.`;
@@ -1440,7 +1470,7 @@ function scoreboard() {
     out ? `You finished the show ${ordinal(me)} of ${beans.length}.` : through ? `You ${survival() ? 'stayed on' : 'came ' + ordinal(me)}. ${coming}` : coming, party ? party.host ? 'Next Round (8)' : '' : out ? 'Keep Watching (8)' : 'Next Round (8)', !party && (out || !through) ? 'New Show' : '');
 }
 function podium() {
-  const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); }
+  const [champ] = show.order, won = champ === me; if (won) { save.crowns++; store(); sameRun(); played(3); award('crown', 150); }
   show.phase = 'end'; loadLevel(STAGE); champ.shape.add(crown); crown.position.y = SKINS[champ.skin].crown;
   sfx(won ? 'win' : 'finish');
   panel(won ? 'You Won The Crown!' : `${called(champ)} Wins The Crown!`, won ? save.crowns === 1 ? 'Your very first one.' : `You have ${save.crowns} now.` : `You finished ${ordinal(me)} of ${beans.length}.`, '', party && !party.host ? '' : 'New Show');
@@ -1450,6 +1480,7 @@ function panel(title, text, next, again) {
   $('title').textContent = title; $('result').textContent = text;
   $('next').hidden = !next; $('next').textContent = next; $('again').hidden = !again; $('again').textContent = again; $('again').className = next ? 'soft' : '';
   $('roster').innerHTML = show && show.phase === 'board' ? [...show.field, ...show.order].map(B => `<i class="${B === me ? 'me ' : ''}${show.field.includes(B) ? '' : 'lost'}" style="background:${faceIcon(B.skin, B.hue)}"></i>`).join('') : '';
+  drawXp();
   if ($('roster').innerHTML) $('roster').ariaLabel = `${show.field.length} of ${beans.length} still in the show`;
   $('tomenu').textContent = party?.host && show?.phase === 'end' ? 'Lobby' : 'Menu';
   if (paused) return; // it waits behind the menu, see closeMenu
@@ -1729,7 +1760,7 @@ function drawParty(list = others()) {
   $('how').textContent = party.k ? '' : party.host ? (onClaude ? 'Share this page with your friends, then give them the code. They press Join Party and type it in.' : 'Send your friends the link or the code.') + ' Bots fill the empty places' : party.missed ? 'A show is already running. You’ll be in the next one' : 'You’re in! The host starts the show';
 }
 function drawTags() {
-  const show1 = party?.k && !inHall(), lob = inLobby() && !DEEP.includes(page), box = $('tags'), set = [], many = folk.size > 9; box.classList.toggle('many', many); // smaller names in a full lobby, so they all fit
+  const show1 = party?.k && !inHall(), lob = inLobby() && !DEEP.includes(page) && page !== 'pass', box = $('tags'), set = [], many = folk.size > 9; box.classList.toggle('many', many); // smaller names in a full lobby, so they all fit
   for (const B of beans) {
     const name = B === me ? lob ? nick(save.name) || 'Add Your Name' : show1 && !P.out && (nick(save.name) || SKINS[me.skin].name) : lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
     if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== name) B.tag.textContent = name;
@@ -1806,8 +1837,44 @@ function playerInput() {
 }
 
 // Remembered on this device only
-const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true };
+const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true, gold: 0, passes: {}, day: '' };
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
+
+/* ───────── Battle pass: every show earns XP, every level gives gold or a monster ───────── */
+// A placeholder is a monster that is still to come. Give it the name of one in SKINS once that exists
+const PASSES = { frostfall: { season: 1, name: 'Frostfall', top: 20, monsters: { 4: 'Reindeer', 8: 'Icebreaker', 12: 'Jingle', 16: 'Santa', 20: 'Snowmancer' }, chests: [6, 10, 14, 18] } }, PASS = 'frostfall', pass = PASSES[PASS];
+const giftAt = l => l in pass.monsters ? { monster: pass.monsters[l] || 'Mystery Monster', soon: !pass.monsters[l] } : pass.chests.includes(l) ? { gold: 250, chest: true } : { gold: 100 };
+const toNext = l => Math.min(80 + 20 * l, 500); // XP from level l to the one after it
+function passNow() { let level = 1, xp = save.passes[PASS]; while (level < pass.top && xp >= toNext(level)) xp -= toNext(level++); return { level, xp, need: level < pass.top ? toNext(level) : 0 }; }
+let run = { got: 0, gifts: [], done: new Set() }; // what this show, or this go at a practice level, has earned
+function gain(n) {
+  const was = passNow().level; save.passes[PASS] += n; run.got += n;
+  for (let l = was + 1; l <= passNow().level; l++) { const g = giftAt(l); save.gold += g.gold || 0; run.gifts.push(l); }
+  store();
+}
+function award(what, n) { // friends make it a quarter more
+  if (run.done.has(what)) return; run.done.add(what); gain(Math.round(n * (party?.k && rivals.some(B => B.peer) ? 1.25 : 1)));
+}
+function sameRun() { const key = party?.k ? party.code + party.k : show; if (run.key !== key) run = { key, got: 0, gifts: [], done: new Set() }; }
+function played(r) {
+  award('played' + r, 25);
+  const day = new Date().toDateString(); if (save.day !== day) { save.day = day; run.daily = true; gain(100); }
+}
+// Every browser counts its own XP, from what the host says about places. It counts at once, so leaving early loses nothing
+function tally() {
+  if (!show || stage()) return; sameRun(); const r = show.round, isIn = show.field.includes(me);
+  if (show.phase === 'play') { if (race.on && isIn && !P.out && (survival() ? race.time >= 10 : P.cp > 0)) played(r); return; }
+  if (!isIn || !show.wasIn || decider() || show.phase === 'end') return;
+  played(r); award('through' + r, [25, 35, 50][r]); if (!survival() && P.rank === 1) award('first' + r, 20);
+}
+function practised(best) { run = { got: 0, gifts: [], done: new Set() }; gain(best ? 25 : 10); }
+const xpBar = ({ level, xp, need }) => `<div class="xpbar"><em><b>${level}</b></em><span>Battle Pass Level</span><span>${need ? `${xp} / ${need} XP` : 'Complete!'}</span><u><i style="width:${need ? xp / need * 100 : 100}%"></i></u></div>`;
+const giftPic = l => { const g = giftAt(l), skin = g.soon || !g.monster ? null : SKINS.find(s => s.name === g.monster); return skin ? `images/monsters/${skin.file}.webp?v=${ART}` : `images/pass/${g.monster ? 1 + Object.keys(pass.monsters).indexOf(String(l)) : g.chest ? 'chest' : 'gold'}.webp?v=${ART}`; };
+function drawXp() { // on the results
+  $('xp').hidden = !run.got; if (!run.got) return;
+  const gifts = run.gifts.map(l => { const g = giftAt(l); return `<img src="${giftPic(l)}" alt="">${g.gold ? `${g.gold} Gold` : g.monster}`; });
+  $('xp').innerHTML = `<b>+${run.got} XP${run.daily ? ' With Today’s Bonus' : ''}</b>${xpBar(passNow())}${gifts.length ? `<p>Level Up!${gifts.join('')}</p>` : ''}`;
+}
 
 /* ───────── Input ───────── */
 const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: 0, pitch: .36, dist: 8.5, idle: 9, at: new V3(0, 2, 1) };
@@ -1832,7 +1899,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return e.preventDefault();
   if (e.code === 'Escape' && performance.now() - freed < 400) return; // this press has just opened the menu
   if (e.code === 'Escape') return !paused ? openMenu() : page === 'pause' ? closeMenu() : BACK[page] && go(BACK[page]);
-  const feel = feelKey(e.code); if (feel !== undefined && inHall() && !DEEP.includes(page)) return pressEmote(feel);
+  const feel = feelKey(e.code); if (feel !== undefined && inHall() && !DEEP.includes(page) && page !== 'pass') return pressEmote(feel);
   if (paused) return;
   if (GAME.includes(e.code)) e.preventDefault();
   keys.add(e.code); if (caught) catchMouse(); // Escape let go of the mouse, the first key played takes it back
@@ -1943,9 +2010,16 @@ const SKINS = [
   ['Groan', 'shamble', '#a9cc8c', '#dfe6fb', .74], ['Hex', 'cackle', '#6fd3c0', '#4a3380', .8], ['Frill', 'pushup', '#ff8f2b', '#ffe9b5', .8],
   ['Rumble', 'roar', '#2bbfae', '#ffc02e', .72], ['Jelly', 'jiggle', '#ff4fa8', '#ff9fd4', 1.02], ['Stripe', 'cackle', '#ff9d1f', '#5a2a1c', .7], ['Wizzle', 'cast', '#8f4fe6', '#ffc62e', .8], ['Shiver', 'flex', '#f4f8ff', '#62b4ff', .74],
   ['Boulder', 'pound', '#8d8a9e', '#3fe4ff', .72], ['Aloha', 'groove', '#ffcf1a', '#4dbb2e', .7], ['Ember', 'puffup', '#ef4a34', '#ff9a26', .72], ['Sneak', 'chop', '#3d3568', '#f0353a', .74], ['Patch', 'dance', '#fbeedd', '#8a4fd6', .72],
-].map(([name, idle, a, b, crown]) => ({ name, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] }));
+  // Rewards of the Frostfall battle pass, from the first to the last: in the locker once you reach their level, and no bot wears them
+  ['Reindeer', 'hop', '#c97a35', '#5a2b26', .74, 'frostfall'], ['Icebreaker', 'pound', '#3d3560', '#ffa51c', .72, 'frostfall'], ['Jingle', 'dance', '#f6f7ff', '#7a38dd', .76, 'frostfall'], ['Santa', 'tipsy', '#e8202c', '#3b3044', .92, 'frostfall'], ['Snowmancer', 'grump', '#fbfaff', '#8b532f', 1.16, 'frostfall'],
+].map(([name, idle, a, b, crown, season]) => ({ name, season, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] })), FREE = SKINS.map((_, i) => i).filter(i => !SKINS[i].season); // the ones anybody can pick
+const owned = i => !SKINS[i].season || SKINS[i].season === PASS && Object.keys(pass.monsters).some(l => pass.monsters[l] === SKINS[i].name && l <= passNow().level);
+// Placeholders for a battle pass whose monsters are still to come. Kept by name, so nobody can pick them and no bot wears them
+[['flex', '#57c8f5', '#2a86d8'], ['hop', '#ff8a3d', '#e0521f'], ['dance', '#ff6fb8', '#d63c93'], ['cackle', '#25c2a5', '#128476'], ['roar', '#8f5cf0', '#5b2fb8']].forEach(([idle, a, b], i) => { SKINS['frost' + (i + 1)] = { ...SKINS[0], name: 'Mystery Monster', idle, a, b, limb: a, foot: b, file: 'pass/' + (i + 1), early: true }; });
 // What this device remembers can only be read here, once the list of monsters is there
-try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = nick(d.name); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = nick(d.name); if (d.crowns > 0) save.crowns = d.crowns | 0; if (d.gold > 0) save.gold = d.gold | 0; if (typeof d.day === 'string') save.day = d.day; for (const id in d.passes) if (d.passes[id] >= 0) save.passes[id] = d.passes[id] | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+if (save.passes[PASS] === undefined) { save.passes[PASS] = 0; save.gold += giftAt(1).gold; } // level 1 is a present
+if (!owned(save.skin)) save.skin = 0; // a reward whose level is not reached
 // Googly eye: white ball, a pupil that looks around, and an eyelid
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
   const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); g.rotation.z = -tilt; to.add(g);
@@ -1960,7 +2034,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'aebc6054'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '27b4072b'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -1969,6 +2043,7 @@ const studio = (() => { // soft lights that only show up as reflections on the m
   const g = new THREE.PMREMGenerator(renderer), map = g.fromScene(s, .03).texture; g.dispose(); return map;
 })();
 for (const m of [eyeWhite, pupilMat]) { m.envMap = studio; m.envMapIntensity = .45; }
+let fetchMonster = null; // loads one more monster, once the loader is there
 async function loadModels() {
   try {
     const [{ GLTFLoader }, { MeshoptDecoder }, specs] = await Promise.all([import('gltf'), import('meshopt'), fetch('models/monsters.json?v=' + ART).then(a => a.json())]), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -1978,12 +2053,13 @@ async function loadModels() {
       if (MADE[n]) { t.envMapIntensity = MADE[n].env; t.onBeforeCompile = s => made(t, s); t.customProgramCacheKey = () => 'made'; }
     };
     const load = async i => {
-      const s = SKINS[i], parts = { spec: specs[s.file], lite: {} };
-      await Promise.all([['', parts], ['lite/', parts.lite]].map(async ([dir, to]) => { const { scene: found } = await grab(`models/${dir}${s.file}.glb`); for (const o of [...found.children]) { to[o.name] = o; if (/^(arm|leg)/.test(o.name)) o.traverse(m => { if (m.isMesh) m.geometry = ringed(m.geometry, dir ? .05 : .027, -.02, -.33); }); } found.traverse(dress); }));
+      const s = SKINS[i], parts = { spec: s.early ? await fetch(`models/${s.file}.json?v=${ART}`).then(a => a.json()) : specs[s.file], lite: {} };
+      await Promise.all([['', parts], ['lite/', parts.lite]].slice(0, s.early ? 1 : 2).map(async ([dir, to]) => { const { scene: found } = await grab(`models/${dir}${s.file}.glb`); for (const o of [...found.children]) { to[o.name] = o; if (/^(arm|leg)/.test(o.name)) o.traverse(m => { if (m.isMesh) m.geometry = ringed(m.geometry, dir ? .05 : .027, -.02, -.33); }); } found.traverse(dress); }));
       MODELS[i] = parts; for (const B of beans) if (B.skin === i) setSkin(B, i, B.hue);
     };
-    const arena = Promise.all([loadArena(loader).catch(e => console.warn('Using the simple arena', e)), loadCandy(loader).catch(e => console.warn('Using the simple candy', e))]);
-    await load(me.skin); await Promise.all(SKINS.map((s, i) => MODELS[i] || load(i).catch(e => console.warn('Using the simple ' + s.name, e)))); await arena;
+    const jobs = {}; fetchMonster = i => jobs[i] ||= load(i).catch(e => { delete jobs[i]; throw e; }); const arena = Promise.all([loadArena(loader).catch(e => console.warn('Using the simple arena', e)), loadCandy(loader).catch(e => console.warn('Using the simple candy', e))]);
+    await fetchMonster(me.skin); await Promise.all(SKINS.map((s, i) => fetchMonster(i).catch(e => console.warn('Using the simple ' + s.name, e)))); await arena;
+    await loadBackdrop(); for (const l of bigOnes()) await fetchMonster(skinOf(l)).catch(() => {}); // the battle pass's monsters, ready before anybody looks
   } catch (e) { console.warn('Using the simple monsters', e); }
 }
 async function loadCandy(loader) {
@@ -2096,7 +2172,7 @@ function setModel(B, s, parts, hue) {
   });
 }
 function setSkin(B, i, hue = 0) {
-  const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i; clipsIn.then(() => { if (B.skin === i) voiceOf(i); });
+  const s = SKINS[i]; B.hue = hue; hueNow = hue; extras = B.extras; B.skin = i; if (!s.early) clipsIn.then(() => { if (B.skin === i) voiceOf(i); });
   for (const l of B.limbs.splice(4)) drop(l.g);
   for (const o of [...B.face.children, ...extras.children]) drop(o);
   const old = B.bodyMesh.material; B.bodyMesh.material = soft(tint(s.a), tint(s.b), s.pat); old.dispose();
@@ -2132,7 +2208,7 @@ function setSkin(B, i, hue = 0) {
 
 /* ───────── The dome: where you wait before a game. A stage in a lake of slime, with the arena behind it ───────── */
 const dome = new THREE.Group(); dome.visible = false; scene.add(dome);
-const SOLO = 2.15, view = { on: false, r: SOLO, d: 6, up: 1.3, look: .8, side: 0, x: 0, z: 0, mine: .2 }; // the stage's size and where the camera is; both ease along
+const SOLO = 2.15, view = { on: false, r: SOLO, d: 6, up: 1.3, look: .8, side: 0, turn: 0, x: 0, z: 0, mine: .2 }; // the stage's size and where the camera is; both ease along
 const plinth = new THREE.Group(), lake = new THREE.Group(), drifters = [], flags = [], domeTime = { value: 0 }; dome.add(plinth, lake);
 {
   const put = (geo, mat, x = 0, y = 0, z = 0, to = dome) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); to.add(m); return m; };
@@ -2183,12 +2259,45 @@ gl_FragColor=vec4(c,1.);
   for (const [x, y, z, mat, s] of [[-8.5, 5.6, .8, C.pink, 1], [8.5, 5.6, .8, C.pink, 1], [-6.3, 5.6, -.4, C.pink, 1.15], [6.1, 5.8, -.4, C.lilac, 1.15], [11.2, 1.2, .4, C.pink, .95], [-11, 1.2, .4, C.lilac, .95]]) { put(new THREE.CylinderGeometry(.09, .09, 3.2 * s, 10), C.lilac, x, y + 1.6 * s, z, arena); const f = put(cloth, mat.clone(), x + .05, y + 1.65 * s, z, arena); f.material.side = THREE.DoubleSide; f.scale.setScalar(s); flags.push(f); }
   for (const [X, Z, s] of [[-13.6, -36.5, 1], [28.5, -36.5, 1.1]]) { const g = new THREE.Group(), kinds = [C.violet, C.pink, C.orange, C.sun, C.pink, C.violet, C.sun, C.orange, C.pink, C.violet]; for (let i = 0; i < 10; i++) { const m = put(new THREE.TorusGeometry(2.7, .82, 24, 14, Math.PI / 10 + .02), kinds[i], 0, 0, 0, g); m.rotation.z = i * Math.PI / 10; } g.position.set(X, .7, Z); g.scale.setScalar(s); dome.add(g); }
 }
+// The battle pass's own scene: a painted backdrop, with the stage standing on its ice. Drawn 4 wide like the stage, and scaled along with it
+const winter = new THREE.Group(); winter.visible = false; dome.add(winter); let backdrop = null;
+{
+  const FLOOR = -.84, put = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; winter.add(m); return m; };
+  const wave = a => .5 + .24 * Math.sin(a * 5 + 1) + .16 * Math.sin(a * 11 + 2.3) + .1 * Math.sin(a * 17), frosty = o => { const m = new THREE.MeshStandardMaterial({ roughness: .75, envMap: studio, envMapIntensity: .3, ...o }); return m; }, snow = frosty({ color: '#cdd6ff', emissive: '#6f7cff', emissiveIntensity: .1 });
+  // On the ice: the stage's shadow, and its reflection
+  const ice = (geo, code, y) => { const m = put(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;void main(){${code}}` }), 0, y); return m; };
+  ice(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), 'float d=length(p.xz-vec2(.5,.35)),e=length(p.xz);gl_FragColor=vec4(.13,.12,.5,.5*pow(smoothstep(7.4,3.6,d),1.6)+.3*smoothstep(4.7,4.,e));', FLOOR).renderOrder = 1;
+  ice(new THREE.CylinderGeometry(4.17, 4.1, 1.5, 96, 1, true), 'float k=smoothstep(.0,.02,abs(fract(atan(p.x,p.z)*13./6.28318)-.5)-.25),y=.75-p.y;vec3 c=mix(vec3(.42,.3,.95),vec3(.86,.84,1.),k*step(y,.5));gl_FragColor=vec4(c,.42*smoothstep(1.3,0.,y));', FLOOR - .75).renderOrder = 2;
+  // Snow along the edge of the stage, hanging over it in drops
+  const n = 256, ring = new THREE.LatheGeometry([[3.96, -.3], [4.08, -.26], [4.13, -.1], [4.04, .06], [3.84, .13], [3.6, .1], [3.4, -.02]].map(q => new THREE.Vector2(...q)), n), at = ring.attributes.position;
+  for (let i = 0; i < at.count; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z), w = wave(a), R = r < 3.7 ? r - (w - .5) * .5 * (3.9 - r) / .4 : r; at.setXYZ(i, x / r * R, y < 0 && r > 3.9 ? y * (.45 + w * 1.55) : y, z / r * R); }
+  ring.computeVertexNormals(); put(ring, snow);
+  // Drifts and crystals around its foot
+  const ball = new THREE.SphereGeometry(1, 40, 24), gem = new THREE.LatheGeometry([[0, 0], [.34, .05], [.42, .95], [0, 1.5]].map(q => new THREE.Vector2(...q)), 6).toNonIndexed(); gem.computeVertexNormals();
+  const blue = frosty({ color: '#4fd0ff', emissive: '#1e7dff', emissiveIntensity: .35, roughness: .15, envMapIntensity: .9 }), pink = frosty({ color: '#c77bff', emissive: '#8a2cf0', emissiveIntensity: .35, roughness: .15, envMapIntensity: .9 });
+  for (const [x, z, a, b, c] of [[-4.75, 1.1, 1.15, .5, .9], [-5.6, .5, .95, .34, .8], [-4.1, 2.5, .6, .24, .5], [4.8, 1.3, 1.1, .46, .9], [5.7, .8, .8, .3, .7], [3.9, 2.8, .55, .22, .45], [-3.2, -3.9, 1.4, .5, .8], [3.4, -3.8, 1.5, .55, .8]]) put(ball, snow, x, FLOOR - .03, z).scale.set(a, b, c);
+  for (const [x, z, k, tilt, mat] of [[-5.15, .55, 1.25, .22, blue], [-5.75, .75, .8, .5, pink], [-4.7, 1.5, .62, -.2, pink], [5.15, .7, 1.2, -.24, pink], [5.7, 1, .85, -.5, blue], [4.75, 1.65, .55, .15, blue]]) { const m = put(gem, mat, x, FLOOR + .1, z); m.scale.setScalar(k); m.rotation.set(.08, x, tilt); }
+  // Falling snow
+  const N = 240, spot = new Float32Array(N * 3), seed = new Float32Array(N); for (let i = 0; i < N; i++) { spot.set([rand(-24, 24), rand(0, 18), rand(-16, 13)], i * 3); seed[i] = rand(0, 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(spot, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+  const fall = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: domeTime, px: { value: 1 } }, vertexShader: 'attribute float seed;uniform float t,px;varying float o;void main(){vec3 q=position;q.y=mod(q.y-t*(1.1+seed*1.3),18.)-1.5;q.x+=sin(t*.7+seed*40.)*.7;o=smoothstep(-1.5,0.,q.y)*(.55+seed*.4);vec4 v=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(px*(.05+seed*.06)/-v.z,px*.011);}', fragmentShader: 'varying float o;void main(){gl_FragColor=vec4(1.,1.,1.,o*smoothstep(.5,.22,length(gl_PointCoord-.5)));}' }));
+  fall.frustumCulled = false; fall.renderOrder = 3; winter.add(fall); winter.fall = fall;
+}
+const loadBackdrop = () => new THREE.TextureLoader().loadAsync(`images/pass/${PASS}-wide.webp?v=${ART}`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; backdrop = t; }).catch(e => console.warn('No backdrop', e));
+function winterize() { // on for the battle pass, off everywhere else
+  const on = dome.visible && inHall() && page === 'pass' && !!backdrop;
+  if (on !== winter.visible) { for (const o of dome.children) if (o !== plinth) o.visible = on === (o === winter); scene.background = on ? backdrop : null; view.on = false; weather(); }
+  if (!on) return;
+  const a = innerWidth / innerHeight, b = backdrop.image.width / backdrop.image.height; backdrop.repeat.set(Math.min(1, a / b), Math.min(1, b / a)); backdrop.offset.set((1 - backdrop.repeat.x) / 2, (1 - backdrop.repeat.y) / 2); // fills the screen from the middle
+  winter.scale.copy(plinth.scale); winter.fall.material.uniforms.px.value = renderer.domElement.height;
+}
 const haze = new THREE.Fog('#d9a6f2', 26, 150), fog0 = scene.fog;
 function showDome(on) { // the level and the lobby are never on screen together
   if (dome.visible === on) return; dome.visible = on; course.visible = !on; view.on = false; scene.fog = on ? haze : fog0;
-  for (const b of parts) b.life = 0; const k = on ? 9 : 26, c = sun.shadow.camera; c.left = c.bottom = -k; c.right = c.top = k; c.updateProjectionMatrix(); weather();
+  for (const b of parts) b.life = 0; const k = on ? 9 : 26, c = sun.shadow.camera; c.left = c.bottom = -k; c.right = c.top = k; c.updateProjectionMatrix(); if (!on) winterize(); weather();
 }
 function weather() {
+  if (dome.visible && winter.visible) { hemi.color.set('#eef0ff'); hemi.groundColor.set('#8c9cff'); hemi.intensity = 1.9; sun.color.set('#fdf0ff'); sun.intensity = 2.3; return; }
   if (dome.visible) { hemi.color.set('#f3eaff'); hemi.groundColor.set('#c4ef8a'); hemi.intensity = 2; sun.color.set('#fff1dc'); sun.intensity = 2.5; return; }
   const L = LEVELS[level.i]; scene.fog.color.set(L.sky[0]); sky.material.uniforms.lo.value.set(L.sky[0]); sky.material.uniforms.hi.value.set(L.sky[1]);
   slimeLight.value = .35 + .65 * L.light[0] / 1.9; sun.color.set('#fff3d6'); const candy = !!(L.soft && SWEETS.mat); parks.forEach((p, i) => p.visible = candy && i === (L.stage ? 0 : L.park ?? level.i)); star.geometry = candy ? SWEETS.star : starGeo; star.material = candy ? SWEETS.mat : starMat;
@@ -2197,12 +2306,13 @@ function weather() {
   hemi.intensity = L.light[0]; sun.intensity = L.light[1]; cloudMat.color.set(L.cloud); stars.visible = !!L.stars;
 }
 function domeView(dt) {
+  winterize();
   const w = innerWidth, h = innerHeight, asp = w / h, crowd = [...folk.values()].map(f => SPOTS[f.spot]), deep = DEEP.includes(page), locker = page === 'locker';
   const need = Math.max(...crowd.map(([x, z]) => Math.hypot(x, z) + 1.15), 2.75), T = Math.tan(FOV * Math.PI / 360) * 2, fit = (r, share) => r * 2 / (share * T * asp);
-  const want = deep ? { r: 4.6, d: Math.max(11.5, fit(4.6, .93)), up: .27, look: .235, side: 0, x: 0, z: 0 } : locker ? { r: SOLO, d: 5.7, up: .2, look: .16, side: .17, x: 0, z: 0 } : crowd.length ? { r: need, d: Math.max(8.6, fit(need, .7)), up: .27, look: .125, side: 0, x: 0, z: 0 } : { r: SOLO, d: Math.max(6, fit(SOLO, .66)), up: .215, look: .135, side: 0, x: 0, z: 0 };
-  const k = view.on ? 1 - Math.exp(-6 * dt) : 1; view.on = true; for (const q in want) view[q] += (want[q] - view[q]) * k; view.mine += ((crowd.length && !locker ? 1.5 : .15) - view.mine) * k;
+  const want = deep ? { r: 4.6, d: Math.max(11.5, fit(4.6, .93)), up: .27, look: .235, side: 0, x: 0, z: 0 } : locker ? { r: SOLO, d: 5.7, up: .2, look: .16, side: .17, x: 0, z: 0 } : page === 'pass' ? { r: 1.45, d: 9.3, up: .17, look: .001, side: -.1, turn: -.47, x: 0, z: 0 } : crowd.length ? { r: need, d: Math.max(8.6, fit(need, .7)), up: .27, look: .125, side: 0, x: 0, z: 0 } : { r: SOLO, d: Math.max(6, fit(SOLO, .66)), up: .215, look: .135, side: 0, x: 0, z: 0 };
+  want.turn ??= 0; const k = view.on ? 1 - Math.exp(-6 * dt) : 1; view.on = true; for (const q in want) view[q] += (want[q] - view[q]) * k; view.mine += ((page === 'pass' ? .05 : crowd.length && !locker ? 1.5 : .15) - view.mine) * k;
   const s = view.r / 4, t = domeTime.value += dt; plinth.scale.setScalar(s); lake.position.y = -.84 * s; lake.goo.material.uniforms.r.value = view.r;
-  camera.position.set(view.x, view.d * view.up, view.z + view.d); camera.lookAt(view.x, view.d * view.look, view.z); lens(FOV); camera.setViewOffset(w, h, w * view.side, 0, w, h);
+  camera.position.set(view.x + Math.sin(view.turn) * view.d, view.d * view.up, view.z + Math.cos(view.turn) * view.d); camera.lookAt(view.x, view.d * view.look, view.z); lens(FOV); camera.setViewOffset(w, h, w * view.side, 0, w, h);
   for (const o of drifters) {
     const u = o.userData;
     if (o.kind === 'cloud') o.position.x = u.x + Math.sin(t * .04 + u.w) * 5; else if (o.kind === 'crown') { o.position.y = 8.25 + Math.sin(t * 1.3) * .18; o.rotation.y = Math.sin(t * .7) * .22; }
@@ -2216,29 +2326,57 @@ function domeView(dt) {
 let paused = true;
 const faceIcon = i => `url(images/monsters/${SKINS[i].file}.webp?v=${ART}) center/contain no-repeat`;
 const inPlay = () => show ? show.phase !== 'end' && stillIn() && (show.round > 0 || race.on || race.count < 3 + INTRO) : !ended();
-let page = 'home'; // home, locker, choose, join, practice; or pause, in the middle of a game
-const BACK = { locker: 'home', choose: 'home', join: 'choose', practice: 'choose' }, DEEP = ['choose', 'join', 'practice'], inHall = () => paused && page !== 'pause';
+let page = 'home'; // home, locker, pass, choose, join, practice; or pause, in the middle of a game
+const BACK = { locker: 'home', pass: 'home', choose: 'home', join: 'choose', practice: 'choose' }, DEEP = ['choose', 'join', 'practice'], inHall = () => paused && page !== 'pause';
 const FOV = 36, wideView = () => innerWidth < innerHeight ? 72 : 58, lens = f => { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } };
 let typed = false; addEventListener('keydown', () => { typed = true; }, true); addEventListener('pointerdown', () => { typed = false; }, true); // only with the keyboard is something picked out for you
 const aim = el => typed || el === $('code') ? el?.focus({ preventScroll: true }) : document.activeElement?.blur();
 function go(to) {
-  page = to; tell(''); drawMenu();
+  if (to === 'pass') { giftPage = Math.max(0, FROM.findLastIndex(l => l <= passNow().level)); shown = nextBig(); }
+  page = to; tell(''); drawMenu(); if (to === 'pass') drawPass();
   if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, all, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (!l.survival && LEVELS[all[n + 1]]?.survival ? '<i></i>' : '')).join('');
   if (to === 'join') $('myname').value = save.name || SKINS[save.skin].name;
-  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
+  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').querySelector(`[data-i="${save.skin}"]`) }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
+}
+let giftPage = 0, shown = 0; const PAGE = 7, FROM = Array.from({ length: Math.ceil(pass.top / PAGE) }, (_, i) => 1 + i * PAGE), CROWN = '<svg class="crn" viewBox="0 0 32 26" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M4 23L2 7l8 5 6-10 6 10 8-5-2 16z"/></svg>'; // seven levels on a page, every level once
+const bigOnes = () => Object.keys(pass.monsters).map(Number), nextBig = () => bigOnes().find(l => l > passNow().level) ?? pass.top;
+const skinOf = l => pass.monsters[l] ? SKINS.findIndex(s => s.name === pass.monsters[l]) : 'frost' + (1 + bigOnes().indexOf(l));
+function drawPass() {
+  const now = passNow(), big = shown, g = giftAt(big), got = big <= now.level;
+  if (!$('season').firstChild) $('season').innerHTML = `<img src="images/pass/${PASS}.webp?v=${ART}" alt="Season ${pass.season}: ${pass.name}">`; $('passbar').innerHTML = xpBar(now);
+  $('fresh').innerHTML = `<svg viewBox="0 0 32 32" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><path d="M16 2l4.300 8.800 9.700 1.400-7 6.800 1.700 9.600L16 24l-8.700 4.600L9 19l-7-6.800 9.700-1.400z"/></svg>${bigOnes().length} New Monsters`;
+  $('major').innerHTML = `<span>${got ? 'Unlocked' : big === nextBig() ? 'Next Major Reward' : 'Major Reward'}</span><h3>${g.monster}</h3><p>${g.soon ? 'New Monster, Coming Soon' : 'New Monster'}</p><b>${CROWN}${got ? 'All Yours!' : `Unlock At Level ${big}`}</b>`;
+  $('gifts').innerHTML = Array.from({ length: Math.min(PAGE, pass.top - FROM[giftPage] + 1) }, (_, i) => FROM[giftPage] + i).map(l => {
+    const g = giftAt(l), got = l <= now.level, what = g.monster ? 'New Monster' : '×' + g.gold;
+    return `<li class="${got ? 'got' : ''}${l === now.level ? ' now' : ''}"><em>${l}</em><button data-l="${l}" ${g.monster ? `class="big" aria-pressed="${l === shown}"` : 'tabindex="-1"'} aria-label="Level ${l}: ${g.monster || g.gold + ' gold'}${got ? ', unlocked' : ''}"><img src="${giftPic(l)}" alt=""><span>${what}</span></button></li>`;
+  }).join('');
+  $('dots').innerHTML = FROM.map((_, i) => `<i class="${i === giftPage ? 'on' : ''}"></i>`).join(''); $('earlier').disabled = !giftPage; $('later').disabled = giftPage === FROM.length - 1;
+}
+$('earlier').onclick = () => { giftPage--; drawPass(); }; $('later').onclick = () => { giftPage++; drawPass(); };
+$('gifts').onclick = e => { const b = e.target.closest('.big'); if (b && +b.dataset.l !== shown) { shown = +b.dataset.l; sfx('pick'); drawPass(); } };
+// The monster on the stage is a real one, with everything it can do. It is not in the game: nobody bumps into it
+let prize = null;
+function showPrize(dt) {
+  const on = inHall() && page === 'pass'; if (!on) { if (prize) prize.B.root.visible = false; return; }
+  if (!prize) { const B = makeBean(); beans.pop(); B.pBody.setEnabled(false); B.near = true; prize = { B, spot: 0, y: 0, v: 0, hi: true, l: 0 }; }
+  const { B } = prize, i = skinOf(shown);
+  if (prize.l !== shown) { if (MODELS[i]) { prize.l = shown; setSkin(B, i); prize.y = .9; prize.v = 0; } else if (fetchMonster && !prize.wait) { prize.wait = true; fetchMonster(i).catch(e => console.warn('No monster for the stage', e)).finally(() => setTimeout(() => { prize.wait = false; }, 500)); } }
+  B.root.visible = B.face.visible = prize.l === shown; if (!B.root.visible) return;
+  standLobby(prize, dt); B.P.yaw += view.turn; B.bean.quaternion.setFromAxisAngle(UP, B.P.yaw); animateBean(B, dt); // it looks at the camera, which stands a bit to the side here
 }
 function drawMenu() {
   const hall = inHall(), lead = !party || party.host, home = page === 'home'; document.body.dataset.at = paused ? page : '';
-  const on = { logo: hall, tabs: hall, play: home && lead, waiting: home && !lead, choose: page === 'choose', practice: page === 'practice', joining: page === 'join', locker: page === 'locker', lobby: home && !!party, moods: hall && !!party && !DEEP.includes(page) && page !== 'locker', pause: page === 'pause' };
+  const on = { logo: hall, tabs: hall, play: home && lead, waiting: home && !lead, choose: page === 'choose', practice: page === 'practice', joining: page === 'join', locker: page === 'locker', lobby: home && !!party, moods: hall && !!party && !DEEP.includes(page) && page !== 'locker' && page !== 'pass', pass: page === 'pass', pause: page === 'pause' };
   for (const id in on) $(id).hidden = !on[id];
-  $('tabplay').ariaCurrent = page === 'locker' ? null : 'page'; $('tablocker').ariaCurrent = page === 'locker' ? 'page' : null;
+  $('tabplay').ariaCurrent = page === 'locker' || page === 'pass' ? null : 'page'; $('tabpass').ariaCurrent = page === 'pass' ? 'page' : null; $('tablocker').ariaCurrent = page === 'locker' ? 'page' : null;
   if (party) { $('shown').textContent = party.code; party.drawn = ''; drawParty(); }
   const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Menu'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back To The Game' : 'Back To The Podium' : 'Keep Going'; $('quit').textContent = party?.k ? 'Leave The Party' : show ? 'Leave The Show' : 'Leave The Level';
   if (document.activeElement !== $('hostname')) { $('hostname').value = save.name; $('hostname').placeholder = SKINS[save.skin].name; }
-  if (!$('skins').children.length) $('skins').innerHTML = SKINS.map((s, i) => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${s.name}</b></button>`).join('');
-  [...$('skins').children].forEach((b, i) => b.setAttribute('aria-pressed', i === save.skin));
+  const mine = SKINS.map((_, i) => i).filter(owned); if ($('skins').children.length !== mine.length) $('skins').innerHTML = mine.map(i => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${SKINS[i].name}</b></button>`).join('');
+  [...$('skins').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === save.skin));
   for (const [id, on, label] of [['music', save.music, 'Music'], ['sfx', save.sfx, 'Sounds']]) { $(id).title = `${label} ${on ? 'on' : 'off'}`; $(id).setAttribute('aria-pressed', on); }
   $('crowns').title = $('crowns').ariaLabel = `Crowns won: ${save.crowns}`; $('crowns').innerHTML = `<svg viewBox="0 0 32 26" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><path d="M4 23L2 7l8 5 6-10 6 10 8-5-2 16z"/></svg>${save.crowns}`;
+  $('gold').title = $('gold').ariaLabel = `Gold: ${save.gold}`; $('gold').innerHTML = `<svg viewBox="0 0 32 32" stroke="#2a0d5e" stroke-width="3"><circle cx="16" cy="16" r="13.5" fill="#ffc81f"/><circle cx="16" cy="16" r="7.5" fill="#ffe07a" stroke="#e08a00"/></svg>${save.gold}`;
 }
 function openMenu() {
   paused = true; keys.clear(); document.exitPointerLock?.(); $('menu').hidden = false;
@@ -2246,7 +2384,7 @@ function openMenu() {
   const live = party ? !!party.k : inPlay(); go(live ? 'pause' : 'home'); if (live) aim($('resume')); mixAudio();
 }
 function closeMenu() { const playing = page === 'pause'; paused = false; $('menu').hidden = true; document.body.dataset.at = ''; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) playing ? $('win').hidden = false : restart(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); catchMouse(); startAudio(); mixAudio(); }
-$('tabplay').onclick = () => go('home'); $('tablocker').onclick = () => go('locker');
+$('tabplay').onclick = () => go('home'); $('tablocker').onclick = () => go('locker'); $('tabpass').onclick = () => go('pass');
 $('play').onclick = () => { startAudio(); party ? startParty() : go('choose'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => go(b.dataset.to);
 $('host').onclick = async () => { $('host').classList.add('busy'); try { await hostParty(); } finally { $('host').classList.remove('busy'); } }; $('join').onclick = () => go('join'); $('train').onclick = () => go('practice');
@@ -2655,7 +2793,8 @@ function eliminate(B) {
 }
 function survived() {
   if (show) return sfx(P.rank === 1 ? 'win' : 'out');
-  const best = save.best[level.i]; if (!best || race.time > best) { save.best[level.i] = race.time; store(); }
+  const best = save.best[level.i], better = !best || race.time > best; if (better) { save.best[level.i] = race.time; store(); }
+  if (race.time >= 20) practised(better); else run.got = 0;
   showResult(P.rank === 1 ? 'Last One Standing!' : 'Splat!', `${nth(P.rank)} of ${beans.length}. You lasted ${race.time.toFixed(1)} seconds.`);
 }
 function showResult(title, text) {
@@ -2672,8 +2811,9 @@ function progress(B) {
   if (!F || P.done || race.over || p.z >= F.z || !P.ground || p.y <= F.y) return;
   P.cp = level.checkpoints.length - 1; crossed(B);
   if (B !== me) return;
-  const best = save.best[level.i]; if (!best || race.time < best) { save.best[level.i] = race.time; store(); }
+  const best = save.best[level.i], better = !best || race.time < best; if (better) { save.best[level.i] = race.time; store(); }
   if (show) return sfx(P.rank === 1 ? 'win' : 'finish');
+  practised(better);
   showResult(P.rank === 1 ? 'You Won!' : 'You Made It!', `${nth(P.rank)} of ${beans.length} in ${race.time.toFixed(1)} seconds, with ${P.falls} ${P.falls === 1 ? 'knockdown' : 'knockdowns'}.`);
 }
 
@@ -2736,6 +2876,7 @@ const IDLE = {
   scan(o, e, t) { o.y += Math.sin(t * 2.6) * .8 * e; o.s += (.09 - Math.abs(Math.sin(t * 2.6)) * .06) * e; o.arms = [[.6, -.9, .3], [.6, -.9, .3]]; },
   flex(o, e, t) { const p = Math.sin(t * 7) * .5 + .5; o.s += p * .07 * e; o.z += Math.sin(t * 3.5) * .1 * e; o.arms = [[.9, .35 + p * .7, .1], [.9, .35 + p * .7, .1]]; o.mood = 1; },
   shamble(o, e, t) { const w = Math.sin(t * 3.4); o.z += (w * .2 + .06) * e; o.x += .1 * e; o.y += Math.sin(t * 1.7) * .3 * e; o.arms = [[.3, .12 + w * .2, 1.1], [.3, .12 - w * .2, 1.1]]; o.mood = .9 + w * .3; },
+  tipsy(o, e, t) { const w = Math.sin(t * 2.3); o.z += (w * .24 + Math.sin(t * 5.1) * .05) * e; o.x += Math.sin(t * 1.7) * .13 * e; o.y += Math.sin(t * 1.3) * .3 * e; o.s += Math.sin(t * 4.6) * .03 * e; o.arms = [[1, -.35 + w * .4, .2], [1, -.35 - w * .4, .2]]; o.mood = 1; },
   cackle(o, e, t) { const h = Math.abs(Math.sin(t * 9)); o.x -= (.3 - h * .08) * e; o.s += (h - .4) * .13 * e; o.z += Math.sin(t * 2.2) * .1 * e; o.lid = -.1; o.mood = 1.1 + h * .3; o.arms = [[.8, .3 + h * .25, .7], [.8, .3 + h * .25, .7]]; },
   cast(o, e, t) { const w = Math.sin(t * 3.2); o.up = (.2 + w * .06) * e; o.y += Math.sin(t * 1.6) * .3 * e; o.x -= .08 * e; o.arms = [[.8, .55 + w * .2, .6], [.8, .55 - w * .2, .6]]; },
   pound(o, e, t) { const w = Math.sin(t * 9); o.x -= .1 * e; o.s += (Math.abs(w) - .5) * .09 * e; o.z += w * .07 * e; o.arms = [[.3, .05 + w * .6, 1], [.3, .05 - w * .6, 1]]; },
@@ -2888,12 +3029,13 @@ function animateBean(B, dt) {
 function render(dt, alpha) {
   for (const o of moving) { o.group.position.lerpVectors(o.p0, o.p1, alpha); o.group.quaternion.slerpQuaternions(o.q0, o.q1, alpha); }
   const hall = inHall(); showDome(hall); poseLobby(dt);
-  const seen = hall ? me : watched(), eye = seen.bean.position, stand = hall && !DEEP.includes(page);
+  const seen = hall ? me : watched(), eye = seen.bean.position, stand = hall && !DEEP.includes(page) && page !== 'pass';
   for (const B of beans) {
     B.root.visible = hall ? stand && (B === me || !!B.lob && page !== 'locker') : !B.P.out && !B.P.away && (B === me || B.bean.position.distanceTo(eye) < 130);
     B.face.visible = B === me || B.bean.position.distanceTo(eye) < 45;
     if (B.root.visible) animateBean(B, dt);
   }
+  showPrize(dt);
   // Full detail for the closest few, the light version for the rest
   const seenBy = beans.filter(B => B.root.visible && B.fine).map(B => [B, B.bean.position.distanceTo(camera.position) - (B.near ? 1 : 0)]).sort((a, b) => a[1] - b[1]);
   seenBy.forEach(([B, far], i) => { const near = i < (hall ? 10 : 4) && far < (hall ? 99 : 14); if (near !== B.near) { B.near = near; for (const g of B.fine) g.visible = near; for (const g of B.lite) g.visible = !near; } });
@@ -2949,12 +3091,12 @@ let last = performance.now(), acc = 0;
 function advance(dt) {
   if (party) net(dt);
   if (!inHall() || party?.k) acc += pace(dt); // the menu never stops a game, only the lobby does
-  while (acc >= STEP) { acc -= STEP; step(); tickShow(); }
+  while (acc >= STEP) { acc -= STEP; step(); tickShow(); tally(); }
 }
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
 // A party goes on while your tab is in the background and the browser has stopped drawing it
 setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
-window.game = { get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, voices, voiceOf, SLOTS, SOUNDS, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, hop, watched, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
+window.game = { save, passNow, tally, get run() { return run; }, get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, voices, voiceOf, SLOTS, SOUNDS, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, hop, watched, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
 // The slime has been rising since the page opened. Once everybody is awake it covers the screen, then drains into the lake
 (async () => {
   const load = $('load'), goo = $('rise'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stop = { fill: 'forwards' };

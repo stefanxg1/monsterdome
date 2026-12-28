@@ -25,4 +25,9 @@ export const CAST = {
   Ember:    { hz: 205, size: 1.1, growl: [37, .28], air: .12, body: 'fire', heavy: .85, say: { wave: 'ra', yay: 'rai', laugh: 'ga', hup: ['ra', 'ga', 'grU'], dash: 'raa', oof: 'graU' } },
   Sneak:    { hz: 285, size: 1.25, air: .16, body: 'cloth', heavy: 1.25, sharp: true, say: { wave: 'yo', yay: 'yai', laugh: 'sU', hup: ['ya', 'yo', 'sa'], dash: 'yaa', oof: 'yU' } },
   Patch:    { hz: 330, size: 1.3, nose: .85, soft: 2300, body: 'felt', heavy: 1.05, say: { wave: 'mu', yay: 'mui', laugh: 'mU', hup: ['mU', 'mu', 'mi'], dash: 'mui', oof: 'mUu' } },
+  Reindeer: { hz: 300, size: 1.3, nose: .4, body: 'fur', heavy: 1.15, say: { wave: 'nyo', yay: 'nyia', laugh: 'nyi', hup: ['yU', 'nyo', 'hi'], dash: 'nyia', oof: 'nyU' } },
+  Icebreaker: { hz: 195, size: 1.1, nose: .45, growl: [28, .25], body: 'ice', heavy: .8, sharp: true, say: { wave: 'gwa', yay: 'gwao', laugh: 'gwe', hup: ['gwa', 'wA', 'gwU'], dash: 'gwao', oof: 'gwU' } },
+  Jingle:   { hz: 250, size: 1.15, body: 'fur', heavy: .85, fx: 'glitter', say: { wave: 'yo', yay: 'wia', laugh: 'yi', hup: ['yo', 'wi', 'hU'], dash: 'wia', oof: 'wUo' } },
+  Santa:    { hz: 118, size: .88, soft: 3000, wah: [3, .2], body: 'cloth', heavy: .6, slow: 1.2, say: { wave: 'ho', yay: 'hoa', laugh: 'ho', hup: ['ho', 'hU', 'wo'], dash: 'hoa', oof: 'hUo' } },
+  Snowmancer: { hz: 165, size: 1, shake: [7, .15], air: .12, soft: 4600, body: 'ice', heavy: .9, fx: 'glitter', say: { wave: 'mU', yay: 'wua', laugh: 'he', hup: ['hU', 'mo', 'ha'], dash: 'hua', oof: 'mUo' } },
 };
