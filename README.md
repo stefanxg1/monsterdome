@@ -14,6 +14,16 @@ Press **Play** and pick one of three:
 
 The hanger at the top opens the locker, where you pick your monster and your name.
 
+## Battle pass
+
+The crown at the top opens the battle pass. Season 1 is **Frostfall**: 20 levels with gold, chests of gold and five new monsters, which are placeholders for now.
+
+Every show earns XP: 25 for playing a round, 25, 35 and 50 for getting through rounds one to three, 20 for coming first in a race and 150 for the crown. Playing with a friend makes that a quarter more, and the first show of the day adds 100. Practice gives 10, or 25 for a new best. Progress is kept in your browser, like your crowns.
+
+The logo and the backdrop of a season are `images/pass/<season>.webp` and `<season>-wide.webp`. The stage, the snow around it and the falling flakes are 3D, in `winter` in `index.html`.
+
+To put a real monster in the pass, add it to `SKINS` and write its name in `PASSES` in `index.html`.
+
 ## Controls
 
 Every level opens with a short loading screen that shows what to do; press Space to skip it when you play alone.
@@ -22,4 +32,4 @@ WASD or arrows to run, Space to jump, move the mouse to look, hold left click to
 
 ## How it works
 
-The game is `index.html`: Three.js for graphics, Rapier for physics, and real recorded sounds in `sounds/` (all public domain, see [the credits](sounds/CREDITS.md)). The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. The arena of The Last Drop (`models/arena/`) comes from `blender/arena/`: its tiles, walls, slime-spitting heads, crowd and crown. The pieces of Candy Sprint, Punch Alley, Midnight Mayhem, Turbo Tumble, Sticky Situation and the podium (`models/candy/`) come from `blender/candy/`. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
+The game is `index.html`: Three.js for graphics, Rapier for physics, and real recorded sounds in `sounds/` (all public domain, see [the credits](sounds/CREDITS.md)). The monsters in `models/` are made in Blender by the scripts in `blender/`, each in full detail for close up and a light version (`models/lite/`) for far away. `posters.sh` makes the pictures on the cards. `pass.py` makes the gold and the chest of the battle pass (`images/pass/`), and `frost.py` its five placeholder monsters (`models/pass/`), which `gltfpack` then shrinks with the settings in `pack.sh`. The arena of The Last Drop (`models/arena/`) comes from `blender/arena/`: its tiles, walls, slime-spitting heads, crowd and crown. The pieces of Candy Sprint, Punch Alley, Midnight Mayhem, Turbo Tumble, Sticky Situation and the podium (`models/candy/`) come from `blender/candy/`. Players' browsers connect directly to the host's with PeerJS, so there is no game server. The party ends if the host leaves.
