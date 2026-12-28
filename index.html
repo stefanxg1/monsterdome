@@ -1504,7 +1504,23 @@ const seated = list => (Array.isArray(list) ? list : []).map(i => party.seats[i]
 function pack(B) {
   const { P, pBody } = B, p = pBody.translation(), v = pBody.linvel(), q = pBody.rotation();
   const flags = (P.done ? 1 : 0) | (P.out ? 2 : 0) | (B.in.grab ? 8 : 0) | (P.hang ? 16 : 0) | (P.jumpBuf > 0 ? 32 : 0) | (P.left > 0 ? EMOTES[P.emote].bit : 0);
-  return [p.x, p.y, p.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, P.yaw % (Math.PI * 2), STATES.indexOf(P.state), flags, P.grab ? party.seats.indexOf(P.grab) : -1].map(cent);
+  return [p.x, p.y, p.z, v.x, v.y, v.z, q.x, q.y, q.z, q.w, P.yaw % (Math.PI * 2), STATES.indexOf(P.state), flags, P.grab ? party.seats.indexOf(P.grab) : -1];
+}
+// Monsters travel as text of 19 bytes each: the seat, then what pack() gives. Small news fits in one packet, so it gets lost less and never queues up.
+const SIZE = 19, fit = (x, k, most) => clamp(Math.round(x * k), -most, most);
+function squeeze(list) { // [[seat, B], …]
+  const d = new DataView(new ArrayBuffer(list.length * SIZE));
+  list.forEach(([seat, B], i) => {
+    const a = pack(B), o = i * SIZE; d.setInt8(o, seat); for (const k of [0, 1, 2]) { d.setInt16(o + 1 + k * 2, fit(a[k], 64, 32767)); d.setInt8(o + 7 + k, fit(a[3 + k], 4, 127)); }
+    for (const k of [0, 1, 2, 3]) d.setInt8(o + 10 + k, fit(a[6 + k], 127, 127)); d.setInt16(o + 14, fit(a[10], 5000, 32767)); d.setInt16(o + 16, a[11] * 512 + a[12]); d.setInt8(o + 18, a[13]);
+  });
+  return btoa(String.fromCharCode(...new Uint8Array(d.buffer)));
+}
+function unsqueeze(text) {
+  let raw; try { raw = atob(String(text)); } catch { return []; }
+  const d = new DataView(Uint8Array.from(raw, c => c.charCodeAt(0)).buffer), all = [];
+  for (let o = 0; o + SIZE <= raw.length && all.length < MOST; o += SIZE) { const w = d.getInt16(o + 16), n8 = k => d.getInt8(o + k); all.push([n8(0), [...[1, 3, 5].map(k => d.getInt16(o + k) / 64), ...[7, 8, 9].map(k => n8(k) / 4), ...[10, 11, 12, 13].map(k => n8(k) / 127), d.getInt16(o + 14) / 5000, w >> 9, w & 511, n8(18)]]); }
+  return all;
 }
 // News about somebody another player controls
 function hear(B, a, t) {
@@ -1536,18 +1552,18 @@ function steer(B) {
 const others = () => party.room.peers().filter(p => !p.sameTab && p.kind === 'viewer' && p.presence.j);
 function news() { // what we tell the room
   const me1 = { j: 1, n: nick(save.name) || SKINS[save.skin].name, s: save.skin, e: party.e || [0, 0] };
-  if (party.k) me1.p = { k: party.k, r: party.r, t: cent(simTime), a: pack(me) };
+  if (party.k) me1.p = { k: party.k, r: party.r, t: cent(simTime), a: squeeze([[0, me]]) };
   if (party.host) me1.h = !party.k ? { k: 0 } : {
     k: party.k, r: party.r = show.phase === 'end' ? STAGE : show.round, m: show.list, f: PHASES.indexOf(show.phase), t: cent(simTime), s: party.seed,
     q: party.seats.map(B => [B === me ? party.id : B.peer || 0, B.skin, cent(B.hue)]), l: show.field.map(B => party.seats.indexOf(B)), o: show.order.map(B => party.seats.indexOf(B)),
     z: show.phase === 'play' ? show.field.filter(B => B.P.rank).map(B => [party.seats.indexOf(B), B.P.rank]) : [],
-    b: party.seats.flatMap((B, i) => B !== me && !B.peer && (stage() || !B.P.out || show.field.includes(B)) ? [[i, ...pack(B)]] : []) };
+    b: squeeze(party.seats.flatMap((B, i) => B !== me && !B.peer && (stage() || !B.P.out || show.field.includes(B)) ? [[i, B]] : [])) };
   if (me1.p) me1.p.r = party.r;
   party.room.presence(me1).catch(() => {});
 }
 function net(dt) {
   const now = performance.now(), P1 = party;
-  if ((P1.send = (P1.send || 0) - dt) <= 0) { P1.send = P1.k ? .06 : .4; news(); }
+  if ((P1.send = (P1.send || 0) - dt) <= 0) { P1.send = Math.max(0, P1.send + (!P1.k ? .4 : P1.host ? 1 / 15 : 1 / 30)); news(); }
   if (P1.room.connected()) P1.cut = now; else if (now - P1.cut > 10000) return leaveParty('The connection dropped, so you left the party.');
   const list = others();
   if (!P1.host) {
@@ -1559,7 +1575,7 @@ function net(dt) {
   if (P1.k) for (const B of rivals) if (B.peer) {
     const p = list.find(p => p.peer === B.peer), a = p?.presence.p;
     if (p) { B.seen = now; B.name = nick(p.presence.n) || null; }
-    if (a && a !== B.last && a.k === P1.k && a.r === P1.r) { B.last = a; B.heard = now; hear(B, a.a, a.t); }
+    if (a && a !== B.last && a.k === P1.k && a.r === P1.r) { B.last = a; B.heard = now; hear(B, unsqueeze(a.a)[0]?.[1], a.t); }
     if (P1.host && (now - B.seen > 4000 || now - B.heard > 12000)) { B.peer = B.name = B.net = null; } // a bot takes over from whoever left
   }
   if (paused) drawParty(list);
@@ -1616,7 +1632,9 @@ function follow(h, now) {
     if (h.r === STAGE) podium(); else { crown.removeFromParent(); loadLevel(show.list[show.round]); }
     if (paused) closeMenu();
   }
-  const at = h.t - now / 1000; party.off = party.off === null || Math.abs(at - party.off) > 1 ? at : party.off + (at - party.off) * .1; party.fresh = now;
+  // News can only be late, never early, so the least late tells the host's time best. One that is far off counts only when more agree.
+  const at = h.t - now / 1000, d = at - party.off; party.odd = Math.abs(d) > 1 ? (party.odd || 0) + 1 : 0; party.fresh = now;
+  if (party.off === null || party.odd > 5) { party.off = at; party.odd = 0; } else if (!party.odd) party.off += d * (d > 0 ? .3 : .03);
   if (show.phase === 'play') {
     if (h.f === 0) { for (const [i, rank] of h.z) { const B = party.seats[i]; if (B) { B.P.rank = rank; if (!survival()) B.P.done = true; } } if (!survival()) race.finished = h.z.length; }
     else if (h.r !== STAGE) { // the round is over
@@ -1626,7 +1644,7 @@ function follow(h, now) {
     }
   }
   if (show.phase === 'after' && h.f === 2) scoreboard();
-  for (const [i, ...a] of h.b) hear(party.seats[i], a, h.t);
+  for (const [i, a] of unsqueeze(h.b)) hear(party.seats[i], a, h.t);
 }
 function P0() { party.k = 0; } // back in the lobby
 // Guests keep their clock on the host's, so obstacles line up on every screen
@@ -1634,7 +1652,7 @@ function pace(dt) {
   if (!party?.k || party.host || party.off === null) return dt;
   const now = performance.now(); if (now - party.fresh > 1500) return 0;
   const behind = now / 1000 + party.off + .05 - simTime;
-  return behind > .4 ? dt + Math.min(behind, .13) : behind < -.4 ? 0 : dt * (1 + clamp(behind, -.15, .15));
+  return behind > .4 ? dt + Math.min(behind, .13) : dt * (1 + clamp(behind, -.3, .15)); // never stops, or every hiccup of the line would freeze the game
 }
 function startParty() {
   const now = performance.now(), friends = others().slice(0, MOST - 1);
@@ -1671,7 +1689,12 @@ async function peerRoom(code, hosting) {
   let mine = {}, id = hosting ? 'host' : null, line = null, count = 0, n = 0, open = false;
   const view = (who, presence, at) => ({ peer: who, sameTab: who === id, kind: 'viewer', presence, updatedAt: at });
   const learn = (who, num, presence) => { const old = known.get(who), at = Date.now(); if (who === id || !presence || typeof presence !== 'object' || !(num > (old?.n ?? -1))) return; known.set(who, { n: num, at, view: view(who, presence, at) }); };
-  const push = (to, data) => { if (to.open && !(to.dataChannel?.bufferedAmount > 65536)) to.send(data); }; // skip a beat rather than pile up on a slow line
+  // Everybody's whereabouts travel on a line of their own, where a lost message is skipped: sent again it would be old by then, and hold up the news after it
+  const quicken = (to, got) => { try { const q = to.quick = to.peerConnection.createDataChannel('news', { negotiated: true, id: 100, ordered: false, maxRetransmits: 0 }); q.onmessage = e => { to.both = true; let m; try { m = JSON.parse(e.data); } catch { return; } got(m); }; } catch {} };
+  const push = (to, data) => { // skip a beat rather than pile up on a slow line
+    if (to.both && to.quick?.readyState === 'open') { if (!to.quick.bufferedAmount) to.quick.send(JSON.stringify(data)); } // both: the other side has this line too
+    else if (to.open && !(to.dataChannel?.bufferedAmount > 8000)) to.send(data);
+  };
   const close = () => { open = false; removeEventListener('pagehide', close); peer.destroy(); };
   addEventListener('pagehide', close);
   const room = {
@@ -1692,22 +1715,25 @@ async function peerRoom(code, hosting) {
       if (hosting) peer.on('open', () => { open = true; ok(); });
       else peer.on('open', () => {
         line = peer.connect(address, { reliable: false, serialization: 'json' });
-        line.on('data', m => {
+        let latest = -1;
+        const got = m => {
           if (m?.full) return no({ code: 'full' });
-          if (!Array.isArray(m?.all) || typeof m.you !== 'string') return;
+          if (!Array.isArray(m?.all) || typeof m.you !== 'string' || !(m.all[0]?.[1] > latest)) return; // or older than what we know
+          latest = m.all[0][1];
           id = m.you; const here = new Set(m.all.map(e => e?.[0])); for (const who of known.keys()) if (!here.has(who)) known.delete(who);
           for (const e of m.all) if (Array.isArray(e) && typeof e[0] === 'string') learn(e[0], e[1], e[2]);
           open = true; ok();
-        });
-        line.on('open', () => push(line, { n: ++n, s: { j: 1 } })); line.on('close', () => { known.clear(); open = false; });
+        };
+        line.on('data', got); line.on('open', () => { quicken(line, got); push(line, { n: ++n, s: { j: 1 }, q: !!line.quick }); }); line.on('close', () => { known.clear(); open = false; });
       });
       if (hosting) peer.on('connection', to => {
-        const who = 'g' + ++count;
+        const who = 'g' + ++count, got = m => { if (m?.q) to.both = true; if (!lines.has(who) || !m || typeof m.s !== 'object' || JSON.stringify(m.s).length > 2000) return; const { h, ...rest } = m.s || {}; learn(who, m.n, rest); }; // only the host may speak as host
         to.on('open', () => {
+          quicken(to, got);
           if (lines.size >= MOST - 1) { to.send({ full: 1 }); setTimeout(() => to.close(), 1000); return; }
           lines.set(who, to); push(to, { you: who, all: [['host', n, mine]] });
         });
-        to.on('data', m => { if (!lines.has(who) || !m || typeof m.s !== 'object' || JSON.stringify(m.s).length > 2000) return; const { h, ...rest } = m.s || {}; learn(who, m.n, rest); }); // only the host may speak as host
+        to.on('data', got);
         const gone = () => { lines.delete(who); known.delete(who); }; to.on('close', gone); to.on('error', gone);
       });
     });
@@ -3025,7 +3051,19 @@ function animateBean(B, dt) {
   }
 }
 
-
+/* When this computer can't draw fast enough we draw a little less: shadows move every second frame, only the closest monster comes in full detail, and the
+   picture is less sharp. If that doesn't make it faster, something else is slow, and it goes back to how it was. */
+const EASE = [{ sharp: 2, near: 4 }, { sharp: 1.25, near: 1 }], SLOW = 21, pulse = { sum: 0, n: 0, slow: 0, was: 0, done: false, frame: 0 };
+let ease = 0;
+function setEase(to) { ease = to; renderer.setPixelRatio(Math.min(devicePixelRatio, EASE[to].sharp)); renderer.shadowMap.autoUpdate = to === 0; resize(); }
+function keepUp(gap) { // gap: ms since the last frame
+  if (ease) renderer.shadowMap.needsUpdate = !(pulse.frame++ % 2);
+  if (pulse.done || paused || !race.on || document.hidden || !document.hasFocus() || gap > 250) { pulse.sum = pulse.n = 0; return; }
+  pulse.sum += gap; pulse.n++; if (pulse.sum < 2000) return;
+  const mean = pulse.sum / pulse.n; pulse.sum = pulse.n = 0;
+  if (ease) { pulse.done = true; if (mean > pulse.was * .95) setEase(0); return; }
+  pulse.slow = mean > SLOW ? pulse.slow + 1 : 0; if (pulse.slow > 1) { pulse.was = mean; setEase(1); }
+}
 function render(dt, alpha) {
   for (const o of moving) { o.group.position.lerpVectors(o.p0, o.p1, alpha); o.group.quaternion.slerpQuaternions(o.q0, o.q1, alpha); }
   const hall = inHall(); showDome(hall); poseLobby(dt);
@@ -3038,7 +3076,7 @@ function render(dt, alpha) {
   showPrize(dt);
   // Full detail for the closest few, the light version for the rest
   const seenBy = beans.filter(B => B.root.visible && B.fine).map(B => [B, B.bean.position.distanceTo(camera.position) - (B.near ? 1 : 0)]).sort((a, b) => a[1] - b[1]);
-  seenBy.forEach(([B, far], i) => { const near = i < (hall ? 10 : 4) && far < (hall ? 99 : 14); if (near !== B.near) { B.near = near; for (const g of B.fine) g.visible = near; for (const g of B.lite) g.visible = !near; } });
+  seenBy.forEach(([B, far], i) => { const near = i < (hall ? 10 : EASE[ease].near) && far < (hall ? 99 : 14); if (near !== B.near) { B.near = near; for (const g of B.fine) g.visible = near; for (const g of B.lite) g.visible = !near; } });
   marker.visible = !hall && !(seen === me && me.P.grab) && !(party?.k && seen === me) && (seen !== me || !ended()) && !(stage() && P.done); marker.position.copy(eye); marker.position.y += 2.05 + Math.sin(simTime * 5) * .08; marker.rotation.y += dt * 2;
   shaderTime.value += dt; star.rotation.y += dt * 1.6; if (pit.visible && !hall) livePit(dt);
   for (let i = 0; i < N; i++) {
@@ -3093,7 +3131,7 @@ function advance(dt) {
   if (!inHall() || party?.k) acc += pace(dt); // the menu never stops a game, only the lobby does
   while (acc >= STEP) { acc -= STEP; step(); tickShow(); tally(); }
 }
-renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
+renderer.setAnimationLoop(now => { keepUp(now - last); const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
 // A party goes on while your tab is in the background and the browser has stopped drawing it
 setInterval(() => { const now = performance.now(); if (!party || now - last < 200) return; const dt = clamp((now - last) / 1000, 0, 1.2); last = now; advance(dt); }, 250);
 window.game = { save, passNow, tally, get run() { return run; }, get party() { return party; }, folk, emote, net, gather, advance, hostParty, joinParty, startParty, leaveParty, rivals, get show() { return show; }, startShow, nextRound, tickShow, podium, watched, slime, alive, makeAudio, clipsIn, clips, voices, voiceOf, SLOTS, SOUNDS, songNow, track, sfx, sound: () => ({ ac, audio, save }), me, beans, race, place, P, T, cam, keys, pBody, step, render, restart, respawn, pressJump, pressDive, pressEmote, hop, watched, drawTags, renderer, loadLevel, setSkin, openMenu, closeMenu, go, view, dome, camera, scene, domeTime, LEVELS, SKINS, get level() { return level; }, simT: () => simTime };
