@@ -1394,10 +1394,10 @@ function restart() {
 // Nobody shares your skin. Repeats get a random colour shift, so the crowd is different every race.
 function dressRivals() {
   if (party?.k) {
-    const taken = beans.filter(B => B === me || B.peer).map(B => B.skin), pool = shuffle(SKINS.map((_, i) => i).filter(i => !taken.includes(i)));
-    return rivals.filter(B => !B.peer).forEach((B, i) => pool.length > i ? setSkin(B, pool[i]) : setSkin(B, Math.random() * SKINS.length | 0, rand(.2, .8)));
+    const taken = beans.filter(B => B === me || B.peer).map(B => B.skin), pool = shuffle(FREE.filter(i => !taken.includes(i)));
+    return rivals.filter(B => !B.peer).forEach((B, i) => pool.length > i ? setSkin(B, pool[i]) : setSkin(B, FREE[Math.random() * FREE.length | 0], rand(.2, .8)));
   }
-  const pool = shuffle(SKINS.map((_, i) => i).filter(i => i !== save.skin));
+  const pool = shuffle(FREE.filter(i => i !== save.skin));
   rivals.forEach((B, i) => setSkin(B, pool[i % pool.length], i < pool.length ? 0 : rand(.2, .8)));
 }
 const place = B => stage() ? 1 + show.order.indexOf(B) : B.P.rank || 1 + race.finished + alive().filter(o => o !== B && !o.P.rank && o.pObj.p1.z < B.pObj.p1.z).length;
@@ -1930,7 +1930,9 @@ const SKINS = [
   ['Groan', 'shamble', '#a9cc8c', '#dfe6fb', .74], ['Hex', 'cackle', '#6fd3c0', '#4a3380', .8], ['Frill', 'pushup', '#ff8f2b', '#ffe9b5', .8],
   ['Rumble', 'roar', '#2bbfae', '#ffc02e', .72], ['Jelly', 'jiggle', '#ff4fa8', '#ff9fd4', 1.02], ['Stripe', 'cackle', '#ff9d1f', '#5a2a1c', .7], ['Wizzle', 'cast', '#8f4fe6', '#ffc62e', .8], ['Shiver', 'flex', '#f4f8ff', '#62b4ff', .74],
   ['Boulder', 'pound', '#8d8a9e', '#3fe4ff', .72], ['Aloha', 'groove', '#ffcf1a', '#4dbb2e', .7], ['Ember', 'puffup', '#ef4a34', '#ff9a26', .72], ['Sneak', 'chop', '#3d3568', '#f0353a', .74], ['Patch', 'dance', '#fbeedd', '#8a4fd6', .72],
-].map(([name, idle, a, b, crown]) => ({ name, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] }));
+  // Rewards of the Frostfall battle pass, from the first to the last: not in the locker, and no bot wears them
+  ['Reindeer', 'hop', '#c97a35', '#5a2b26', .74, 'frostfall'], ['Icebreaker', 'pound', '#3d3560', '#ffa51c', .72, 'frostfall'], ['Jingle', 'dance', '#f6f7ff', '#7a38dd', .76, 'frostfall'], ['Santa', 'tipsy', '#e8202c', '#3b3044', .92, 'frostfall'], ['Snowmancer', 'grump', '#fbfaff', '#8b532f', 1.16, 'frostfall'],
+].map(([name, idle, a, b, crown, season]) => ({ name, season, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] })), FREE = SKINS.map((_, i) => i).filter(i => !SKINS[i].season); // the ones anybody can pick
 // Googly eye: white ball, a pupil that looks around, and an eyelid
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
   const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); g.rotation.z = -tilt; to.add(g);
@@ -1945,7 +1947,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '40f9fef3'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = 'ae33a44f'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -2210,7 +2212,7 @@ function go(to) {
   page = to; tell(''); drawMenu();
   if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, all, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (!l.survival && LEVELS[all[n + 1]]?.survival ? '<i></i>' : '')).join('');
   if (to === 'join') $('myname').value = save.name || SKINS[save.skin].name;
-  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
+  const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] || $('skins').children[0] }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
 }
 function drawMenu() {
   const hall = inHall(), lead = !party || party.host, home = page === 'home'; document.body.dataset.at = paused ? page : '';
@@ -2220,8 +2222,8 @@ function drawMenu() {
   if (party) { $('shown').textContent = party.code; party.drawn = ''; drawParty(); }
   const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Menu'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back To The Game' : 'Back To The Podium' : 'Keep Going'; $('quit').textContent = party?.k ? 'Leave The Party' : show ? 'Leave The Show' : 'Leave The Level';
   if (document.activeElement !== $('hostname')) { $('hostname').value = save.name; $('hostname').placeholder = SKINS[save.skin].name; }
-  if (!$('skins').children.length) $('skins').innerHTML = SKINS.map((s, i) => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${s.name}</b></button>`).join('');
-  [...$('skins').children].forEach((b, i) => b.setAttribute('aria-pressed', i === save.skin));
+  if (!$('skins').children.length) $('skins').innerHTML = FREE.map(i => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${SKINS[i].name}</b></button>`).join('');
+  [...$('skins').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === save.skin));
   for (const [id, on, label] of [['music', save.music, 'Music'], ['sfx', save.sfx, 'Sounds']]) { $(id).title = `${label} ${on ? 'on' : 'off'}`; $(id).setAttribute('aria-pressed', on); }
   $('crowns').title = $('crowns').ariaLabel = `Crowns won: ${save.crowns}`; $('crowns').innerHTML = `<svg viewBox="0 0 32 26" fill="#ffc81f" stroke="#2a0d5e" stroke-width="3" stroke-linejoin="round"><path d="M4 23L2 7l8 5 6-10 6 10 8-5-2 16z"/></svg>${save.crowns}`;
 }
@@ -2721,6 +2723,7 @@ const IDLE = {
   scan(o, e, t) { o.y += Math.sin(t * 2.6) * .8 * e; o.s += (.09 - Math.abs(Math.sin(t * 2.6)) * .06) * e; o.arms = [[.6, -.9, .3], [.6, -.9, .3]]; },
   flex(o, e, t) { const p = Math.sin(t * 7) * .5 + .5; o.s += p * .07 * e; o.z += Math.sin(t * 3.5) * .1 * e; o.arms = [[.9, .35 + p * .7, .1], [.9, .35 + p * .7, .1]]; o.mood = 1; },
   shamble(o, e, t) { const w = Math.sin(t * 3.4); o.z += (w * .2 + .06) * e; o.x += .1 * e; o.y += Math.sin(t * 1.7) * .3 * e; o.arms = [[.3, .12 + w * .2, 1.1], [.3, .12 - w * .2, 1.1]]; o.mood = .9 + w * .3; },
+  tipsy(o, e, t) { const w = Math.sin(t * 2.3); o.z += (w * .24 + Math.sin(t * 5.1) * .05) * e; o.x += Math.sin(t * 1.7) * .13 * e; o.y += Math.sin(t * 1.3) * .3 * e; o.s += Math.sin(t * 4.6) * .03 * e; o.arms = [[1, -.35 + w * .4, .2], [1, -.35 - w * .4, .2]]; o.mood = 1; },
   cackle(o, e, t) { const h = Math.abs(Math.sin(t * 9)); o.x -= (.3 - h * .08) * e; o.s += (h - .4) * .13 * e; o.z += Math.sin(t * 2.2) * .1 * e; o.lid = -.1; o.mood = 1.1 + h * .3; o.arms = [[.8, .3 + h * .25, .7], [.8, .3 + h * .25, .7]]; },
   cast(o, e, t) { const w = Math.sin(t * 3.2); o.up = (.2 + w * .06) * e; o.y += Math.sin(t * 1.6) * .3 * e; o.x -= .08 * e; o.arms = [[.8, .55 + w * .2, .6], [.8, .55 - w * .2, .6]]; },
   pound(o, e, t) { const w = Math.sin(t * 9); o.x -= .1 * e; o.s += (Math.abs(w) - .5) * .09 * e; o.z += w * .07 * e; o.arms = [[.3, .05 + w * .6, 1], [.3, .05 - w * .6, 1]]; },
