@@ -66,7 +66,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 .back{position:absolute;left:50%;bottom:.34rem;translate:-50%;min-width:2.04rem;min-height:.64rem;padding:0 .3rem .05rem;font-size:.27rem;border-radius:.28rem;display:flex;align-items:center;justify-content:center;gap:.16rem}.back svg{width:.28rem;height:.28rem;transition:transform .25s}.back:hover svg{transform:rotate(90deg)}
 #levels{flex-wrap:wrap;gap:.26rem .22rem;top:2.44rem}#levels i{flex-basis:100%;height:0;margin-top:-.44rem}#levels .deal{width:3.1rem;height:2.62rem;border-radius:.44rem}#levels img{left:.1rem;bottom:auto;top:.1rem;margin:0;width:calc(100% - .2rem);height:1.86rem;object-fit:cover;border-radius:.4rem .4rem 0 0;clip-path:none;transform-origin:50% 100%}#levels .tell{height:.86rem;padding:.06rem .08rem .08rem}#levels .tell b{font-size:.29rem;white-space:nowrap}#levels .deal:hover img,#levels .deal:focus-visible img{transform:scale(1.05)}
 #joining .deal{position:absolute;left:50%;top:4.05rem;width:6.1rem;height:auto;margin-left:-3.05rem;padding:.14rem;border:var(--line)}#joining .deal:is(:hover,:focus-visible){transform:none;box-shadow:0 .12rem 0 var(--ink),0 .2rem .3rem #2a0d5e55}#joining .deal>*{position:relative}#joining .rays{position:absolute}#joining .peek{position:absolute;left:50%;top:-2.42rem;bottom:auto;width:3.3rem;height:3.3rem;margin-left:-1.5rem;clip-path:inset(0 -20% 27.5% -20%);transform:none!important;visibility:visible!important}
-#joining .tell{display:grid;grid-template-columns:1fr 1fr;position:relative;inset:auto;height:auto;justify-items:stretch;gap:.06rem .2rem;padding:.22rem .3rem .3rem;font:400 .22rem var(--show)}#joining label:nth-of-type(1),#code{grid-column:1/3}#joining .tell label{margin-top:.04rem}#joining .tell button{font-size:.36rem;border-radius:.24rem;align-self:end;min-height:.68rem}
+#joining .tell{display:grid;grid-template-columns:2fr 1fr;position:relative;inset:auto;height:auto;justify-items:stretch;gap:.06rem .2rem;padding:.22rem .3rem .3rem;font:400 .22rem var(--show)}#joining label:nth-of-type(1),#code{grid-column:1/3}#joining .tell label{margin-top:.04rem}#joining .tell button{font-size:.36rem;border-radius:.24rem;align-self:end;min-height:.68rem}
 #menu input{font:400 .27rem var(--show);color:var(--ink);width:100%;height:.68rem;border:var(--line);border-radius:.22rem;padding:0 .2rem;background:#fff;box-shadow:inset 0 .05rem 0 #d5bff5;user-select:text;-webkit-user-select:text;transition:box-shadow .15s}#menu input:hover{box-shadow:inset 0 .05rem 0 #d5bff5,0 0 0 .04rem #ffffff99}#menu input:focus{outline:.05rem solid var(--sun)}#code{text-transform:uppercase;letter-spacing:.2em;font-size:.5rem!important;height:.9rem!important;text-align:center}#code::placeholder{color:#d3c4ea}
 #note{left:50%;bottom:1.12rem;translate:-50%;width:max-content;max-width:9rem;display:flex;align-items:center;gap:.2rem;background:var(--cream);color:var(--ink);border:var(--line);border-radius:.24rem;padding:.12rem .24rem .15rem;font-size:max(14px,.2rem);z-index:5;box-shadow:0 .06rem 0 #2a0d5e55}#note button{font-size:.24rem;min-height:.5rem;white-space:nowrap;padding:.04rem .2rem .08rem}
 
@@ -109,7 +109,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #codebox span{font:400 .2rem var(--show);color:#e0ccff;letter-spacing:.04em}#codebox b{display:block;font:400 .7rem/1 var(--show);letter-spacing:.1em;color:var(--sun);-webkit-text-stroke:.09rem var(--ink);paint-order:stroke fill;user-select:text;-webkit-user-select:text}
 #copy{width:100%;font-size:.25rem;min-height:.58rem;border-radius:.22rem}#how{font-size:max(13px,.185rem);line-height:1.3;color:#f0e4ff}#folks1{display:flex;align-items:center;justify-content:space-between;gap:.1rem;font:400 .25rem var(--show)}#leave{font-size:.21rem;min-height:.46rem;padding:.02rem .18rem .06rem;border-radius:.18rem}
 #moods{left:50%;bottom:.3rem;translate:-50%;display:flex;gap:.14rem}#moods button{display:flex;align-items:center;gap:.09rem;padding:.06rem .16rem .11rem .11rem;font-size:.23rem;min-height:.6rem}#moods svg{width:.42rem;height:.42rem;transition:transform .25s cubic-bezier(.3,2,.5,1)}#moods button:hover svg{transform:scale(1.2) rotate(-10deg)}#moods kbd{height:.32rem;min-width:.32rem;font-size:.17rem}
-#pause{left:50%;top:50%;translate:-50% -50%;width:4.8rem;display:grid;gap:.16rem;padding:.3rem .34rem .4rem;text-align:center;border-radius:.4rem;animation:deal .35s cubic-bezier(.2,1.5,.4,1)}#pause h2{font-size:.6rem;margin:0}#pause button{font-size:.32rem;min-height:.8rem;border-radius:.28rem}#pause #resume{font-size:.42rem;min-height:1rem}
+#pause{left:50%;top:50%;translate:-50% -50%;width:4.8rem;display:grid;gap:.16rem;padding:.3rem .34rem .4rem;text-align:center;border-radius:.4rem;animation:deal .35s cubic-bezier(.2,1.5,.4,1)}#pause:has(#who:not([hidden])){width:7.2rem}#pause h2{font-size:.6rem;margin:0}#pause button{font-size:.32rem;min-height:.8rem;border-radius:.28rem}#pause #resume{font-size:.42rem;min-height:1rem}
 #who{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.07rem}#who li{display:flex;align-items:center;gap:.07rem;background:var(--deep);border-radius:.16rem;padding:.02rem .09rem .02rem .05rem;font-size:max(13px,.18rem);min-width:0;overflow:hidden;white-space:nowrap}#who li.boss::after{content:"★";color:var(--sun);margin-left:auto}#who i{flex:none;width:.42rem;height:.4rem}#who span{overflow:hidden;text-overflow:ellipsis}
 
 /* In the race */
@@ -151,12 +151,12 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 #watch span{display:flex;align-items:center;gap:6px;transition:opacity .2s}#watch.one span{opacity:.35}#watch svg{height:42px;width:auto}#whoface{width:58px;height:58px;margin-left:10px}#watch b{display:grid;gap:5px;min-width:112px;margin-right:10px;font-weight:400}#whom{font-style:normal;font-size:25px}#where{font:inherit;font-size:17px;color:#d9ff73}
 #feels.small{gap:14px;padding:10px 12px 16px}#feels.small h3,#feels.small em{display:none}
 #grip{position:fixed;left:0;top:0;pointer-events:none}#grip i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:var(--line);background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(#a4f02c calc(var(--left)*1turn),var(--deep) 0);animation:gripped .28s cubic-bezier(.3,1.9,.5,1)}#grip svg{width:40px}#grip.low i{background:radial-gradient(closest-side,var(--violet) 72%,#0000 73%),conic-gradient(var(--pink) calc(var(--left)*1turn),var(--deep) 0)}@keyframes gripped{from{transform:scale(.2)}}
-#tags b{position:fixed;left:0;top:0;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:1px 10px 3px;font:400 16px/1.2 var(--show);white-space:nowrap;pointer-events:none}#tags .me{background:var(--sun)}#tags .edit{pointer-events:auto;cursor:pointer;font-size:19px;transition:background .15s}#tags .edit::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17l1-5L14 2l4 4L8 16z' fill='%23fff' stroke='%232a0d5e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#tags .edit:hover{background:#ffe07a;box-shadow:0 0 0 3px #fff}#tags .lobby{font-size:19px;padding:2px 13px 4px;border-width:4px;border-radius:15px;box-shadow:0 4px 0 #2a0d5e55}
+#tags b{position:fixed;left:0;top:0;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:1px 10px 3px;font:400 16px/1.2 var(--show);white-space:nowrap;pointer-events:none}#tags .me{background:var(--sun)}#tags .edit{pointer-events:auto;cursor:pointer;font-size:19px;transition:background .15s}#tags .edit::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 17l1-5L14 2l4 4L8 16z' fill='%23fff' stroke='%232a0d5e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#tags .edit:hover{background:#ffe07a;box-shadow:0 0 0 3px #fff}#tags .lobby{font-size:19px;padding:2px 13px 4px;border-width:4px;border-radius:15px;box-shadow:0 4px 0 #2a0d5e55}#tags.many .lobby{font-size:14px;padding:1px 9px 3px;border-width:3px;border-radius:11px}
 
 /* Results */
 #win{position:fixed;inset:7vh 16px auto;display:grid;justify-items:center;pointer-events:none}
 #win>div{display:grid;justify-items:center;pointer-events:auto;text-align:center;padding:0 34px 26px;min-width:min(480px,100%);animation:drop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes drop{from{transform:translateY(-60px) scale(.8)}}
-#win h2{font-size:58px;margin:-26px 0 6px;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:none;transform:rotate(-2deg)}#win p{margin:6px 0 16px;font-size:18px;max-width:46ch}
+#win h2{text-wrap:balance;font-size:58px;margin:-26px 0 6px;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:none;transform:rotate(-2deg)}#win p{margin:6px 0 16px;font-size:18px;max-width:46ch}
 #roster{display:grid;grid-template-columns:repeat(10,minmax(0,62px));justify-content:center;gap:8px;margin:0 0 18px}#roster:empty{display:none}
 #roster i{height:58px;border-radius:16px;border:3px solid var(--ink);background-color:#8a4bee!important}#roster .me{background-color:var(--sun)!important;box-shadow:0 0 0 3px #fff}#roster .lost{filter:grayscale(1);opacity:.4}
 
@@ -213,8 +213,8 @@ body.caught[data-at=""]:has(#win[hidden]) canvas{cursor:none}#load.ready{cursor:
 <button id="train" class="deal sea"><span class="rays"></span><img class="a" src="images/cards/level.webp" alt=""><img class="b" src="images/cards/level-hover.webp" alt=""><svg class="doodle" viewBox="0 0 86 86"><path d="M24 26h38c10 0 14 8 14 18s-2 20-9 20-8-9-14-9H33c-6 0-7 9-14 9s-9-10-9-20 4-18 14-18z"/><path d="M28 36v13M21.5 42.500h13M56 38v.1M62 46v.1" stroke-width="6"/></svg><span class="tell"><b><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/><path d="M24 3v11M24 34v11M3 24h11M34 24h11"/></svg>Practice A Level</b><small>Pick any level and sharpen your skills</small></span></button>
 </div><button class="back soft" data-to="home"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
 <section id="practice" hidden><div class="head"><h2>Practice A Level</h2><p>Just you and the bots, as often as you like</p></div><div id="levels" class="deals"></div><button class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></section>
-<form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your Name<input id="myname" autocomplete="nickname" maxlength="12"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
-<section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="12"></div></section>
+<form id="joining" hidden><div class="head"><h2>Join Party</h2><p>Type in the code your friend sent you</p></div><div class="deal rose"><img class="peek" src="images/cards/join.webp" alt=""><span class="rays"></span><div class="tell"><label for="code">Party Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7PM"><label for="myname">Your Name<input id="myname" autocomplete="nickname" maxlength="20"></label><button id="enter">Join</button></div></div><button type="button" class="back soft" data-to="choose"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l18 18M23 5L5 23"/></svg>Back</button></form>
+<section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="20"></div></section>
 <section id="pass" hidden><h2 id="season"></h2><div id="fresh"></div><div id="passbar"></div><div id="major" aria-live="polite"></div>
 <div id="track"><ol id="gifts"></ol><button id="earlier" class="soft" aria-label="Earlier Rewards"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5l-9 9 9 9"/></svg></button><button id="later" class="soft" aria-label="Later Rewards"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l9 9-9 9"/></svg></button><div id="dots" aria-hidden="true"></div></div></section>
 <section id="lobby" class="card" hidden><p id="codebox"><span>Party Code</span><b id="shown"></b></p><button id="copy" class="blue">Copy Code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
@@ -1499,7 +1499,7 @@ const crown = new THREE.Group();
    and decides places and rounds. All of it travels as "presence" in a live room named after the party code.
    On claude.ai the room is the page's own; anywhere else browsers connect straight to the host with PeerJS. */
 const STATES = ['run', 'dive', 'knock', 'getup'], PHASES = ['play', 'after', 'board', 'end'], CODE = 'BCDFGHJKMNPQRTVWXY346789';
-const cent = x => Math.round(x * 100) / 100, wait = ms => new Promise(ok => setTimeout(ok, ms)), nick = n => String(n ?? '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 12);
+const cent = x => Math.round(x * 100) / 100, wait = ms => new Promise(ok => setTimeout(ok, ms)), nick = n => String(n ?? '').replace(/[^\p{L}\p{N} _.!-]/gu, '').trim().slice(0, 20);
 const seated = list => (Array.isArray(list) ? list : []).map(i => party.seats[i]).filter(Boolean);
 function pack(B) {
   const { P, pBody } = B, p = pBody.translation(), v = pBody.linvel(), q = pBody.rotation();
@@ -1650,9 +1650,23 @@ const loadPeer = () => library ||= new Promise((ok, no) => {
   const el = document.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'; el.crossOrigin = 'anonymous'; el.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
   el.onload = () => ok(window.Peer); el.onerror = () => { library = null; el.remove(); no({ code: 'network' }); }; document.head.append(el);
 });
+// How browsers find each other. STUN shows them the way to a direct line; where a strict network blocks that, a relay (TURN) passes everything on.
+// RELAY is a link that answers with the relay's addresses and login, as a list or as { iceServers }. While it is empty, only direct lines work.
+// The key in it is Metered's one for web pages, so it may be seen here; its monthly data is limited, so swap it if strangers use it up.
+const RELAY = 'https://monsterdome.metered.live/api/v1/turn/credentials?apiKey=c1d8017b4a2d79e6ed67cb204a863279d62f';
+const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:443'] };
+async function routes() {
+  if (!RELAY) return [STUN];
+  try {
+    const res = await fetch(RELAY, { signal: AbortSignal.timeout(5000) }); if (!res.ok) throw new Error(res.status);
+    const got = await res.json(), list = Array.isArray(got) ? got : got.iceServers; if (!Array.isArray(list)) throw new Error('no addresses');
+    return [STUN, ...list];
+  } catch (e) { console.warn('No relay, so only direct lines work:', e.message); return [STUN]; }
+}
 // A room without claude.ai: guests connect to the host, who passes everybody's news around
 async function peerRoom(code, hosting) {
-  const Peer = await loadPeer(), address = 'monsterdome-party-' + code.toLowerCase(), peer = hosting ? new Peer(address) : new Peer();
+  const [Peer, iceServers] = await Promise.all([loadPeer(), routes()]), address = 'monsterdome-party-' + code.toLowerCase();
+  const options = { config: { iceServers } }, peer = hosting ? new Peer(address, options) : new Peer(options); // PeerJS's own relays are gone
   const known = new Map(), lines = new Map(); // id -> { n, at, view } and id -> connection
   let mine = {}, id = hosting ? 'host' : null, line = null, count = 0, n = 0, open = false;
   const view = (who, presence, at) => ({ peer: who, sameTab: who === id, kind: 'viewer', presence, updatedAt: at });
@@ -1746,7 +1760,7 @@ function drawParty(list = others()) {
   $('how').textContent = party.k ? '' : party.host ? (onClaude ? 'Share this page with your friends, then give them the code. They press Join Party and type it in.' : 'Send your friends the link or the code.') + ' Bots fill the empty places' : party.missed ? 'A show is already running. You’ll be in the next one' : 'You’re in! The host starts the show';
 }
 function drawTags() {
-  const show1 = party?.k && !inHall(), lob = inLobby() && !DEEP.includes(page) && page !== 'pass', box = $('tags'), set = [];
+  const show1 = party?.k && !inHall(), lob = inLobby() && !DEEP.includes(page) && page !== 'pass', box = $('tags'), set = [], many = folk.size > 9; box.classList.toggle('many', many); // smaller names in a full lobby, so they all fit
   for (const B of beans) {
     const name = B === me ? lob ? nick(save.name) || 'Add Your Name' : show1 && !P.out && (nick(save.name) || SKINS[me.skin].name) : lob ? B.lob?.name : show1 && B.name, on = name && B.root.visible; if (!on) { if (B.tag) B.tag.hidden = true; continue; }
     if (!B.tag) box.append(B.tag = document.createElement('b')); if (B.tag.textContent !== name) B.tag.textContent = name;
@@ -1755,7 +1769,7 @@ function drawTags() {
   }
   // In the lobby names move up rather than cover each other, whoever is in front first
   set.sort((a, b) => a.far - b.far).forEach((s, i) => {
-    const t = s.B.tag, key = t.textContent + innerWidth; if (t.key !== key) { t.key = key; t.w = t.offsetWidth; t.h = t.offsetHeight; }
+    const t = s.B.tag, key = t.textContent + innerWidth + many; if (t.key !== key) { t.key = key; t.w = t.offsetWidth; t.h = t.offsetHeight; }
     for (let again = true, n = 0; again && n < 9; n++) { again = false; for (const o of set.slice(0, i)) if (Math.abs(o.x - s.x) < (o.B.tag.w + t.w) / 2 + 3 && Math.abs(o.y - s.y) < t.h + 2) { s.y = o.y - t.h - 3; again = true; } }
     t.up = t.up === undefined || Math.abs(t.up - s.y) > 200 ? s.y : t.up + (s.y - t.up) * .2; t.style.transform = `translate(${s.x}px,${t.up}px) translate(-50%,-100%)`;
   });
@@ -1824,7 +1838,6 @@ function playerInput() {
 
 // Remembered on this device only
 const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true, gold: 0, passes: {}, day: '' };
-try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; if (d.gold > 0) save.gold = d.gold | 0; if (typeof d.day === 'string') save.day = d.day; for (const id in d.passes) if (d.passes[id] >= 0) save.passes[id] = d.passes[id] | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
 
 /* ───────── Battle pass: every show earns XP, every level gives gold or a monster ───────── */
@@ -1833,7 +1846,6 @@ const PASSES = { frostfall: { season: 1, name: 'Frostfall', top: 20, monsters: {
 const giftAt = l => l in pass.monsters ? { monster: pass.monsters[l] || 'Mystery Monster', soon: !pass.monsters[l] } : pass.chests.includes(l) ? { gold: 250, chest: true } : { gold: 100 };
 const toNext = l => Math.min(80 + 20 * l, 500); // XP from level l to the one after it
 function passNow() { let level = 1, xp = save.passes[PASS]; while (level < pass.top && xp >= toNext(level)) xp -= toNext(level++); return { level, xp, need: level < pass.top ? toNext(level) : 0 }; }
-if (save.passes[PASS] === undefined) { save.passes[PASS] = 0; save.gold += giftAt(1).gold; } // level 1 is a present
 let run = { got: 0, gifts: [], done: new Set() }; // what this show, or this go at a practice level, has earned
 function gain(n) {
   const was = passNow().level; save.passes[PASS] += n; run.got += n;
@@ -2001,7 +2013,9 @@ const SKINS = [
 ].map(([name, idle, a, b, crown]) => ({ name, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] }));
 // The placeholders of the battle pass. Kept by name, so nobody can pick them and no bot wears them
 [['flex', '#57c8f5', '#2a86d8'], ['hop', '#ff8a3d', '#e0521f'], ['dance', '#ff6fb8', '#d63c93'], ['cackle', '#25c2a5', '#128476'], ['roar', '#8f5cf0', '#5b2fb8']].forEach(([idle, a, b], i) => { SKINS['frost' + (i + 1)] = { ...SKINS[0], name: 'Mystery Monster', idle, a, b, limb: a, foot: b, file: 'pass/' + (i + 1), early: true }; });
-if (!SKINS[save.skin]) save.skin = 0; // checked here, because SKINS does not exist yet where the save is read
+// What this device remembers can only be read here, once the list of monsters is there
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = nick(d.name); if (d.crowns > 0) save.crowns = d.crowns | 0; if (d.gold > 0) save.gold = d.gold | 0; if (typeof d.day === 'string') save.day = d.day; for (const id in d.passes) if (d.passes[id] >= 0) save.passes[id] = d.passes[id] | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
+if (save.passes[PASS] === undefined) { save.passes[PASS] = 0; save.gold += giftAt(1).gold; } // level 1 is a present
 // Googly eye: white ball, a pupil that looks around, and an eyelid
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
   const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); g.rotation.z = -tilt; to.add(g);
@@ -2016,7 +2030,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = '40f9fef3'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = 'ea0f79f2'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -2150,7 +2164,7 @@ function setModel(B, s, parts, hue) {
   for (const l of B.limbs) { const [x, y] = l.pose === 'arm' ? arm : leg; l.root.set(l.side * x, y + .22, 0); l.g.add(l.own = new THREE.Group()); const jaws = putPart(B, parts, l.pose + (l.side < 0 ? 'L' : 'R'), l.own, hue, l); if (l.pose === 'arm') l.hand = jaws; }
   tops.forEach((t, i) => { // horns that bob, wings, tails, antennae: each on its own spring
     const g = new THREE.Group(), dir = new V3(...t.dir).normalize(), at = new V3(t.at[0], t.at[1] + .22, t.at[2]); B.root.add(g); putPart(B, parts, 'top' + i, g, hue);
-    B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, sway: t.sway ?? 1, carry: !!t.carry, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
+    B.limbs.push({ g, root: at, len: t.len, pose: 'top', side: 1, k: t.k, sway: t.sway ?? 1, carry: !!t.carry, pop: t.pop || 0, most: t.most ?? .13, out: 0, outV: 0, fly: 0, thud: 0, dir, tip: at.clone().add(dir).add(B.bean.position), vel: new V3() });
   });
 }
 function setSkin(B, i, hue = 0) {
@@ -2891,6 +2905,17 @@ function wobble(B, v, dt, o, run, foot) {
   C.set(Math.max(J.rip, .02 * fall) * k, (C.y + dt * 21) % (Math.PI * 2), within(J.tw, .45) * k); return S;
 }
 const bent = ({ u: { jA: { value: A }, jB: { value: C } } }, h) => idleE.set(A.y * h * 1.3, C.z * h, -A.x * h * 1.3);
+// The zombie's brain sits loose in its bowl: it floats up as a jump runs out of steam, further the faster he falls, then drops back in, bounces and squashes
+function popOut(l, { P, bean }, v, dt) {
+  const air = !P.ground && !P.hang && !dome.visible; l.fly = air ? l.fly + dt : 0;
+  const want = l.fly > .07 ? clamp((6 - v.y) * .06, 0, 1) * l.pop : 0;
+  for (let n = Math.ceil(dt * 120), h = dt / n, i = 0; i < n; i++) {
+    l.outV += (want ? (want - l.out) * 150 - l.outV * 13 : -26) * h; l.out += l.outV * h;
+    if (l.out < 0) { l.out = 0; const hit = -l.outV; l.outV = hit > .7 ? hit * .36 : 0; if (hit > .7) l.thud = Math.max(l.thud, Math.min(.16, hit * .05)); }
+  }
+  l.thud *= Math.exp(-11 * dt); l.g.scale.x = l.g.scale.z = 1 + l.thud * .3; l.g.scale.y *= 1 - l.thud;
+  l.g.position.addScaledVector(a2.copy(UP).applyQuaternion(bean.quaternion).lerp(a3, .4).normalize(), l.out);
+}
 function animateBean(B, dt) {
   const { P, bean, torso, limbs } = B, still1 = dome.visible;
   const v = still1 ? new V3() : vel(B), sp = still1 ? 0 : Math.hypot(v.x - P.groundV.x * +P.ground, v.z - P.groundV.z * +P.ground), run = P.ground ? Math.min(1, sp / T.speed) : 0, limp = P.state === 'knock';
@@ -2960,7 +2985,8 @@ function animateBean(B, dt) {
     }
     if (reach) d.normalize().multiplyScalar(reach); if (l.joint) l.grow += ((big ? 1.25 : arm ? 1.1 : 1) - l.grow) * (1 - Math.exp(-14 * dt));
     d.multiplyScalar(l.len * (l.grow || 1)).applyQuaternion(bean.quaternion).add(root); if (l.carry) l.tip.y += rise; // goes along with the happy hops instead of being left behind
-    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? l.sway < 1 ? 14 : 7 : arm ? 14 : 20;
+    if (l.pop && foot) l.vel.addScaledVector(b1.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), foot * .75 * run); // every step rocks the brain a little
+    const loose = limp && l.pose !== 'top', k = loose ? 25 : l.k, c = loose ? 3 : l.pose === 'top' ? l.pop ? 9 : l.sway < 1 ? 14 : 7 : arm ? 14 : 20;
     const n = Math.max(1, Math.ceil(dt / (B === me ? .006 : .012))), h = dt / n;
     for (let i = 0; i < n; i++) {
       a3.subVectors(d, l.tip).multiplyScalar(k).addScaledVector(l.vel, -c).addScaledVector(v, c * (loose ? .6 : .9)); if (loose) a3.y -= 22;
@@ -2970,9 +2996,9 @@ function animateBean(B, dt) {
     if (P.ground && l.tip.y < P.groundY + .12) { l.tip.y = P.groundY + .12; l.vel.y = Math.max(0, l.vel.y); }
     a3.subVectors(l.tip, root); if (a3.lengthSq() < 1e-6) a3.copy(down);
     const most = l.len * (l.grow || 1); let len = clamp(a3.length(), most * (l.joint ? .4 : .7), most * 1.15); a3.normalize(); l.tip.copy(root).addScaledVector(a3, len);
-    if (l.sway < 1) { const rest = d.sub(root).normalize(), off = a3.sub(rest).length(); if (off > 1e-5) a3.multiplyScalar(within(off * l.sway, .13) / off); a3.add(rest).normalize(); len = l.len + (len - l.len) * l.sway; } // hats sit firmly: they tip a little, never far
+    if (l.sway < 1) { const rest = d.sub(root).normalize(), off = a3.sub(rest).length(); if (off > 1e-5) { const free = 1 + (l.pop ? l.out / l.pop * .5 : 0); a3.multiplyScalar(within(off * l.sway * free, l.most * free) / off); } a3.add(rest).normalize(); len = l.len + (len - l.len) * l.sway; } // hats sit firmly: they tip a little, never far
     l.g.position.copy(root);
-    if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(turnQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); l.g.scale.set(1, len / l.len, 1); continue; }
+    if (l.pose === 'top') { l.g.quaternion.copy(bean.quaternion).multiply(turnQ).multiply(qb.setFromUnitVectors(UP, l.dir)); l.g.quaternion.premultiply(qa.setFromUnitVectors(a2.copy(UP).applyQuaternion(l.g.quaternion), a3)); l.g.scale.set(1, len / l.len, 1); if (l.pop) popOut(l, B, v, dt); continue; }
     // The elbow or knee: bend just enough for the hand or foot to get there
     const { at, over, end } = l.joint, { lA: { value: A }, lB: { value: C } } = l.u, ease = 1 - Math.exp(-14 * dt), hand = l.len - end;
     l.pole.lerp(pole.normalize(), ease); b2.copy(l.tip).add(swing.applyQuaternion(bean.quaternion)); if (leg && P.ground) b2.y = Math.max(b2.y, P.groundY + .12);
