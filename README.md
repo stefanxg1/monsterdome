@@ -8,7 +8,7 @@ A silly 3D party platformer for laptops that runs in the browser. Twenty-five mo
 
 Press **Play** and pick one of three:
 
-- **Host Party** to get a 4-character code and an invite link for up to 10 players. Everyone meets on the stage in the lobby, and bots fill the empty places.
+- **Host Party** to get a 4-character code and an invite link for up to 20 players. Everyone meets on the stage in the lobby, and bots fill the empty places.
 - **Join Party** with a code. No account needed.
 - **Practice a Level** as often as you like.
 
