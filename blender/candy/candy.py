@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import soft; from soft import *
 
-for name, w, d, c in (('blue_14x54', 14, 54, BLUE), ('yellow_14x7.8', 14, 7.8, YELLOW), ('yellow_4.6x28', 4.6, 28, YELLOW), ('blue_16x28', 16, 28, BLUE), ('yellow_14x9', 14, 9, YELLOW), ('blue_16x17.4', 16, 17.4, BLUE)): slab(Shape(), w, d, c, z=.75).done(name)
+for name, w, d, c in (('blue_14x54', 14, 54, BLUE), ('yellow_14x7.8', 14, 7.8, YELLOW), ('yellow_4.6x28', 4.6, 28, YELLOW), ('blue_16x28', 16, 28, BLUE), ('yellow_14x9', 14, 9, YELLOW), ('blue_16x17.4', 16, 17.4, BLUE), ('blue_14x30', 14, 30, BLUE)): slab(Shape(), w, d, c, z=.75).done(name)
 r = Shape(); LEN = math.hypot(30, 9); slab(r, 13, LEN + .6, MINT, z=.75)
 for k in (-1, 1): r.tube([(k * 6.5, y, 1.32) for y in np.linspace(-LEN / 2 + .1, LEN / 2 - .1, 14)], .46, CREAM, 28, seams=(.25, .5, .75), step=1.6, pinch=.12)
 r.done('ramp')
@@ -35,6 +35,9 @@ for tag, c in (('rose', ROSE), ('lilac', LILAC), ('cream', CREAM)): Shape().lath
 for tag, c in (('rose', ROSE), ('lilac', LILAC)): # lollipops in the distance
     g = Shape(); g.tube([(0, 0, z) for z in np.linspace(0, 13, 6)], .34, WHITE, 14); g.rows([[(math.cos(a) * r_, y, 16 + math.sin(a) * r_) for a in np.arange(56) / 56 * TAU] for r_, y in ((.01, -.95), (1.6, -.93), (3, -.8), (3.7, -.5), (3.95, 0), (3.7, .5), (3, .8), (1.6, .93), (.01, .95))], c, ends=(True, True)).done(f'lolly_{tag}')
 for k in (0, 1): r2 = np.random.default_rng(k + 9); melt(f'cloud{k}', [(x + r2.uniform(-.4, .4), r2.uniform(-.8, .8), R * .62 + r2.uniform(-.2, .3), R) for x, R in ((-5.2, 1.9), (-2.4, 2.9), (.9, 3.5), (3.9, 2.5), (6.2, 1.6))], (1, 1, 1))
+# Bouncy domes that stand in the slime. Mint is always what throws you up, like the pads of Punch Alley
+g = Shape(); g.tube([(0, 0, z) for z in np.linspace(-18, -.8, 8)], .5, CREAM, 28, seams=(.25, .5, .75), step=1.8, pinch=.12); g.lathe([(.5, -1.15), (1.1, -1.12), (1.6, -.98), (1.86, -.72), (1.94, -.45), (1.9, -.22)], YELLOW, n=64); g.lathe([(1.9, -.22), (1.86, -.16), (1.72, -.1), (1.5, 0), (1.15, .09), (.7, .15), (.3, .17), (.001, .175)], MINT, n=64, seams=(1,)).done('hop')
+for tag, c in (('go', CREAM), ('back', PINK)): Shape().put(Shape().tube([(-1.25, -.55, 0), (-.6, -.05, 0), (-.18, .24, 0), (0, .3, 0), (.18, .24, 0), (.6, -.05, 0), (1.25, -.55, 0)], .24, c, 20), lambda x, y, z: (x, y, z * .22)).done(f'arrow_{tag}') # they ride on the moving floor and show where it goes
 ship('candy')
 
 # The sugar on the gumdrops far away: a fine even grain that repeats without a seam. Red and green tilt the surface, blue is how rough it is

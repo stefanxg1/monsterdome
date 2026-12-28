@@ -324,9 +324,9 @@ function add(kind, pos, parts, { quat = new Q(), bounce = 0, friction = .7, dens
 /* The three races and the podium are modelled in Blender, see blender/candy. art names the piece to show instead of the simple shapes; the physics keep using those.
    Only what hits you is striped, everything else is one plain colour. It is a soft play park: floors are vinyl crash mats, arches and poles are blown up,
    walls are smooth hard plastic and doors are foam. Vinyl is creased only at its seams. Sugar grain is only on the big gumdrops far away. */
-const SWEETS = {}, parks = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log|raft|petal|deck)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades|cannon)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
+const SWEETS = {}, parks = [0, 1, 2, 3, 4, 5].map(() => new THREE.Group()), madeOf = n => /^(blue|yellow|coral|violet|aqua|stage|ramp|board|table|slide|log|raft|petal|deck|lift)/.test(n) ? 'mat' : /^(wall|lolly|house|fan|blades|cannon)/.test(n) ? 'hard' : /^(moon|planet)/.test(n) ? 'lamp' : /^(door|tile|step)/.test(n) ? 'foam' : /^drop/.test(n) ? 'sugar' : 'blown';
 function wear(o) {
-  if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = false;
+  if (!o.art || !SWEETS.mat) return; for (const m of o.group.children) m.visible = !!m.userData.stay;
   if (SWEETS[o.art]) { const m = new THREE.Mesh(SWEETS[o.art], SWEETS.skins[madeOf(o.art)]); m.castShadow = m.receiveShadow = true; o.group.add(m); }
 }
 // Kinematic obstacles follow a function of time, so they are the same every run
@@ -480,7 +480,7 @@ function puncher(z, side, delay, period = 2.5) {
 const slider = (z, reach, speed, phase, mat) => (walk(z + 2.5, z - 2.5, 1.8, 0, t => Math.sin(t * speed + phase) * reach, true), 0) || mover(add('kin', [0, -.4, z], [box(5, .8, 5, mat)], { art: 'slide' }), (t, q, p) => { p.x = Math.sin(t * speed + phase) * reach; });
 function bouncePad(x, z, y, launch) {
   const o = add('fixed', [x, y + .08, z], [cyl(1.5, .3, M.pad)], { art: 'pad' });
-  hint((B, p, I) => { if (B.ai.n % 3 === (x < 0 ? 0 : x > 0 ? 2 : 1) && p.z < z + 7 && p.z > z - 2 && p.y < y + 3) { I.x = x; if (p.z < z + 4.5) I.jump = false; if (p.z < z + 2 && Math.abs(p.x - x) > 1.2) I.go = 0; } });
+  hint((B, p, I) => { if (!B.P.ground && p.y > y + 2.5 && p.z < z + 1.7 && p.z > z - 6) { I.x = clamp(p.x, -5, 5); return; } if (B.ai.n % 3 === (x < 0 ? 0 : x > 0 ? 2 : 1) && p.z < z + 7 && p.z > z - 2 && p.y < y + 3) { I.x = x; if (p.z < z + 4.5) I.jump = false; if (p.z < z + 2 && Math.abs(p.x - x) > 1.2) I.go = 0; } });
   onStep(() => {
     o.group.scale.y += (1 - o.group.scale.y) * .15;
     for (const B of beans) {
@@ -524,6 +524,108 @@ function wind(z0, z1, strength) {
     for (const { P, pBody } of beans) { const q = pBody.translation(); if (q.z < z0 && q.z > z1) P.wind.x = gust; }
     if (Math.abs(p.z - (z0 + z1) / 2) < 30 && Math.random() < .35) { burst(new V3(-Math.sign(gust) * rand(3, 9), rand(.3, 3), rand(z1, z0)), 1, ['#ffffff'], { spread: .1, up: .1, size: .07, life: 1 }); parts[(pi + N - 1) % N].v.x = gust * 3; }
   });
+}
+// Moving floor. rows: for every row the way its three lanes go (1 on, -1 back), or one number for a row that pushes everybody sideways
+function belts(z0, rows, y = 0) {
+  const L = 10, W = 4.4, FLOW = 3.4, SIDE = 2.6, pitch = 10 / 3, base = floor(z0, z0 - rows.length * L, 14, M.blueF, y), bumps = [], m4 = new THREE.Matrix4(), at = new V3(), size = new V3(), arrows = { go: [], back: [] };
+  const rowAt = z => clamp(Math.floor((z0 - z) / L), 0, rows.length - 1), laneAt = x => clamp(Math.round(x / W), -1, 1) + 1;
+  level.carry.set(base.body.handle, (V, p) => { const row = rows[rowAt(p.z)]; if (row.length) V.z -= row[laneAt(p.x)] * FLOW; else V.x += row * SIDE; });
+  rows.forEach((row, r) => {
+    const mid = z0 - (r + .5) * L;
+    if (row.length) row.forEach((way, i) => {
+      for (let k = 0; k < L / pitch; k++) arrows[way > 0 ? 'go' : 'back'].push(t => { const a = mod(t * FLOW * way + k * pitch, L); at.set((i - 1) * W, y + .02, z0 - r * L - a); return [Math.min(a, L - a), way > 0 ? 0 : Math.PI]; });
+      if (way > 0) { const x = (i - 1) * W + (i % 2 ? -.9 : (i - 1) * -.9), z = mid + (i - 1) * 1.6; bumps.push([x, z]); add('fixed', [x, y + .75, z], [cyl(.8, 1.6, M.hazard), cyl(.95, .3, M.gold, { p: [0, .85, 0] })], { bounce: .6, art: 'bumper' }); }
+    });
+    else for (const dz of [-2.4, 2.4]) for (let k = 0; k < 4; k++) arrows.back.push(t => { const a = mod(t * SIDE * row + (k + (dz > 0 ? .5 : 0)) * 3.25, 13); at.set(a - 6.5, y + .02, mid + dz); return [Math.min(a, 13 - a), -row * Math.PI / 2]; });
+  });
+  let shown = null; // the arrows come once the models are here
+  onStep(() => {
+    if (!shown && SWEETS.arrow_go) shown = Object.entries(arrows).filter(([, l]) => l.length).map(([k, l]) => { const im = new THREE.InstancedMesh(SWEETS['arrow_' + k], SWEETS.skins.blown, l.length); im.frustumCulled = false; im.receiveShadow = true; im.userData.stay = true; im.position.copy(base.group.position).negate(); base.group.add(im); return [im, l]; });
+    for (const [im, l] of shown || []) { l.forEach((f, i) => { const [edge, turn] = f(simTime); im.setMatrixAt(i, m4.makeRotationY(turn).scale(size.setScalar(Math.max(.001, Math.min(1, edge / .6)))).setPosition(at)); }); im.instanceMatrix.needsUpdate = true; }
+  });
+  hint((B, p, I) => {
+    if (p.z > z0 + 3 || p.z < z0 - rows.length * L + .5) return;
+    const r = rowAt(p.z - 1.2), row = rows[r]; if (!row.length) { I.x = -row * 1.5 + B.ai.lane; return; }
+    const lane = B.ai.door[z0 - r] ??= [0, 1, 2].filter(i => row[i] > 0 || Math.random() < .15 * (1.3 - B.ai.skill)).sort((a, b) => Math.abs((a - 1) * W - p.x) - Math.abs((b - 1) * W - p.x))[0];
+    I.x = (lane - 1) * W + B.ai.lane * .8;
+    const b = bumps.find(([x, z]) => p.z > z - .6 && p.z < z + 4 && Math.abs(x - I.x) < 1.6); if (b && !B.ai.skip) I.x = b[0] + (b[0] > (lane - 1) * W ? -1 : 1) * 1.7;
+  });
+}
+// Bouncy domes in the slime: each one throws you up, steer to land on the next
+function hops(z0, rows, y = 0, launch = 13.5) {
+  const first = z0 - 3.8, pitch = 5.8, end = first - (rows - 1) * pitch - 3.8, row = r => r % 2 ? [-2.4, 2.4] : [-4.8, 0, 4.8];
+  walk(z0, end, 6.5, y);
+  for (let r = 0; r < rows; r++) for (const x of row(r)) {
+    const z = first - r * pitch, o = add('fixed', [x, y, z], [cyl(1.85, .8, M.pad, { p: [0, -.3, 0] })], { art: 'hop' }); let k = 0;
+    onStep(() => {
+      k *= .88; o.group.scale.set(1 + k, 1, 1 + k);
+      for (const B of beans) {
+        const { P, pBody } = B; if (!P.ground || P.groundBody !== o.body.handle || P.state === 'knock') continue;
+        const v = pBody.linvel(); pBody.setLinvel({ x: v.x, y: launch, z: v.z }, true); P.ground = P.jumped = false; P.air = 1; P.jumpBuf = 0; P.squashV += 9; k = .22; B.ai.hop = [z0, r]; sfx('pad', B);
+        burst(new V3(x, y + .4, z), 10, ['#24c9b0', '#ffffff'], { spread: 4, up: 3, life: .5 });
+      }
+    });
+  }
+  hint((B, p, I) => {
+    if (p.z > z0 + 6 || p.z < end) return;
+    const r = p.z < z0 && B.ai.hop?.[0] === z0 ? B.ai.hop[1] + 1 : 0; if (r >= rows) { I.x = clamp(p.x, -5, 5); return; }
+    const z = first - r * pitch, near = p.x + B.ai.side * .6 + (r ? 0 : B.ai.lane * 4); if (p.z > z0 && B.ai.hop) B.ai.hop = null;
+    const x = B.ai.dome?.[0] === z ? B.ai.dome[1] : (B.ai.dome = [z, row(r).sort((a, b) => Math.abs(a - near) - Math.abs(b - near))[0]])[1]; I.x = x + B.ai.err * 5;
+    if (p.z > z0) { if (p.z < z0 + 2 && Math.abs(p.x - x) > 1.2) I.go = 0; else if (p.z < z0 + .7) I.jump = true; } else I.go = clamp((p.z - z) * .9, -1, 1);
+  });
+}
+// Four wings round a post, side by side. Speed above 0: its right side sweeps you on, its left side back
+function turnstiles(z, posts, y = 0) {
+  posts.forEach(([x, speed], i) => spinY(add('kin', [x, y, z], [cyl(.4, 2.6, M.white, { p: [0, 1.3, 0] }), box(4.1, 1.85, .42, M.blue, { p: [0, 1.12, 0] }), box(.42, 1.85, 4.1, M.blue, { p: [0, 1.12, 0] })], { bounce: .1, art: 'turnstile' }), speed, i % 2 * Math.PI / 4));
+  onStep(() => { for (const { P, pObj: { p1: p } } of beans) if (posts.some(([x]) => Math.hypot(p.x - x, p.z - z) < 3.2)) P.padded = simTime; });
+  const ways = []; for (let i = 0; i <= posts.length; i++) { const a = posts[i - 1], b = posts[i]; ways.push([a && b ? (a[0] + b[0]) / 2 : a ? a[0] + 1.6 : b[0] - 1.6, (!a || a[1] > 0) && (!b || b[1] < 0)]); }
+  const inner = ways.filter(([x]) => Math.abs(x) < 6.1);
+  hint((B, p, I) => {
+    if (p.z > z + 4.5 || p.z < z - 2.2) return;
+    const pick = () => { const good = inner.filter(w => w[1] || Math.random() < .2); return (good.length ? good : inner).sort((a, b) => Math.abs(a[0] - p.x) - Math.abs(b[0] - p.x))[0][0]; };
+    B.ai.door[z] ??= pick(); if (B.ai.stuck > .9) { B.ai.door[z] = inner[Math.random() * inner.length | 0][0]; B.ai.stuck = 0; } I.x = B.ai.door[z] + B.ai.lane * .3;
+  });
+}
+// Striped blocks in the floor, two of every row up at a time. Whoever stands on one gets a lift
+function popups(z0, rows, y = 0) {
+  const pitch = 5, period = 3.8, up = (t, r, c) => { const k = mod(t + (c + r) % 2 * period / 2 + r * .55, period); return k < .5 ? .035 * (1 + Math.sin(k * 60)) : k < .78 ? .07 + (k - .5) / .28 * .93 : k < 2 ? 1 : k < 2.4 ? 1 - (k - 2) / .4 : 0; };
+  for (let r = 0; r < rows; r++) {
+    const z = z0 - r * pitch;
+    for (let c = 0; c < 4; c++) mover(add('kin', [(c - 1.5) * 3.4, y - .92, z], [box(3.2, 1.9, 1.5, M.hazard)], { art: 'popup' }), (t, q, p) => { p.y += up(t, r, c) * 1.8; });
+    hint((B, p, I) => {
+      if (p.z > z + 4.4 || p.z < z - .9) return;
+      const eta = Math.max(0, p.z - z) / T.speed, shut = c => [-.15, .1, .3].some(d => up(simTime + Math.max(0, eta + d), r, c) > .1), X = c => (c - 1.5) * 3.4 + B.ai.lane * .8, mine = clamp(Math.round(p.x / 3.4 + 1.5), 0, 3);
+      if (B.ai.skip) return; const open = [0, 1, 2, 3].filter(c => !shut(c)).sort((a, b) => Math.abs(X(a) - p.x) - Math.abs(X(b) - p.x))[0];
+      if (open !== undefined) I.x = X(open); if (p.z > z + 1.2 && p.z < z + 2.4 && shut(mine)) I.go = 0;
+    });
+  }
+}
+// Striped rolls come towards you: out of the gap behind the mat, over it, and down into the gap in front of it. Some leave one side free
+function rollers(z0, z1, y = 0) {
+  floor(z0, z1, 12, M.nightB, y);
+  const V = 3.8, gap = 12.5, r = .5, way = z0 - z1 + 2, all = gap * Math.ceil((way + 2) / gap), kinds = [[0, 11], [-2.9, 5.2], [2.9, 5.2]];
+  const spot = (t, i) => { const s = mod(t * V + i * gap, all); return [z1 - 1 + s, s < .9 ? -5 * (1 - s / .9) : s > way - .7 ? -5 * Math.min(1, (s - way + .7) / 1.4) : 0, s]; }, rolls = Array.from({ length: all / gap }, (_, i) => kinds[i % 3]);
+  rolls.forEach(([x, len], i) => {
+    const b = bar(len, r, 0, M.hazard);
+    mover(add('kin', [x, y + r, z1], [b, barCol(b)], { bounce: .3, art: i % 3 ? 'roller_half' : 'roller' }), (t, q, p) => { const [z, dy, s] = spot(t, i); p.z = z; p.y += dy; q.setFromAxisAngle(new V3(1, 0, 0), s / r); });
+  });
+  hint((B, p, I) => {
+    if (p.z > z0 + 3 || p.z < z1 - 1 || B.ai.skip) return;
+    for (const [i, [x, len]] of rolls.entries()) { const [z, dy] = spot(simTime, i), d = p.z - z; if (dy > -1 && d > 0 && Math.abs(p.x - x) < len / 2 + 1.1 && (d - .95) / (V + T.speed) < .2 + B.ai.err) I.jump = true; }
+  });
+}
+// Two rows of lifts, never higher than one jump from the last
+function lifts(z0, rows, y = 0) {
+  const pitch = 6.6, X = 3.4;
+  for (let r = 0; r < rows; r++) {
+    const z = z0 - 4.1 - r * pitch; walk(z + 2.5, z - 2.5, 1.8, y);
+    for (const s of [-1, 1]) mover(add('kin', [s * X, y - .4, z], [box(5, .8, 5, M.board)], { art: 'lift' }), (t, q, p) => { p.y += Math.sin(t * 1.1 + r * 1.4 + (s > 0 ? 2.4 : 0)) * 1.3; });
+  }
+  hint((B, p, I) => {
+    if (p.z > z0 + 6 || p.z < z0 - .8 - rows * pitch) return;
+    I.x = B.ai.side * X + B.ai.lane * .9; if (p.z > z0 && p.z < z0 + 1.6 && Math.abs(p.x - I.x) > 1.5) { I.go = 0; I.jump = false; }
+  });
+  return z0 - rows * pitch - 1.6;
 }
 const starShape = new THREE.Shape();
 for (let i = 0; i < 10; i++) { const r = i % 2 ? .75 : 1.6, a = i * Math.PI / 5; starShape[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
@@ -810,10 +912,14 @@ const LEVELS = [
     floor(-79, -107, 4.6, M.bridge); [-84, -90, -96, -102].forEach((z, i) => hammer(z, i * 1.25));
     floor(-107, -135, 16, M.blueF); gate(-110, 0, M.orange, 14); checkpoint(-110);
     doorRow(-118); doorRow(-127);
-    ballRamp(-135, 1.5, 5);
-    floor(-165, -174, 14, M.yellowF, 9); gate(-170, 9, M.blue); checkpoint(-168, 9);
-    turntable(0, -179.6, .8, 9); turntable(2.2, -189.2, -1, 9, M.hazard); turntable(-1, -198.8, 1.25, 9);
-    finish(-204.6, 9, M.blueF);
+    belts(-135, [[1, -1, 1], [-1, 1, -1], 1]);
+    floor(-165, -174, 14, M.yellowF); gate(-170, 0, M.blue); checkpoint(-168);
+    ballRamp(-174, 1.5, 5);
+    floor(-204, -213, 14, M.yellowF, 9); gate(-209, 9, M.orange); checkpoint(-207, 9);
+    turntable(0, -218.6, .8, 9); turntable(2.2, -228.2, -1, 9, M.hazard); turntable(-1, -237.8, 1.25, 9);
+    floor(-243.6, -252.6, 14, M.yellowF, 9); gate(-248.6, 9, M.blue); checkpoint(-246.6, 9);
+    hops(-252.6, 4, 9);
+    finish(-277.6, 9, M.blueF);
   } },
   { name: 'Punch Alley', note: 'Race', how: 'Slip past the punching gloves and race to the finish', soft: true, sky: ['#ffe3b8', '#ff9d7a'], cloud: '#fff3e2', light: [1.9, 2.6], build() {
     floor(8, -12, 14, M.coralF); gate(-8, 0, M.blue);
@@ -822,13 +928,17 @@ const LEVELS = [
     floor(-42, -70, 6, M.creamF);
     for (let i = 0; i < 5; i++) puncher(-46 - i * 5.2, i % 2 ? 1 : -1, i * .8);
     floor(-70, -76, 14, M.coralF); gate(-73, 0, M.blue); checkpoint(-72);
-    slider(-80.2, 4.5, 1.1, 0, M.board); slider(-87.4, 4.5, 1.3, 2, M.board); slider(-94.6, 4.5, 1.5, 4, M.board);
-    floor(-99, -124, 14, M.coralF); gate(-102, 0, M.orange); checkpoint(-101.5);
-    spinner(-113, 1.75, 2); spinner(-113, -1.1, 1, { h: 2.5, hub: false });
-    for (const x of [-4.4, 0, 4.4]) bouncePad(x, -122, 0, 19);
-    floor(-126.8, -136, 14, M.coralF, 6); gate(-132, 6, M.blue); checkpoint(-131, 6);
-    floor(-136, -152, 4.2, M.creamF, 6); hammer(-140, 0, 1.9, 6); hammer(-144, 1.6, 1.9, 6); hammer(-148, 3.2, 1.9, 6);
-    finish(-152, 6, M.coralF);
+    floor(-76, -100, 14, M.creamF); turnstiles(-81.5, [[-4.6, 1.2], [0, -1.2], [4.6, 1.2]]); turnstiles(-88, [[-2.3, 1.3], [2.3, -1.3]]); turnstiles(-94.5, [[-4.6, -1.4], [0, 1.4], [4.6, -1.4]]);
+    floor(-100, -106, 14, M.coralF); gate(-103, 0, M.orange); checkpoint(-102);
+    slider(-110.2, 4.5, 1.1, 0, M.board); slider(-117.4, 4.5, 1.3, 2, M.board); slider(-124.6, 4.5, 1.5, 4, M.board);
+    floor(-129, -135, 14, M.coralF); gate(-132, 0, M.blue); checkpoint(-131);
+    floor(-135, -159, 14, M.creamF); popups(-139.5, 4);
+    floor(-159, -184, 18, M.coralF); gate(-162, 0, M.orange); checkpoint(-161.5);
+    spinner(-173, 1.6, 2); spinner(-173, -1.1, 1, { h: 2.5, hub: false });
+    for (const x of [-4.4, 0, 4.4]) bouncePad(x, -182, 0, 20.5);
+    floor(-186.8, -196, 14, M.coralF, 6); gate(-192, 6, M.blue); checkpoint(-191, 6);
+    floor(-196, -212, 4.2, M.creamF, 6); hammer(-200, 0, 1.9, 6); hammer(-204, 1.6, 1.9, 6); hammer(-208, 3.2, 1.9, 6);
+    finish(-212, 6, M.coralF);
   } },
   { name: 'Midnight Mayhem', note: 'Race', how: 'Keep your balance on the rolling drums and race to the finish', soft: true, sky: ['#1d5c7a', '#071c33'], cloud: '#5b8fb0', light: [1.25, 2.1], stars: true, build() {
     floor(8, -10, 14, M.nightF); gate(-7, 0, M.orange);
@@ -836,14 +946,18 @@ const LEVELS = [
     floor(-42.4, -50, 14, M.nightF); gate(-46, 0, M.blue); checkpoint(-45);
     floor(-50, -76, 9.6, M.nightB); windmill(-56, 1.1); windmill(-63, -1.3); windmill(-70, 1.5);
     floor(-76, -83, 14, M.nightF); gate(-79, 0, M.orange); checkpoint(-78);
-    floor(-83, -107, 3.2, M.nightB); wind(-83, -107, 5.4);
-    floor(-107, -114, 14, M.nightF); gate(-110, 0, M.blue); checkpoint(-109);
-    [[-119, .7], [-128.2, -.9], [-137.4, 1.1]].forEach(([z, s]) => { turntable(0, z, s, 0, null); spinner(z, -s * 1.7, 1, { len: 7.4, carry: Math.abs(s) }); });
-    floor(-142.6, -152, 14, M.nightF); gate(-148, 0, M.orange); checkpoint(-147);
-    ballRamp(-152, .95, 7);
-    floor(-182, -190, 14, M.nightF, 9); gate(-186, 9, M.blue); checkpoint(-184, 9);
-    dropTiles(-190, 6, 2, 9);
-    finish(-209.6, 9, M.nightF);
+    rollers(-85, -113);
+    floor(-115, -122, 14, M.nightF); gate(-118, 0, M.blue); checkpoint(-117);
+    floor(-122, -146, 3.2, M.nightB); wind(-122, -146, 4.9);
+    floor(-146, -153, 14, M.nightF); gate(-149, 0, M.orange); checkpoint(-148);
+    lifts(-153, 4);
+    floor(-181, -188, 14, M.nightF); gate(-184, 0, M.blue); checkpoint(-183);
+    [[-193, .7], [-202.2, -.9], [-211.4, 1.1]].forEach(([z, s]) => { turntable(0, z, s, 0, null); spinner(z, -s * 1.5, 1, { len: 7.4, carry: Math.abs(s) }); });
+    floor(-216.6, -226, 14, M.nightF); gate(-222, 0, M.orange); checkpoint(-221);
+    ballRamp(-226, .95, 7);
+    floor(-256, -264, 14, M.nightF, 9); gate(-260, 9, M.blue); checkpoint(-258, 9);
+    dropTiles(-264, 6, 2, 9);
+    finish(-283.6, 9, M.nightF);
   } },
   { name: 'The Last Drop', note: 'Survival', how: 'Tiles break once you step on them. Be the last one left', survival: true, arena: true, sky: ['#ff9fce', '#4a35dc'], cloud: '#ffffff', light: [1.9, 2.6], build() { level.checkpoints = [[2, ARENA.floors[0], 1]]; arena(); } },
   { name: 'Podium', stage: true, soft: true, sky: ['#ffd9e6', '#5cc7f2'], cloud: '#ffffff', light: [1.9, 2.6], build() {
@@ -875,7 +989,7 @@ function loadLevel(i) {
     o.group.removeFromParent(); o.group.traverse(m => { if (!m.geometry?.userData.keep) m.geometry?.dispose(); }); world.removeRigidBody(o.body);
   }
   moving.length = movers.length = 0; moving.push(...beans.map(B => B.pObj)); simTime = 0;
-  level = { i, objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], finish: null };
+  level = { i, objs: [], steps: [], resets: [], checkpoints: [[2, 0, 1]], pads: [], hints: [], doors: [], carry: new Map(), finish: null };
   slime.position.y = -7; star.visible = !LEVELS[i].survival && !LEVELS[i].stage; cam.yaw = 0; cam.pitch = LEVELS[i].pitch ?? (LEVELS[i].survival ? .62 : .36);
   const L = LEVELS[i]; L.build(); level.pads.sort((a, b) => b.a - a.a);
   weather();
@@ -1512,9 +1626,9 @@ const cap = k => `<kbd>${k}</kbd>`, KEYS = { wasd: `<i class="wasd" style="font-
   ...Object.fromEntries([['look', 'Mouse', '<path d="M22 10v6" stroke-width="4"/><path d="M6 15l-4 5 4 5M38 15l4 5-4 5" stroke="#fff"/>'], ['left', 'Left Click', '<path d="M22 3v15H11v-4A11 11 0 0 1 22 3z" fill="#ff4fae"/>'], ['right', 'Right Click', '<path d="M22 3v15h11v-4A11 11 0 0 0 22 3z" fill="#ff4fae"/>']].map(([k, label, bit]) => [k, `<svg viewBox="0 0 44 40" height="40" fill="none" stroke="#2a0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="${label}"><rect x="11" y="3" width="22" height="34" rx="11" fill="#fff7fd"/>${bit}</svg>`])) };
 // The loading screen before a level: its picture, name, what to do, and one thing worth knowing
 const TIPS = [
-  ['Hold {left} to grab a rival, but neither of you can jump until you let go', 'Somebody holding you? Press {space} to break free', 'Press {1} to {4} to wave, celebrate, laugh or be rude'],
-  ['Use {right} to dash through small gaps', 'Stuck? Press {R} to go back to the last checkpoint', 'Slipped off an edge? Hold {left} to catch it, then {space} to climb up'],
-  ['Grab a rival right before a gap, and let go before you need to jump', 'Use {right} in the air to reach a little further', 'Stuck? Press {R} to go back to the last checkpoint'],
+  ['On the moving floor, white arrows carry you on and pink ones carry you back', 'Mint domes throw you up, so steer in the air to land on the next one', 'Hold {left} to grab a rival, but neither of you can jump until you let go', 'Somebody holding you? Press {space} to break free', 'Press {1} to {4} to wave, celebrate, laugh or be rude'],
+  ['Pass a turnstile on the side that turns your way', 'Stand on a striped block to get a lift when it pops up', 'Use {right} to dash through small gaps', 'Stuck? Press {R} to go back to the last checkpoint', 'Slipped off an edge? Hold {left} to catch it, then {space} to climb up'],
+  ['Jump over the striped rolls, or run past the short ones', 'Jump off a lift while it goes up to get higher', 'Grab a rival right before a gap, and let go before you need to jump', 'Use {right} in the air to reach a little further', 'Stuck? Press {R} to go back to the last checkpoint'],
   ['Keep moving, a tile breaks soon after you touch it', 'Use {right} in the air to reach the next tile', 'Hold {left} to keep a rival on a breaking tile'],
   null,
   ['A pink ring shows where the next shot lands', 'The middle of the raft tips the least', 'Watch which cannon turns before it shoots'],
@@ -1577,7 +1691,7 @@ function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
 }
 const drop = o => { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); if (m.material && !m.material.userData.keep) m.material.dispose(); }); o.removeFromParent(); };
 // Monsters modelled in Blender. Until the file has loaded (or if it can't), the simple version stands in.
-const MODELS = {}, ART = 'b5c28813'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
+const MODELS = {}, ART = '3388ce67'; // ART changes whenever the models or icons do, so browsers never mix old files with new ones
 for (const i of ORDER) new Image().src = `images/levels/${i}-wide.webp?v=${ART}`; // the loading screens' pictures, there before anybody needs them
 const studio = (() => { // soft lights that only show up as reflections on the monsters
   const s = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
@@ -1627,7 +1741,7 @@ if(far<1.2)normal=dent(-vViewPosition,normal,fold*fold*here*.022*exp(-far*(7.+4.
   };
   SWEETS.skins = { mat: skin(.28, .75, { glow: 0, rim: .02, soft: .05, deep: .74 }), blown: skin(.27, .7, { glow: .16 }), hard: skin(.22, .6), foam: skin(.62, .3), lamp: skin(.4, .4, { glow: .75, rim: .5 }), sugar: skin(.44, .35, { grain: true, rim: 0, glow: 0 }) }; SWEETS.mat = SWEETS.skins.blown;
   // Far out in the slime. Candy Sprint: a few big gumdrops, lollipops and clouds
-  const puff = (tint, color) => new THREE.MeshStandardMaterial({ color, roughness: 1, emissive: tint, emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade, park = 0) => { const im = new THREE.InstancedMesh(SWEETS[name], shade || SWEETS.skins[madeOf(name)], list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, z))); im.computeBoundingSphere(); im.castShadow = false; parks[park].add(im); };
+  const puff = (tint, color) => new THREE.MeshStandardMaterial({ color, roughness: 1, emissive: tint, emissiveIntensity: .38 }), m4 = new THREE.Matrix4(), set = (name, list, shade, park = 0) => { const im = new THREE.InstancedMesh(SWEETS[name], shade || SWEETS.skins[madeOf(name)], list.length); list.forEach(([x, y, z, s, turn = 0], i) => im.setMatrixAt(i, m4.makeRotationY(turn).scale(tmpS.setScalar(s)).setPosition(x, y, park < 3 && z < -60 ? z * 1.45 + 27 : z))); im.computeBoundingSphere(); im.castShadow = false; parks[park].add(im); };
   set('drop_rose', [[-30, -7.6, -30, 9], [34, -7.6, -112, 11], [-44, -7.6, -196, 15], [27, -7.6, -224, 8]]); set('drop_lilac', [[38, -7.6, -48, 12], [-34, -7.6, -92, 10], [40, -7.6, -178, 12]]); set('drop_cream', [[-23, -7.6, -40, 5], [29, -7.6, -126, 5.5], [-30, -7.6, -150, 7], [-20, -7.6, -236, 8]]);
   set('lolly_rose', [[24, -9, -26, 1, -.35], [-25, -9, -118, 1.15, .4], [23, -7, -200, 1.2, -.3]]); set('lolly_lilac', [[-22, -9, -66, .95, .35], [26, -9, -152, 1.1, -.4], [-24, -6, -222, 1.25, .3]]);
   // Punch Alley: boxing gloves for the red and the blue corner, and tall blown up bags
@@ -2029,7 +2143,7 @@ function probeGround(B) {
   if (best) {
     P.groundN.copy(best.normal); P.groundY = p.y - best.timeOfImpact;
     const b = best.collider.parent(), w = new V3().copy(b.angvel(B)), r = new V3(p.x, P.groundY, p.z).sub(b.translation());
-    P.groundV.copy(w.cross(r)).add(b.linvel(B)); P.groundBody = b.handle; P.groundCol = best.collider.handle;
+    P.groundV.copy(w.cross(r)).add(b.linvel(B)); level.carry.get(b.handle)?.(P.groundV, p); P.groundBody = b.handle; P.groundCol = best.collider.handle;
     if (!was && P.air > .12) {
       const v = clamp(-P.fallV, 0, 18); P.squashV -= v * .85;
       if (v > 5) sfx('land', B, v / 16);
@@ -2217,7 +2331,7 @@ function step() {
   live.forEach((B, i) => {
     // Any sudden sideways change of speed in the step was a collision. Hard enough, and we go limp.
     B.P.hit.multiplyScalar(.7).add(vel(B).sub(before[i]).setY(0));
-    if (own(B) && B.P.hit.length() > T.knockAt && B.P.state !== 'knock') knock(B, B.P.hit);
+    if (own(B) && B.P.hit.length() > T.knockAt * (B.P.padded === simTime ? 1.8 : 1) && B.P.state !== 'knock') knock(B, B.P.hit);
   });
   // A dive into somebody bowls them over
   live.forEach((A, i) => {

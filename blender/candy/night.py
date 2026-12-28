@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import soft; from soft import *
 VIOLET, AQUA, MOON = map(rgb, ('#6a40e0', '#23b9d6', '#ffd257'))
 
-for name, w, d, c in (('violet_14x18', 14, 18, VIOLET), ('violet_14x76', 14, 7.6, VIOLET), ('violet_14x7', 14, 7, VIOLET), ('violet_14x94', 14, 9.4, VIOLET), ('violet_14x8', 14, 8, VIOLET), ('violet_16x174', 16, 17.4, VIOLET), ('aqua_96x26', 9.6, 26, AQUA), ('aqua_32x24', 3.2, 24, AQUA)): slab(Shape(), w, d, c, z=.75).done(name)
+for name, w, d, c in (('violet_14x18', 14, 18, VIOLET), ('violet_14x76', 14, 7.6, VIOLET), ('violet_14x7', 14, 7, VIOLET), ('violet_14x94', 14, 9.4, VIOLET), ('violet_14x8', 14, 8, VIOLET), ('violet_16x174', 16, 17.4, VIOLET), ('aqua_96x26', 9.6, 26, AQUA), ('aqua_32x24', 3.2, 24, AQUA), ('aqua_12x28', 12, 28, AQUA)): slab(Shape(), w, d, c, z=.75).done(name)
 
 # A rolling log: one plain colour, sewn from eight long pieces with cream piping between them, so you see which way it turns. It stands upright here, the game lays it down
 def log(L, R=3, gores=8):
@@ -38,6 +38,10 @@ for k in range(5):
     def turn(x, y, z): x, y, z = x * .09, y * .5 * (1 + .25 * z), z * .98 + 1.18; x, y = x * .85 - y * .5, y * .85 + x * .5; return x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
     g.put(petal, turn)
 g.ball((0, 0, 0), .46, ORANGE, 28, 16).done('blades')
+
+# Rolls that come towards you, a long one and one for half the width; and a lift on its mast
+for tag, h in (('', 5.5), ('_half', 2.6)): Shape().tube([(x, 0, 0) for x in np.linspace(-h, h, int(h * 11))], .5, cane, 24, twist=1, ribs=8, puff=.06).done('roller' + tag)
+lift = lip + [(x, -.8 - y) for x, y in lip[::-1]]; slab(Shape(), 5, 5, LILAC, z=.4, edge=lift, base=[], pipes=(3, 14), R=.62).tube([(0, 0, z) for z in np.linspace(-15, -.45, 8)], .5, CREAM, 28, seams=(.3, .6), step=1.6, pinch=.12).done('lift')
 
 # Far away in the slime: lanterns in the shape of a moon and a ringed planet, on masts
 t = np.linspace(0, 1, 64); a = math.radians(52) + t * math.radians(256); R = 3.3 - .35 * np.sin(t * math.pi)

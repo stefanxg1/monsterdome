@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import soft; from soft import *
 CORAL, HOT, RED = map(rgb, ('#ff5537', '#d81e6c', '#ee3d3a'))
 
-for name, w, d, c in (('coral_14x20', 14, 20, CORAL), ('coral_14x71', 14, 7.1, CORAL), ('yellow_6x28', 6, 28, YELLOW), ('coral_14x6', 14, 6, CORAL), ('coral_14x25', 14, 25, CORAL), ('coral_14x92', 14, 9.2, CORAL), ('yellow_42x16', 4.2, 16, YELLOW), ('coral_16x174', 16, 17.4, CORAL)): slab(Shape(), w, d, c, z=.75).done(name)
+for name, w, d, c in (('coral_14x20', 14, 20, CORAL), ('coral_14x71', 14, 7.1, CORAL), ('yellow_6x28', 6, 28, YELLOW), ('coral_14x6', 14, 6, CORAL), ('coral_18x25', 18, 25, CORAL), ('coral_14x92', 14, 9.2, CORAL), ('yellow_42x16', 4.2, 16, YELLOW), ('coral_16x174', 16, 17.4, CORAL), ('yellow_14x24', 14, 24, YELLOW)): slab(Shape(), w, d, c, z=.75).done(name)
 thin = lambda t: lip + [(x, -t - y) for x, y in lip[::-1]]
 slab(Shape(), 5, 5, ORANGE, z=.4, edge=thin(.8), base=[], pipes=(3, 14), R=.62).done('slide')
 foam = [(-.4, 0), (-.16, 0), (-.08, -.018), (-.02, -.07), (0, -.15), (0, -.45), (-.02, -.53), (-.08, -.582), (-.16, -.6), (-.4, -.6)] # a plain foam tile with round edges
@@ -18,6 +18,12 @@ for side, tag in ((1, 'r'), (-1, 'l')):
 g = Shape(); a = np.linspace(-.5 * math.pi, 1.5 * math.pi, 17)[:-1]; g.rows([[(math.cos(t) * (1.34 + .24 * math.cos(q)), math.sin(t) * (1.34 + .24 * math.cos(q)), .02 + .2 * math.sin(q)) for t in np.arange(56) / 56 * TAU] for q in np.r_[a, a[0] + TAU]], YELLOW); g.lathe([(1.2, -.1), (1.2, .08), (1.08, .1), (.8, .135), (.45, .15), (.001, .155)], MINT, n=56, seams=(1,)).done('pad')
 # The bar over your head, on a mast that stands on the spinner below
 g = Shape(); g.tube([(0, 0, z) for z in np.linspace(1.3, 2.4, 3)], .24, CREAM, 20).ball((0, 0, 2.5), .62, YELLOW, 32, 18); g.tube([(x, 0, 2.5) for x in np.linspace(-6.2, 6.2, 71)], .33, cane, 24, twist=1.5, ribs=8, puff=.07).done('spinner_high')
+
+# A turnstile: four padded wings round a post. And the block that pops up out of the floor
+g = Shape(); wing = Shape().block((0, 0, 0), (.95, .21, .94), .2, BLUE, 6) # it only pushes, so no stripes
+for i in range(4): a = i * math.pi / 2; g.put(wing, lambda x, y, z: (math.cos(a) * (x + 1.13) - math.sin(a) * y, math.sin(a) * (x + 1.13) + math.cos(a) * y, z + 1.12))
+g.tube([(0, 0, z) for z in np.linspace(.1, 2.1, 5)], .3, CREAM, 28).ball((0, 0, 2.35), .5, YELLOW, 32, 18).done('turnstile')
+cushion((1.6, .72, .9), .3).done('popup')
 
 # Far away in the slime: boxing gloves for the red and the blue corner, and tall blown up bags
 fist = [(0, .1, 6.2, 2.9), (0, -.05, 7.2, 3.05), (0, -.3, 8.0, 2.85), (0, 0, 4.9, 2.55), (0, 0, 3.7, 2.35), (0, 0, 2.9, 2.2), (2.2, -1.3, 5.0, 1.25), (2.7, -1.7, 5.8, 1.3), (2.85, -1.9, 6.6, 1.3), (2.7, -2.1, 7.4, 1.2)]
