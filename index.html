@@ -89,7 +89,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 
 /* In the race */
 .hud,#open{position:fixed;top:14px}
-#open{left:16px;z-index:2}#open kbd{position:absolute;left:calc(100% - 13px);bottom:-9px;min-width:27px;height:27px;padding:0;font-size:15px;border-radius:9px;box-shadow:inset 0 -3px 0 #cdb5f2}
+#open{left:16px;z-index:2}#open kbd{position:absolute;left:calc(100% - 13px);bottom:-9px;min-width:27px;height:27px;padding:0 6px;font-size:15px;border-radius:9px;box-shadow:inset 0 -3px 0 #cdb5f2}
 #time{position:fixed;top:14px;left:50%;min-width:128px;text-align:center;transform:translateX(-50%);background:var(--violet);color:#fff;border:var(--line);border-radius:20px;padding:6px 18px 11px;font:400 30px/1.05 var(--show);font-variant-numeric:tabular-nums;box-shadow:inset 0 -6px 0 var(--deep),0 5px 0 #2a0d5e55;pointer-events:none}
 #place{position:fixed;top:14px;right:16px;display:grid;justify-items:end;pointer-events:none;color:#fff}
 #place b{font:400 62px/1 var(--show);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;transform:rotate(-3deg);padding:0 6px}#place sup{font-size:.48em;vertical-align:.75em;line-height:0}#place.safe b{color:var(--sun)}
@@ -172,7 +172,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <div id="watch" hidden><h3>Watching</h3><span id="nexthow"></span><i id="whoface"></i><b><em id="whom"></em><small id="where"></small></b><span id="prevhow"></span></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="jump">Jump</button><button id="dive">Dive</button><button id="emote">Rude</button><button id="laugh">Laugh</button><button id="grab">Grab</button></div>
 <div id="win" hidden><div class="card"><h2 id="title">You Made It!</h2><p id="result"></p><div id="roster" role="img"></div><span class="row"><button id="next">Next Level</button><button id="again" class="soft">Run It Again</button><button id="tomenu" class="soft">Menu</button></span></div></div>
-<button id="open" class="icon pink" aria-label="Menu" title="Menu (M)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><kbd>M</kbd></button>
+<button id="open" class="icon pink" aria-label="Menu" title="Menu (Esc)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><kbd>Esc</kbd></button>
 <div id="menu" hidden>
 <h1 id="logo"><img src="images/logo.webp" alt="MONSTERDOME" width="900" height="543"></h1>
 <nav id="tabs" aria-label="Pages"><button id="tabplay" aria-label="Play" title="Play"><svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M9 6l17 10L9 26z"/></svg></button><button id="tablocker" aria-label="Locker" title="Locker"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.300v.8L3.6 24.200c-1.6 1.1-.8 3.3 1 3.300h22.800c1.8 0 2.6-2.2 1-3.300L16 16.3"/></svg></button></nav>
@@ -1751,11 +1751,12 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'SUMMARY' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (e.repeat) return e.preventDefault();
-  if (e.code === 'KeyM' || e.code === 'Escape') return !paused ? openMenu() : page === 'pause' ? closeMenu() : BACK[page] && go(BACK[page]);
+  if (e.code === 'Escape' && performance.now() - freed < 400) return; // this press has just opened the menu
+  if (e.code === 'Escape') return !paused ? openMenu() : page === 'pause' ? closeMenu() : BACK[page] && go(BACK[page]);
   const feel = feelKey(e.code); if (feel !== undefined && inHall() && !DEEP.includes(page)) return pressEmote(feel);
   if (paused) return;
   if (GAME.includes(e.code)) e.preventDefault();
-  keys.add(e.code);
+  keys.add(e.code); if (caught) catchMouse(); // Escape let go of the mouse, the first key played takes it back
   if (e.code === 'Space') pressJump();
   if (feel !== undefined && !(show && !stage() && ended())) pressEmote(feel);
   if (e.code === 'KeyR') ended() ? show || restart() : survival() || respawn();
@@ -1767,7 +1768,12 @@ let drag = null;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 // The mouse looks around without a click. Left button holds on to somebody, right button dashes, also while the left one is down.
 const catchMouse = () => { if (!touch && !paused && $('win').hidden && document.pointerLockElement !== canvas) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && (paused || !$('win').hidden)) document.exitPointerLock(); });
+// While the mouse is caught, browsers use Escape to let go of it and tell the page nothing else. Losing it in the middle of a game therefore means Escape, unless it was a change of window.
+let caught = false, freed = -1e9;
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement) { caught = true; if (paused || !$('win').hidden) document.exitPointerLock(); }
+  else if (!paused && $('win').hidden && !document.hidden && document.hasFocus()) { freed = performance.now(); openMenu(); }
+});
 canvas.addEventListener('mousedown', e => { if (paused) return; if (watches()) { if (e.button !== 1) hop(e.button ? -1 : 1); } else if (e.button === 0) keys.add('grab'); else if (e.button === 2) pressDive(); catchMouse(); });
 addEventListener('mouseup', e => { if (e.button === 0) keys.delete('grab'); });
 canvas.addEventListener('pointerdown', e => {
