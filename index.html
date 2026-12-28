@@ -2156,7 +2156,7 @@ function probeGround(B) {
 }
 
 /* Grabbing: hold on to somebody to drag them about, or catch a ledge you fell short of.
-   Until the grip ends both are a little slower and neither can jump, so it is a risk for the one who grabs too */
+   Until the grip ends both are a little slower and neither can jump, so it is a risk for the one who grabs too. Whoever is held cannot dash out of it either */
 const facing = P => new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
 function letGo({ P }) { P.grab = P.hang = null; P.grabT = 0; P.grabWait = .5; }
 function findLedge(B, low, high) {
@@ -2261,7 +2261,7 @@ function control(B) {
       v.y = T.jump + Math.max(0, P.ground ? P.groundV.y : 0); P.jumped = true; P.jumpBuf = 0; P.squashV += 7; sfx('jump', B);
     }
     if (P.jumped && !hold && v.y > 4) v.y -= 40 * STEP;
-    if (dive && !P.done) {
+    if (dive && !P.done && !P.held) {
       if (wish.lengthSq() > .02) P.yaw = Math.atan2(-wish.x, -wish.z);
       // A lunge up to a top speed, not a flat boost, so a running dive does not sail off
       const fwd = new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), along = v.dot(fwd), vy = v.y;
