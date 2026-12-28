@@ -2475,7 +2475,8 @@ function measure(b, quiet1, window1) {
   const end = Math.min(z, a + window1 * sr); for (let i = a; i < end; i++) e += d[i] * d[i];
   return { b, from: a / sr, to: (z + 1) / sr, gain: Math.min(.2 / Math.sqrt(e / Math.max(1, end - a)), 1 / top) };
 }
-const heard = async (file, rate = 44100) => { files[file] ||= fetch(`sounds/${file}?v=${ART}`).then(a => { if (!a.ok) throw new Error(file + ' ' + a.status); return a.arrayBuffer(); }); return new OfflineAudioContext(2, 1, rate).decodeAudioData((await files[file]).slice(0)); };
+const AUDIO = 'ffa02fb5'; // like ART, but only changes when a sound does, so a new monster never makes anybody download the songs again
+const heard = async (file, rate = 44100) => { files[file] ||= fetch(`sounds/${file}?v=${AUDIO}`).then(a => { if (!a.ok) throw new Error(file + ' ' + a.status); return a.arrayBuffer(); }); return new OfflineAudioContext(2, 1, rate).decodeAudioData((await files[file]).slice(0)); };
 const clipsIn = Promise.all([...new Set(Object.values(SOUNDS).flat().flatMap(l => l[0].split('|')).filter(n => n[0] !== '@'))].map(async n => { try { clips[n] = measure(await heard(n + '.mp3'), .03, .4); } catch (e) { console.warn('No sound:', e.message); } finally { delete files[n + '.mp3']; } }));
 // What a monster says, and how its body jumps, lands and steps. Seconds each part gets, .12 of silence after it
 const SLOTS = { wave: 2.1, happy: 2.5, laugh: 2.3, rude: .95, hup: .34, hup2: .36, hup3: .36, dash: .65, oof: .46, fall: 1.05, hi: .8, yay: 1.25, aww: 1, jump: .44, land: .46, step: .16 }, BODY = ['jump', 'land', 'step'];
