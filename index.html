@@ -1793,7 +1793,6 @@ function playerInput() {
 
 // Remembered on this device only
 const save = { v: 2, skin: 0, best: [], crowns: 0, name: '', music: true, sfx: true };
-try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
 const store = () => { try { localStorage.setItem('wobble-run', JSON.stringify(save)); } catch {} };
 
 /* ───────── Input ───────── */
@@ -1931,6 +1930,8 @@ const SKINS = [
   ['Rumble', 'roar', '#2bbfae', '#ffc02e', .72], ['Jelly', 'jiggle', '#ff4fa8', '#ff9fd4', 1.02], ['Stripe', 'cackle', '#ff9d1f', '#5a2a1c', .7], ['Wizzle', 'cast', '#8f4fe6', '#ffc62e', .8], ['Shiver', 'flex', '#f4f8ff', '#62b4ff', .74],
   ['Boulder', 'pound', '#8d8a9e', '#3fe4ff', .72], ['Aloha', 'groove', '#ffcf1a', '#4dbb2e', .7], ['Ember', 'puffup', '#ef4a34', '#ff9a26', .72], ['Sneak', 'chop', '#3d3568', '#f0353a', .74], ['Patch', 'dance', '#fbeedd', '#8a4fd6', .72],
 ].map(([name, idle, a, b, crown]) => ({ name, idle, a, b, crown, file: name.toLowerCase(), pat: BELLY, limb: a, foot: b, shape: [1, 1], eyes: [.18, .16, .13, 1], mouth: [.14, .13, ''], tops: [] }));
+// What this device remembers can only be read here, once the list of monsters is there
+try { const d = JSON.parse(localStorage.getItem('wobble-run') || '{}'); if (d.skin >= 0 && d.skin < SKINS.length) save.skin = d.v === 2 ? d.skin | 0 : [3, 4, 11, 6, 2, 0, 10, 1][d.skin | 0] ?? 0; if (Array.isArray(d.best)) save.best = d.best; if (typeof d.name === 'string') save.name = d.name.slice(0, 12); if (d.crowns > 0) save.crowns = d.crowns | 0; save.music = d.music !== false; save.sfx = d.sfx !== false; } catch {}
 // Googly eye: white ball, a pupil that looks around, and an eyelid
 function makeEye(B, to, x, y, z, r, open, tilt = 0, dot = false) {
   const g = new THREE.Group(), look = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(r); g.rotation.z = -tilt; to.add(g);
