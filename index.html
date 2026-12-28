@@ -2130,7 +2130,7 @@ let typed = false; addEventListener('keydown', () => { typed = true; }, true); a
 const aim = el => typed || el === $('code') ? el?.focus({ preventScroll: true }) : document.activeElement?.blur();
 function go(to) {
   page = to; tell(''); drawMenu();
-  if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, _, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (n === 2 ? '<i></i>' : '')).join('');
+  if (to === 'practice') $('levels').innerHTML = ORDER.map((i, n, all, l = LEVELS[i]) => `<button data-i="${i}" class="deal ${['rose', 'gold', 'sea', 'lime'][n % 4]}" style="--r:${[-1, .3, -.4, .8][n % 4]}deg"><span class="rays"></span><img src="images/levels/${i}.webp?v=${ART}" alt=""><span class="tell"><b>${l.name}</b><small>${l.note}${save.best[i] ? `, best ${Number(save.best[i]).toFixed(1)} s` : ''}</small></span></button>` + (!l.survival && LEVELS[all[n + 1]]?.survival ? '<i></i>' : '')).join('');
   if (to === 'join') $('myname').value = save.name || SKINS[save.skin].name;
   const first = { home: $('play'), choose: $('host'), practice: $('levels').children[0], join: $('code'), locker: $('skins').children[save.skin] }[to]; if (first) aim(first); if (to === 'locker') first.scrollIntoView({ block: 'center' });
 }
