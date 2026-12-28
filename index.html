@@ -190,7 +190,7 @@ html{font-size:max(60px,min(100vw/16.72,100vh/9.41))}
 <section id="locker" class="card" hidden><h2>Pick Your Monster</h2><div id="skins" class="tiles"></div><div id="who1"><label for="hostname">Your Name</label><input id="hostname" autocomplete="nickname" maxlength="12"></div></section>
 <section id="lobby" class="card" hidden><p id="codebox"><span>Party Code</span><b id="shown"></b></p><button id="copy" class="blue">Copy Code</button><p id="how"></p><div id="folks1"><span id="count2"></span><button id="leave" class="soft">Leave</button></div></section>
 <div id="moods" hidden></div>
-<section id="pause" class="card" hidden><h2 id="pausehead">Paused</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
+<section id="pause" class="card" hidden><h2 id="pausehead">Menu</h2><ul id="who"></ul><button id="resume">Keep Going</button><button id="regroup" class="blue">Everyone To The Lobby</button><button id="quit" class="soft">Leave</button></section>
 </div>
 <div id="load"><h1><img src="images/keyart.webp" alt="MONSTERDOME" width="1672" height="941" fetchpriority="high"></h1><p id="msg" role="status">Waking Up The Monsters</p>
 <div id="rise"><b><span class="wave"></span></b><u><span class="wave"></span><i style="left:6%;width:0.3rem;height:0.3rem;animation-delay:-0.4s;animation-duration:3.4s"></i><i style="left:15%;width:0.55rem;height:0.55rem;animation-delay:-2.1s;animation-duration:4.2s"></i><i style="left:27%;width:0.22rem;height:0.22rem;animation-delay:-1.2s;animation-duration:2.9s"></i><i style="left:38%;width:0.4rem;height:0.4rem;animation-delay:-3s;animation-duration:3.8s"></i><i style="left:52%;width:0.28rem;height:0.28rem;animation-delay:-0.9s;animation-duration:3.1s"></i><i style="left:61%;width:0.5rem;height:0.5rem;animation-delay:-2.6s;animation-duration:4.4s"></i><i style="left:74%;width:0.24rem;height:0.24rem;animation-delay:-1.8s;animation-duration:2.8s"></i><i style="left:83%;width:0.44rem;height:0.44rem;animation-delay:-0.2s;animation-duration:3.9s"></i><i style="left:94%;width:0.32rem;height:0.32rem;animation-delay:-2.9s;animation-duration:3.3s"></i></u></div></div>
@@ -1386,6 +1386,7 @@ function panel(title, text, next, again) {
   $('roster').innerHTML = show && show.phase === 'board' ? [...show.field, ...show.order].map(B => `<i class="${B === me ? 'me ' : ''}${show.field.includes(B) ? '' : 'lost'}" style="background:${faceIcon(B.skin, B.hue)}"></i>`).join('') : '';
   if ($('roster').innerHTML) $('roster').ariaLabel = `${show.field.length} of ${beans.length} still in the show`;
   $('tomenu').textContent = party?.host && show?.phase === 'end' ? 'Lobby' : 'Menu';
+  if (paused) return; // it waits behind the menu, see closeMenu
   $('win').hidden = false; document.exitPointerLock?.(); (next && again !== 'New Show' ? $('next') : again ? $('again') : next ? $('next') : canvas).focus();
 }
 const crown = new THREE.Group();
@@ -2146,7 +2147,7 @@ function drawMenu() {
   for (const id in on) $(id).hidden = !on[id];
   $('tabplay').ariaCurrent = page === 'locker' ? null : 'page'; $('tablocker').ariaCurrent = page === 'locker' ? 'page' : null;
   if (party) { $('shown').textContent = party.code; party.drawn = ''; drawParty(); }
-  const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Paused'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back To The Game' : 'Back To The Podium' : 'Keep Going'; $('quit').textContent = party?.k ? 'Leave The Party' : show ? 'Leave The Show' : 'Leave The Level';
+  const running = party?.k && show?.phase !== 'end'; $('pausehead').textContent = party?.k ? `Party ${party.code}` : 'Menu'; $('who').hidden = !party?.k; $('regroup').hidden = !(party?.k && party.host); $('resume').textContent = party?.k ? running ? 'Back To The Game' : 'Back To The Podium' : 'Keep Going'; $('quit').textContent = party?.k ? 'Leave The Party' : show ? 'Leave The Show' : 'Leave The Level';
   if (document.activeElement !== $('hostname')) { $('hostname').value = save.name; $('hostname').placeholder = SKINS[save.skin].name; }
   if (!$('skins').children.length) $('skins').innerHTML = SKINS.map((s, i) => `<button data-i="${i}"><i style="background:${faceIcon(i)}"></i><b>${s.name}</b></button>`).join('');
   [...$('skins').children].forEach((b, i) => b.setAttribute('aria-pressed', i === save.skin));
@@ -2158,7 +2159,7 @@ function openMenu() {
   $('win').hidden = $('hint').hidden = $('touch').hidden = $('open').hidden = $('time').hidden = $('place').hidden = $('count').hidden = true;
   const live = party ? !!party.k : inPlay(); go(live ? 'pause' : 'home'); if (live) aim($('resume')); mixAudio();
 }
-function closeMenu() { paused = false; $('menu').hidden = true; document.body.dataset.at = ''; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) restart(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); catchMouse(); startAudio(); mixAudio(); }
+function closeMenu() { const playing = page === 'pause'; paused = false; $('menu').hidden = true; document.body.dataset.at = ''; $('hint').hidden = $('open').hidden = $('time').hidden = $('place').hidden = false; $('touch').hidden = !touch; cam.d = undefined; if (show) $('win').hidden = show.phase !== 'board' && show.phase !== 'end'; else if (ended()) playing ? $('win').hidden = false : restart(); keys.clear(); P.jumpBuf = 0; wantDive = false; canvas.focus(); catchMouse(); startAudio(); mixAudio(); }
 $('tabplay').onclick = () => go('home'); $('tablocker').onclick = () => go('locker');
 $('play').onclick = () => { startAudio(); party ? startParty() : go('choose'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => go(b.dataset.to);
@@ -2746,7 +2747,7 @@ function animateBean(B, dt) {
 
 function render(dt, alpha) {
   for (const o of moving) { o.group.position.lerpVectors(o.p0, o.p1, alpha); o.group.quaternion.slerpQuaternions(o.q0, o.q1, alpha); }
-  const hall = inHall(); showDome(hall); poseLobby(dt); if (paused && !hall && !party?.k) dt = 0; // a paused game stands still
+  const hall = inHall(); showDome(hall); poseLobby(dt);
   const seen = hall ? me : watched(), eye = seen.bean.position, stand = hall && !DEEP.includes(page);
   for (const B of beans) {
     B.root.visible = hall ? stand && (B === me || !!B.lob && page !== 'locker') : !B.P.out && !B.P.away && (B === me || B.bean.position.distanceTo(eye) < 130);
@@ -2807,7 +2808,7 @@ invited(); addEventListener('hashchange', invited);
 let last = performance.now(), acc = 0;
 function advance(dt) {
   if (party) net(dt);
-  if (!paused || party?.k) acc += pace(dt);
+  if (!inHall() || party?.k) acc += pace(dt); // the menu never stops a game, only the lobby does
   while (acc >= STEP) { acc -= STEP; step(); tickShow(); }
 }
 renderer.setAnimationLoop(now => { const dt = clamp((now - last) / 1000, 0, .1); last = now; advance(dt); render(dt, acc / STEP); drawTags(); });
