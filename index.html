@@ -1619,9 +1619,23 @@ const loadPeer = () => library ||= new Promise((ok, no) => {
   const el = document.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'; el.crossOrigin = 'anonymous'; el.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
   el.onload = () => ok(window.Peer); el.onerror = () => { library = null; el.remove(); no({ code: 'network' }); }; document.head.append(el);
 });
+// How browsers find each other. STUN shows them the way to a direct line; where a strict network blocks that, a relay (TURN) passes everything on.
+// RELAY is a link that answers with the relay's addresses and login, as a list or as { iceServers }. While it is empty, only direct lines work.
+// The key in it is Metered's one for web pages, so it may be seen here; its monthly data is limited, so swap it if strangers use it up.
+const RELAY = 'https://monsterdome.metered.live/api/v1/turn/credentials?apiKey=c1d8017b4a2d79e6ed67cb204a863279d62f';
+const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:443'] };
+async function routes() {
+  if (!RELAY) return [STUN];
+  try {
+    const res = await fetch(RELAY, { signal: AbortSignal.timeout(5000) }); if (!res.ok) throw new Error(res.status);
+    const got = await res.json(), list = Array.isArray(got) ? got : got.iceServers; if (!Array.isArray(list)) throw new Error('no addresses');
+    return [STUN, ...list];
+  } catch (e) { console.warn('No relay, so only direct lines work:', e.message); return [STUN]; }
+}
 // A room without claude.ai: guests connect to the host, who passes everybody's news around
 async function peerRoom(code, hosting) {
-  const Peer = await loadPeer(), address = 'monsterdome-party-' + code.toLowerCase(), peer = hosting ? new Peer(address) : new Peer();
+  const [Peer, iceServers] = await Promise.all([loadPeer(), routes()]), address = 'monsterdome-party-' + code.toLowerCase();
+  const options = { config: { iceServers } }, peer = hosting ? new Peer(address, options) : new Peer(options); // PeerJS's own relays are gone
   const known = new Map(), lines = new Map(); // id -> { n, at, view } and id -> connection
   let mine = {}, id = hosting ? 'host' : null, line = null, count = 0, n = 0, open = false;
   const view = (who, presence, at) => ({ peer: who, sameTab: who === id, kind: 'viewer', presence, updatedAt: at });
